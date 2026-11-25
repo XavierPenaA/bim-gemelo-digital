@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><title>Helios Twin - Gemelo Digital BIM + IoT</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-primary-fixed":"#2a1700","surface-container":"#191f2f","outline":"#a08e7a","tertiary-container":"#30c88f","primary-container":"#f59e0b","on-tertiary-fixed-variant":"#005236","background":"#0c1322","on-secondary":"#003640","on-secondary-fixed-variant":"#004e5c","secondary-fixed-dim":"#4cd7f6","tertiary-fixed-dim":"#4edea3","on-secondary-container":"#00424e","primary":"#ffc174","on-primary-fixed-variant":"#653e00","error":"#ffb4ab","surface-container-highest":"#2e3545","surface-variant":"#2e3545","surface-container-low":"#141b2b","surface":"#0c1322","on-surface-variant":"#d8c3ad","on-tertiary":"#003824","on-tertiary-container":"#004e34","tertiary":"#56e5a9","on-surface":"#dce2f7","on-tertiary-fixed":"#002113","inverse-surface":"#dce2f7","surface-container-lowest":"#070e1d","on-primary":"#472a00","on-error-container":"#ffdad6","secondary":"#4cd7f6","inverse-on-surface":"#293040","outline-variant":"#534434","on-error":"#690005","on-primary-container":"#613b00","surface-tint":"#ffb95f","surface-bright":"#323949","error-container":"#93000a","secondary-container":"#03b5d3","on-secondary-fixed":"#001f26","inverse-primary":"#855300","surface-container-high":"#232a3a","primary-fixed-dim":"#ffb95f","primary-fixed":"#ffddb8","tertiary-fixed":"#6ffbbe","secondary-fixed":"#acedff","surface-dim":"#0c1322","on-background":"#dce2f7"},"borderRadius":{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},"spacing":{"gutter-desktop":"1rem","space-lg":"1.25rem","space-xl":"2rem","space-xs":"0.25rem","space-sm":"0.5rem","margin":"0.75rem","margin-desktop":"1.5rem","space-md":"0.75rem","gutter":"0.75rem"},"fontFamily":{"headline-xl-mobile":["Geist"],"body-md":["Inter"],"headline-lg":["Geist"],"telemetry-md":["JetBrains Mono"],"label-ui":["Inter"],"telemetry-lg":["JetBrains Mono"],"headline-md":["Geist"],"body-sm":["Inter"],"headline-xl":["Geist"],"telemetry-display":["JetBrains Mono"],"body-lg":["Inter"],"label-code":["JetBrains Mono"]},"fontSize":{"headline-xl-mobile":["28px",{"lineHeight":"36px","letterSpacing":"-0.01em","fontWeight":"600"}],"body-md":["14px",{"lineHeight":"20px","letterSpacing":"0em","fontWeight":"400"}],"headline-lg":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"600"}],"telemetry-md":["13px",{"lineHeight":"18px","letterSpacing":"0em","fontWeight":"500"}],"label-ui":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}],"telemetry-lg":["18px",{"lineHeight":"24px","letterSpacing":"-0.02em","fontWeight":"600"}],"headline-md":["18px",{"lineHeight":"26px","letterSpacing":"-0.01em","fontWeight":"500"}],"body-sm":["12px",{"lineHeight":"16px","letterSpacing":"0.01em","fontWeight":"400"}],"headline-xl":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"600"}],"telemetry-display":["28px",{"lineHeight":"32px","letterSpacing":"-0.03em","fontWeight":"700"}],"body-lg":["16px",{"lineHeight":"24px","letterSpacing":"0em","fontWeight":"400"}],"label-code":["11px",{"lineHeight":"14px","letterSpacing":"0.05em","fontWeight":"500"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface antialiased selection:bg-primary selection:text-on-primary"><header class="fixed top-0 left-0 right-0 w-full z-50 bg-surface-container-lowest/90 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.4)]"><div class="h-16 w-full px-space-md flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-md min-w-0 shrink-0"><div class="flex items-center gap-space-sm"><img alt="Helios Twin Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1W151cfR9ORg6QiDjHVDwgrpSM5EpvBLZ-b_bCV8Gf2piGdf8luGf232-lVTR43UuHuQGTY7UQuu8K3N-sjkTk-DTlHiI0eg-KoH6_o9Mm_Du5i9K4Puk4jmyc_aafWzvUal9x_ePcinPdJIBvi0YiprcCqcLTrJOEqtIoCxAuj2NQqarueacKiB9F5iKf9bQp2rlnMWK51M-t1-LNPLe7bWH6yycw56P-pgZBX3ipLhTUW3QjPLVHuLPU"/><div class="flex flex-col justify-center leading-none"><span class="font-headline-md text-headline-md font-bold tracking-tight text-primary leading-tight">Helios Twin</span><span class="font-label-ui text-label-ui text-on-surface-variant truncate max-w-[210px]">Digital Twin &amp; Solar IoT Hub | Edificio Duplex TechPark</span></div></div><div class="hidden xl:flex items-center bg-surface-container-low px-space-sm py-1 rounded gap-1.5"><span class="material-symbols-outlined text-secondary text-[16px]">domain</span><span class="font-label-code text-label-code text-on-surface-variant">MODELO:</span><span class="font-telemetry-md text-telemetry-md text-secondary">sample_duplex.ifc</span><span class="material-symbols-outlined text-on-surface-variant text-[16px]">expand_more</span></div></div><div class="hidden lg:flex items-center justify-center gap-space-md shrink-0"><div class="flex items-center gap-2 bg-surface-container-low px-space-sm py-1 rounded"><span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-tertiary opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-tertiary"></span></span><span class="font-telemetry-md text-telemetry-md text-tertiary font-medium">WebSocket: Conectado (12ms) - 1 Hz Live</span></div><div class="flex items-center gap-1.5 font-telemetry-md text-telemetry-md text-on-surface-variant"><span class="material-symbols-outlined text-on-surface-variant text-[16px]">schedule</span><span>2026-10-02 14:30:15 UTC</span></div><div class="flex items-center bg-surface-container-lowest p-0.5 rounded"><button class="px-2 py-1 font-label-ui text-label-ui font-semibold uppercase rounded bg-primary-container text-on-primary-container shadow-sm">Tiempo Real</button><button class="px-2 py-1 font-label-ui text-label-ui uppercase text-on-surface-variant hover:text-on-surface transition-colors">Simulación Acelerada</button></div></div><div class="flex items-center gap-space-md shrink-0"><nav class="flex items-center gap-1" data-active-classes="bg-primary-container text-on-primary-container font-semibold rounded"><a class="px-2.5 py-1.5 font-label-ui text-label-ui text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all" data-path="monitor-3d" href="#">Monitor 3D</a><a class="px-2.5 py-1.5 font-label-ui text-label-ui text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all" data-path="analitica-telemetria" href="#">Analítica &amp; Telemetría</a><a class="px-2.5 py-1.5 font-label-ui text-label-ui text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all" data-path="inventario-ifc-mapeo-iot" href="#">Inventario IFC &amp; Mapeo IoT</a><a class="px-2.5 py-1.5 font-label-ui text-label-ui text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all" data-path="historicos-alarmas" href="#">Históricos &amp; Alarmas</a></nav><div class="flex items-center gap-space-sm pl-space-xs"><button class="relative p-1.5 text-on-surface-variant hover:text-on-surface transition-colors rounded hover:bg-surface-container-high"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-1 right-1 flex h-2 w-2 rounded-full bg-tertiary-container ring-2 ring-surface-container-lowest" title="0 alarmas activas"></span></button><button class="p-1.5 text-on-surface-variant hover:text-on-surface transition-colors rounded hover:bg-surface-container-high"><span class="material-symbols-outlined text-[20px]">tune</span></button><div class="flex items-center gap-2 pl-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden 2xl:flex flex-col text-left leading-tight"><span class="font-label-ui text-label-ui text-on-surface font-semibold">Ing. de Planta</span><span class="font-label-code text-label-code text-tertiary">EN LÍNEA</span></div></div></div></div></div></header><main class="w-full pt-16 bg-surface min-h-[calc(100vh-28px)]"><div class="flex flex-col w-full">
+<!-- Sub-header HUD Bar (Spatial Context & Quick Action Tray) -->
+<div class="w-full bg-surface-container-lowest px-space-md py-space-sm flex flex-wrap items-center justify-between gap-space-sm shadow-md">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="flex items-center gap-space-xs text-on-surface-variant font-label-code text-label-code uppercase tracking-wider">
+<span class="material-symbols-outlined text-secondary text-[18px]">account_tree</span>
+<span>IFC-4x3 SCHEMA</span>
+<span class="text-surface-container-highest">/</span>
+<span class="text-primary font-bold">IOT-MQTT BROKER BRIDGE</span>
+</div>
+<div class="hidden md:flex items-center gap-2 bg-surface-container-low px-2 py-0.5 rounded">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+<span class="font-telemetry-md text-telemetry-md text-on-surface">142/142 Activos Mapeados</span>
+<span class="font-label-code text-label-code text-tertiary bg-tertiary/10 px-1.5 py-0.2 rounded">100% VINCULADO</span>
+</div>
+<div class="hidden xl:flex items-center gap-1.5 text-on-surface-variant font-label-code text-label-code">
+<span class="material-symbols-outlined text-[16px] text-outline">sync_alt</span>
+<span>Broker: <span class="text-secondary font-telemetry-md">wss://broker.helios.internal:8883/v2</span></span>
+</div>
+</div>
+<!-- Right HUD Global Buttons -->
+<div class="flex items-center gap-space-sm shrink-0">
+<div class="relative group">
+<button class="flex items-center gap-1.5 px-3 py-1.5 bg-surface-container-high hover:bg-surface-bright text-on-surface font-label-ui text-label-ui rounded shadow-sm transition-all" id="btnExport">
+<span class="material-symbols-outlined text-[16px] text-secondary">file_download</span>
+<span>EXPORTAR MAPEO</span>
+<span class="material-symbols-outlined text-[14px] text-on-surface-variant">arrow_drop_down</span>
+</button>
+<div class="hidden absolute right-0 mt-1 w-48 bg-surface-container-highest rounded shadow-xl py-1 z-30 font-label-ui text-label-ui" id="exportMenu">
+<button class="w-full text-left px-3 py-2 text-on-surface hover:bg-surface-bright flex items-center justify-between" onclick="triggerToast('Mapeo exportado en formato JSON estructurado')">
+<span>Esquema JSON (BIM-IoT)</span>
+<span class="font-label-code text-secondary text-[10px]">.json</span>
+</button>
+<button class="w-full text-left px-3 py-2 text-on-surface hover:bg-surface-bright flex items-center justify-between" onclick="triggerToast('Mapeo exportado en formato CSV tabular')">
+<span>Matriz Tabular CSV</span>
+<span class="font-label-code text-primary text-[10px]">.csv</span>
+</button>
+<button class="w-full text-left px-3 py-2 text-on-surface hover:bg-surface-bright flex items-center justify-between" onclick="triggerToast('Descargando IFC enriquecido con UserData')">
+<span>IFC4 Step Physical File</span>
+<span class="font-label-code text-tertiary text-[10px]">.ifc</span>
+</button>
+</div>
+</div>
+<button class="flex items-center gap-1.5 px-3.5 py-1.5 bg-primary-container text-on-primary-container font-label-ui text-label-ui font-semibold rounded shadow-md hover:brightness-110 active:scale-95 transition-all" onclick="openLinkModal()">
+<span class="material-symbols-outlined text-[16px]">add_link</span>
+<span>VINCULAR NUEVO SENSOR IOT</span>
+</button>
+</div>
+</div>
+<!-- Main Split Architecture: 30% IFC Spatial Navigator & 70% IoT Asset Telemetry Table -->
+<div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-0 min-h-[calc(100vh-140px)] bg-surface">
+<!-- LEFT PANEL: 30% Spatial Tree Structure & Class Counters (lg:col-span-4 xl:col-span-3) -->
+<aside class="lg:col-span-4 xl:col-span-3 bg-surface-container-lowest p-space-md flex flex-col gap-space-md shadow-lg overflow-y-auto">
+<!-- Panel Header & Quick Filter -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-code text-label-code uppercase tracking-wider text-secondary flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px]">schema</span>
+            Jerarquía Espacial IFC
+          </span>
+<span class="font-label-code text-label-code text-on-surface-variant bg-surface-container-high px-1.5 py-0.5 rounded">IFC 4x3 ADD2</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Despliega los contenedores espaciales para aislar zonas y entidades físicas.</p>
+</div>
+<!-- Quick Search Spatial Node -->
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-[16px] text-on-surface-variant">search</span>
+<input class="w-full pl-8 pr-3 py-1.5 bg-surface-container-low text-on-surface font-telemetry-md text-telemetry-md rounded focus:outline-none focus:bg-surface-container placeholder:text-on-surface-variant/50 transition-colors" id="spatialSearch" placeholder="Filtrar por nivel o cuarto..." type="text"/>
+</div>
+<!-- Spatial Tree View -->
+<div class="flex flex-col gap-1 select-none">
+<!-- Project Node -->
+<div class="tree-node group cursor-pointer">
+<div class="flex items-center justify-between py-1 px-1.5 rounded hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="material-symbols-outlined text-[16px] text-primary">corporate_fare</span>
+<span class="font-label-ui text-label-ui font-semibold text-primary truncate">IfcProject: TECHPARK_DUPLEX</span>
+</div>
+<span class="font-label-code text-label-code text-on-surface-variant">#102</span>
+</div>
+</div>
+<!-- Site Node -->
+<div class="tree-node pl-3 group cursor-pointer">
+<div class="flex items-center justify-between py-1 px-1.5 rounded hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="material-symbols-outlined text-[16px] text-secondary">explore</span>
+<span class="font-label-ui text-label-ui text-on-surface truncate">IfcSite: Parcela Tecnológica S4</span>
+</div>
+<span class="font-label-code text-label-code text-on-surface-variant">#240</span>
+</div>
+</div>
+<!-- Building Node -->
+<div class="tree-node pl-6 group cursor-pointer">
+<div class="flex items-center justify-between py-1 px-1.5 rounded bg-surface-container-low transition-colors">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="material-symbols-outlined text-[16px] text-secondary">domain</span>
+<span class="font-label-ui text-label-ui text-secondary font-semibold truncate">IfcBuilding: Edificio Duplex</span>
+</div>
+<span class="font-label-code text-label-code text-secondary font-bold">142 el.</span>
+</div>
+</div>
+<!-- Sub-Levels (Spatial Storeys) -->
+<div class="flex flex-col gap-1 pl-9 mt-1">
+<!-- Level: Cubierta (Selected Active State) -->
+<div class="cursor-pointer bg-surface-container-high p-2 rounded shadow-sm hover:brightness-105 transition-all" onclick="filterByLevel('Cubierta Solar')">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">wb_sunny</span>
+<span class="font-label-ui text-label-ui font-bold text-primary">Nivel Cubierta (Z=+14.20m)</span>
+</div>
+<span class="font-label-code text-label-code px-1.5 py-0.2 rounded bg-primary-container text-on-primary-container font-semibold">58 activos</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Arreglos fotovoltaicos, piranómetros y string inverters.</p>
+</div>
+<!-- Level: Planta Alta P2 -->
+<div class="cursor-pointer bg-surface-container p-2 rounded hover:bg-surface-container-high transition-all" onclick="filterByLevel('Planta Alta P2')">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-on-surface">layers</span>
+<span class="font-label-ui text-label-ui font-medium text-on-surface">Planta Alta P2 (Z=+7.10m)</span>
+</div>
+<span class="font-label-code text-label-code text-on-surface-variant">34 activos</span>
+</div>
+</div>
+<!-- Level: Planta Baja P0 -->
+<div class="cursor-pointer bg-surface-container p-2 rounded hover:bg-surface-container-high transition-all" onclick="filterByLevel('Planta Baja P0')">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-on-surface">door_front</span>
+<span class="font-label-ui text-label-ui font-medium text-on-surface">Planta Baja P0 (Z=0.00m)</span>
+</div>
+<span class="font-label-code text-label-code text-on-surface-variant">22 activos</span>
+</div>
+</div>
+<!-- Level: Cuarto Técnico Subsuelo -->
+<div class="cursor-pointer bg-surface-container p-2 rounded hover:bg-surface-container-high transition-all" onclick="filterByLevel('Cuarto Técnico 03')">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-on-surface">electrical_services</span>
+<span class="font-label-ui text-label-ui font-medium text-on-surface">Cuarto Técnico 03 (Z=-3.40m)</span>
+</div>
+<span class="font-label-code text-label-code text-on-surface-variant">28 activos</span>
+</div>
+</div>
+</div>
+</div>
+<!-- IFC Class Breakdown Aggregates -->
+<div class="mt-space-md pt-space-sm flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="font-label-code text-label-code uppercase tracking-wider text-on-surface-variant">Clases IFC Vinculadas</span>
+<span class="font-label-code text-label-code text-tertiary">Mapeo Activo</span>
+</div>
+<div class="grid grid-cols-2 gap-2">
+<!-- Class Card: IfcSolarPanel -->
+<div class="cursor-pointer bg-surface-container p-2 rounded hover:bg-surface-bright transition-all" onclick="filterByClass('IfcSolarPanel')">
+<div class="flex items-center justify-between">
+<span class="font-label-code text-label-code text-primary font-bold">IfcSolarDevice</span>
+<span class="font-telemetry-md text-telemetry-md text-primary font-bold">48</span>
+</div>
+<div class="w-full bg-surface-container-lowest h-1 rounded mt-1.5 overflow-hidden">
+<div class="bg-primary h-full w-[85%]"></div>
+</div>
+<span class="font-label-code text-label-code text-on-surface-variant text-[10px] mt-1 block">Strings Monocristalinos</span>
+</div>
+<!-- Class Card: IfcEnergyConversionDevice -->
+<div class="cursor-pointer bg-surface-container p-2 rounded hover:bg-surface-bright transition-all" onclick="filterByClass('IfcEnergyConversionDevice')">
+<div class="flex items-center justify-between">
+<span class="font-label-code text-label-code text-secondary font-bold">IfcEnergyConv</span>
+<span class="font-telemetry-md text-telemetry-md text-secondary font-bold">2</span>
+</div>
+<div class="w-full bg-surface-container-lowest h-1 rounded mt-1.5 overflow-hidden">
+<div class="bg-secondary h-full w-[100%]"></div>
+</div>
+<span class="font-label-code text-label-code text-on-surface-variant text-[10px] mt-1 block">Inversores SMA 50kW</span>
+</div>
+<!-- Class Card: IfcDistributionElement -->
+<div class="cursor-pointer bg-surface-container p-2 rounded hover:bg-surface-bright transition-all" onclick="filterByClass('IfcDistributionElement')">
+<div class="flex items-center justify-between">
+<span class="font-label-code text-label-code text-on-surface font-bold">IfcDistribElem</span>
+<span class="font-telemetry-md text-telemetry-md text-on-surface font-bold">14</span>
+</div>
+<div class="w-full bg-surface-container-lowest h-1 rounded mt-1.5 overflow-hidden">
+<div class="bg-on-surface-variant h-full w-[40%]"></div>
+</div>
+<span class="font-label-code text-label-code text-on-surface-variant text-[10px] mt-1 block">Tableros de C.A. / C.C.</span>
+</div>
+<!-- Class Card: IfcSensor -->
+<div class="cursor-pointer bg-surface-container p-2 rounded hover:bg-surface-bright transition-all" onclick="filterByClass('IfcSensor')">
+<div class="flex items-center justify-between">
+<span class="font-label-code text-label-code text-tertiary font-bold">IfcSensor</span>
+<span class="font-telemetry-md text-telemetry-md text-tertiary font-bold">8</span>
+</div>
+<div class="w-full bg-surface-container-lowest h-1 rounded mt-1.5 overflow-hidden">
+<div class="bg-tertiary h-full w-[60%]"></div>
+</div>
+<span class="font-label-code text-label-code text-on-surface-variant text-[10px] mt-1 block">Piranómetro &amp; Temp PT100</span>
+</div>
+</div>
+<!-- Health Micro-Stat Box -->
+<div class="bg-surface-container-low p-2.5 rounded mt-space-xs flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary text-[18px]">verified</span>
+<div>
+<p class="font-label-ui text-label-ui font-semibold text-on-surface">Validación IFC GUIDs</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant text-[11px]">Cero colisiones de GlobalId detectadas</p>
+</div>
+</div>
+<span class="font-label-code text-label-code text-tertiary bg-tertiary/10 px-2 py-0.5 rounded font-bold">ISO 16739-1</span>
+</div>
+</div>
+</aside>
+<!-- RIGHT/CENTRAL PANEL: 70% IoT Asset Telemetry Mapping Matrix (lg:col-span-8 xl:col-span-9) -->
+<section class="lg:col-span-8 xl:col-span-9 p-space-md flex flex-col gap-space-md bg-surface overflow-x-hidden">
+<!-- Filter & Search Command Bar -->
+<div class="bg-surface-container-low p-space-md rounded-lg shadow-md flex flex-col md:flex-row items-stretch md:items-center justify-between gap-space-md">
+<!-- Live Search Input -->
+<div class="relative flex-1">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">filter_alt</span>
+<input class="w-full pl-9 pr-4 py-2 bg-surface-container text-on-surface font-telemetry-md text-telemetry-md rounded focus:outline-none focus:bg-surface-bright placeholder:text-on-surface-variant/50 transition-colors" id="tableFilterInput" onkeyup="filterTable()" placeholder="Buscar por Tag, IFC GlobalId, Tópico MQTT o Nombre de Equipo..." type="text"/>
+</div>
+<!-- Filter Dropdowns -->
+<div class="flex items-center gap-space-sm flex-wrap">
+<!-- Category Filter -->
+<div class="flex items-center bg-surface-container px-2.5 py-1.5 rounded gap-1.5">
+<span class="font-label-code text-label-code text-on-surface-variant">TIPO:</span>
+<select class="bg-transparent text-secondary font-label-ui text-label-ui font-semibold focus:outline-none cursor-pointer" id="selectType" onchange="filterByCategory(this.value)">
+<option class="bg-surface-container-high text-on-surface" value="ALL">Todos los Tipos</option>
+<option class="bg-surface-container-high text-on-surface" value="INVERSOR">Inversores (IfcEnergy)</option>
+<option class="bg-surface-container-high text-on-surface" value="MEDIDOR">Medidores (IfcDistribution)</option>
+<option class="bg-surface-container-high text-on-surface" value="SENSOR">Sensores (IfcSensor)</option>
+<option class="bg-surface-container-high text-on-surface" value="STRING">Strings (IfcSolarPanel)</option>
+</select>
+</div>
+<!-- Connection Status Filter -->
+<div class="flex items-center bg-surface-container px-2.5 py-1.5 rounded gap-1.5">
+<span class="font-label-code text-label-code text-on-surface-variant">ESTADO:</span>
+<select class="bg-transparent text-tertiary font-label-ui text-label-ui font-semibold focus:outline-none cursor-pointer" id="selectStatus" onchange="filterByStatus(this.value)">
+<option class="bg-surface-container-high text-on-surface" value="ALL">Cualquiera</option>
+<option class="bg-surface-container-high text-on-surface" value="ONLINE">En Línea (100%)</option>
+<option class="bg-surface-container-high text-on-surface" value="WARN">Latencia Alta</option>
+<option class="bg-surface-container-high text-on-surface" value="OFFLINE">Sin Telemetría</option>
+</select>
+</div>
+<!-- View Counter Tag -->
+<div class="hidden sm:flex items-center px-3 py-1.5 bg-surface-container-lowest rounded font-label-code text-label-code text-on-surface-variant">
+<span>Filtrados: <span class="text-primary font-bold" id="filteredCount">5</span> de 142</span>
+</div>
+</div>
+</div>
+<!-- Asset Mapping Data Table -->
+<div class="w-full overflow-x-auto rounded-lg shadow-xl bg-surface-container-lowest">
+<table class="w-full text-left border-collapse" id="assetsTable">
+<thead>
+<tr class="bg-surface-container-low text-on-surface-variant font-label-code text-label-code uppercase tracking-wider">
+<th class="py-2.5 px-3">Tag Dispositivo</th>
+<th class="py-2.5 px-3">Nombre del Equipo / Clase IFC</th>
+<th class="py-2.5 px-3">GlobalId IFC (BIM Guid)</th>
+<th class="py-2.5 px-3">Tópico MQTT / WS Endpoint</th>
+<th class="py-2.5 px-3">Ubicación Física</th>
+<th class="py-2.5 px-3">Estado Enlace</th>
+<th class="py-2.5 px-3 text-right">Acciones</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container-low font-body-md text-body-md text-on-surface">
+<!-- ROW 1: Inversor SMA Sunny Tripower (Selected in detail panel) -->
+<tr class="asset-row hover:bg-surface-container-low/70 transition-colors group cursor-pointer bg-surface-container-low/30" onclick="selectAsset('INV-ROOF-01')">
+<td class="py-3 px-3">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<span class="font-telemetry-md text-telemetry-md font-bold text-primary">INV-ROOF-01</span>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex flex-col">
+<span class="font-label-ui text-label-ui font-semibold text-on-surface">SMA Sunny Tripower CORE1 50kW</span>
+<span class="font-label-code text-label-code text-on-surface-variant">IfcEnergyConversionDevice [Inversor A]</span>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-1">
+<code class="font-label-code text-label-code text-secondary bg-surface-container px-1.5 py-0.5 rounded select-all">2O2Fr$t4X7Zf8NOew3FL9r</code>
+<button class="text-on-surface-variant hover:text-on-surface" onclick="event.stopPropagation(); copyToClipboard('2O2Fr$t4X7Zf8NOew3FL9r')" title="Copiar GUID"><span class="material-symbols-outlined text-[14px]">content_copy</span></button>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-1">
+<span class="font-telemetry-md text-telemetry-md text-primary font-medium">telemetry/solar/inv01/state</span>
+<span class="font-label-code text-label-code text-tertiary bg-tertiary/10 px-1 rounded text-[10px]">100ms</span>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-1 text-on-surface-variant font-label-ui text-label-ui">
+<span class="material-symbols-outlined text-[14px] text-outline">roofing</span>
+<span>Cubierta Solar, Rack Z1</span>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+<span class="font-telemetry-md text-telemetry-md text-tertiary font-semibold">14ms</span>
+<span class="font-label-code text-label-code text-on-surface-variant">(1 Hz)</span>
+</div>
+</td>
+<td class="py-3 px-3 text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1 rounded bg-surface-container hover:bg-secondary hover:text-on-secondary text-secondary transition-colors" onclick="event.stopPropagation(); triggerAction('3D-FOCUS', 'INV-ROOF-01')" title="Ver en Visor 3D IFC">
+<span class="material-symbols-outlined text-[16px]">view_in_ar</span>
+</button>
+<button class="p-1 rounded bg-surface-container hover:bg-primary-container hover:text-on-primary-container text-primary transition-colors" onclick="event.stopPropagation(); selectAsset('INV-ROOF-01')" title="Inspeccionar Propiedades IFC">
+<span class="material-symbols-outlined text-[16px]">tune</span>
+</button>
+<button class="p-1 rounded bg-surface-container hover:bg-surface-bright text-on-surface-variant transition-colors" onclick="event.stopPropagation(); triggerAction('CALIBRATION', 'INV-ROOF-01')" title="Histórico de Calibración">
+<span class="material-symbols-outlined text-[16px]">history</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- ROW 2: Analizador Red Principal MTR-MAIN-01 -->
+<tr class="asset-row hover:bg-surface-container-low/70 transition-colors group cursor-pointer" onclick="selectAsset('MTR-MAIN-01')">
+<td class="py-3 px-3">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-telemetry-md text-telemetry-md font-bold text-secondary">MTR-MAIN-01</span>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex flex-col">
+<span class="font-label-ui text-label-ui font-semibold text-on-surface">Janitza UMG 604E Power Analyzer</span>
+<span class="font-label-code text-label-code text-on-surface-variant">IfcDistributionElement [Medición Envolvente]</span>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-1">
+<code class="font-label-code text-label-code text-secondary bg-surface-container px-1.5 py-0.5 rounded select-all">1K8Qm#p1L3Vw7ABdf9XQ2m</code>
+<button class="text-on-surface-variant hover:text-on-surface" onclick="event.stopPropagation(); copyToClipboard('1K8Qm#p1L3Vw7ABdf9XQ2m')" title="Copiar GUID"><span class="material-symbols-outlined text-[14px]">content_copy</span></button>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-1">
+<span class="font-telemetry-md text-telemetry-md text-secondary font-medium">telemetry/grid/main_meter/metrics</span>
+<span class="font-label-code text-label-code text-tertiary bg-tertiary/10 px-1 rounded text-[10px]">100ms</span>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-1 text-on-surface-variant font-label-ui text-label-ui">
+<span class="material-symbols-outlined text-[14px] text-outline">electrical_services</span>
+<span>Cuarto Técnico 03, Cuadro C-01</span>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+<span class="font-telemetry-md text-telemetry-md text-tertiary font-semibold">18ms</span>
+<span class="font-label-code text-label-code text-on-surface-variant">(1 Hz)</span>
+</div>
+</td>
+<td class="py-3 px-3 text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1 rounded bg-surface-container hover:bg-secondary hover:text-on-secondary text-secondary transition-colors" onclick="event.stopPropagation(); triggerAction('3D-FOCUS', 'MTR-MAIN-01')" title="Ver en Visor 3D IFC">
+<span class="material-symbols-outlined text-[16px]">view_in_ar</span>
+</button>
+<button class="p-1 rounded bg-surface-container hover:bg-primary-container hover:text-on-primary-container text-primary transition-colors" onclick="event.stopPropagation(); selectAsset('MTR-MAIN-01')" title="Inspeccionar Propiedades IFC">
+<span class="material-symbols-outlined text-[16px]">tune</span>
+</button>
+<button class="p-1 rounded bg-surface-container hover:bg-surface-bright text-on-surface-variant transition-colors" onclick="event.stopPropagation(); triggerAction('CALIBRATION', 'MTR-MAIN-01')" title="Histórico de Calibración">
+<span class="material-symbols-outlined text-[16px]">history</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- ROW 3: Piranómetro de Irradiancia IRR-SENS-01 -->
+<tr class="asset-row hover:bg-surface-container-low/70 transition-colors group cursor-pointer" onclick="selectAsset('IRR-SENS-01')">
+<td class="py-3 px-3">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+<span class="font-telemetry-md text-telemetry-md font-bold text-tertiary">IRR-SENS-01</span>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex flex-col">
+<span class="font-label-ui text-label-ui font-semibold text-on-surface">Kipp &amp; Zonen SMP10 Class A</span>
+<span class="font-label-code text-label-code text-on-surface-variant">IfcSensor [Sensor Irradiancia Global]</span>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-1">
+<code class="font-label-code text-label-code text-secondary bg-surface-container px-1.5 py-0.5 rounded select-all">3U9Kp*s2M5Xz0CDgh1YQ4a</code>
+<button class="text-on-surface-variant hover:text-on-surface" onclick="event.stopPropagation(); copyToClipboard('3U9Kp*s2M5Xz0CDgh1YQ4a')" title="Copiar GUID"><span class="material-symbols-outlined text-[14px]">content_copy</span></button>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-1">
+<span class="font-telemetry-md text-telemetry-md text-tertiary font-medium">telemetry/weather/irradiance/poa</span>
+<span class="font-label-code text-label-code text-tertiary bg-tertiary/10 px-1 rounded text-[10px]">100ms</span>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-1 text-on-surface-variant font-label-ui text-label-ui">
+<span class="material-symbols-outlined text-[14px] text-outline">sunny</span>
+<span>Mástil Meteorológico Cubierta</span>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+<span class="font-telemetry-md text-telemetry-md text-tertiary font-semibold">11ms</span>
+<span class="font-label-code text-label-code text-on-surface-variant">(1 Hz)</span>
+</div>
+</td>
+<td class="py-3 px-3 text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1 rounded bg-surface-container hover:bg-secondary hover:text-on-secondary text-secondary transition-colors" onclick="event.stopPropagation(); triggerAction('3D-FOCUS', 'IRR-SENS-01')" title="Ver en Visor 3D IFC">
+<span class="material-symbols-outlined text-[16px]">view_in_ar</span>
+</button>
+<button class="p-1 rounded bg-surface-container hover:bg-primary-container hover:text-on-primary-container text-primary transition-colors" onclick="event.stopPropagation(); selectAsset('IRR-SENS-01')" title="Inspeccionar Propiedades IFC">
+<span class="material-symbols-outlined text-[16px]">tune</span>
+</button>
+<button class="p-1 rounded bg-surface-container hover:bg-surface-bright text-on-surface-variant transition-colors" onclick="event.stopPropagation(); triggerAction('CALIBRATION', 'IRR-SENS-01')" title="Histórico de Calibración">
+<span class="material-symbols-outlined text-[16px]">history</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- ROW 4: String Fotovoltaico PV-STR-A04 -->
+<tr class="asset-row hover:bg-surface-container-low/70 transition-colors group cursor-pointer" onclick="selectAsset('PV-STR-A04')">
+<td class="py-3 px-3">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span class="font-telemetry-md text-telemetry-md font-bold text-primary">PV-STR-A04</span>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex flex-col">
+<span class="font-label-ui text-label-ui font-semibold text-on-surface">String 24x Longi Hi-MO 6 Solar Tiles</span>
+<span class="font-label-code text-label-code text-on-surface-variant">IfcSolarDevice [Sub-arreglo MPPT 1]</span>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-1">
+<code class="font-label-code text-label-code text-secondary bg-surface-container px-1.5 py-0.5 rounded select-all">0W4Za!d9J1Qe2KLmo6RT8k</code>
+<button class="text-on-surface-variant hover:text-on-surface" onclick="event.stopPropagation(); copyToClipboard('0W4Za!d9J1Qe2KLmo6RT8k')" title="Copiar GUID"><span class="material-symbols-outlined text-[14px]">content_copy</span></button>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-1">
+<span class="font-telemetry-md text-telemetry-md text-primary font-medium">telemetry/solar/inv01/mppt1/string4</span>
+<span class="font-label-code text-label-code text-tertiary bg-tertiary/10 px-1 rounded text-[10px]">100ms</span>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-1 text-on-surface-variant font-label-ui text-label-ui">
+<span class="material-symbols-outlined text-[14px] text-outline">grid_view</span>
+<span>Cubierta Sector Sur, Fila 4</span>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+<span class="font-telemetry-md text-telemetry-md text-tertiary font-semibold">12ms</span>
+<span class="font-label-code text-label-code text-on-surface-variant">(1 Hz)</span>
+</div>
+</td>
+<td class="py-3 px-3 text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1 rounded bg-surface-container hover:bg-secondary hover:text-on-secondary text-secondary transition-colors" onclick="event.stopPropagation(); triggerAction('3D-FOCUS', 'PV-STR-A04')" title="Ver en Visor 3D IFC">
+<span class="material-symbols-outlined text-[16px]">view_in_ar</span>
+</button>
+<button class="p-1 rounded bg-surface-container hover:bg-primary-container hover:text-on-primary-container text-primary transition-colors" onclick="event.stopPropagation(); selectAsset('PV-STR-A04')" title="Inspeccionar Propiedades IFC">
+<span class="material-symbols-outlined text-[16px]">tune</span>
+</button>
+<button class="p-1 rounded bg-surface-container hover:bg-surface-bright text-on-surface-variant transition-colors" onclick="event.stopPropagation(); triggerAction('CALIBRATION', 'PV-STR-A04')" title="Histórico de Calibración">
+<span class="material-symbols-outlined text-[16px]">history</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- ROW 5: Sensor Temperatura Célula TMP-MOD-02 -->
+<tr class="asset-row hover:bg-surface-container-low/70 transition-colors group cursor-pointer" onclick="selectAsset('TMP-MOD-02')">
+<td class="py-3 px-3">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-telemetry-md text-telemetry-md font-bold text-secondary">TMP-MOD-02</span>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex flex-col">
+<span class="font-label-ui text-label-ui font-semibold text-on-surface">Termorresistencia Pt100 Calibrada</span>
+<span class="font-label-code text-label-code text-on-surface-variant">IfcSensor [Temperatura de Módulo]</span>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-1">
+<code class="font-label-code text-label-code text-secondary bg-surface-container px-1.5 py-0.5 rounded select-all">9P1Lq#r8T4Bc6NPvw2KL7z</code>
+<button class="text-on-surface-variant hover:text-on-surface" onclick="event.stopPropagation(); copyToClipboard('9P1Lq#r8T4Bc6NPvw2KL7z')" title="Copiar GUID"><span class="material-symbols-outlined text-[14px]">content_copy</span></button>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-1">
+<span class="font-telemetry-md text-telemetry-md text-secondary font-medium">telemetry/weather/back_module_temp</span>
+<span class="font-label-code text-label-code text-tertiary bg-tertiary/10 px-1 rounded text-[10px]">100ms</span>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-1 text-on-surface-variant font-label-ui text-label-ui">
+<span class="material-symbols-outlined text-[14px] text-outline">thermostat</span>
+<span>Panel 12, Reverso Térmico</span>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+<span class="font-telemetry-md text-telemetry-md text-tertiary font-semibold">15ms</span>
+<span class="font-label-code text-label-code text-on-surface-variant">(1 Hz)</span>
+</div>
+</td>
+<td class="py-3 px-3 text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1 rounded bg-surface-container hover:bg-secondary hover:text-on-secondary text-secondary transition-colors" onclick="event.stopPropagation(); triggerAction('3D-FOCUS', 'TMP-MOD-02')" title="Ver en Visor 3D IFC">
+<span class="material-symbols-outlined text-[16px]">view_in_ar</span>
+</button>
+<button class="p-1 rounded bg-surface-container hover:bg-primary-container hover:text-on-primary-container text-primary transition-colors" onclick="event.stopPropagation(); selectAsset('TMP-MOD-02')" title="Inspeccionar Propiedades IFC">
+<span class="material-symbols-outlined text-[16px]">tune</span>
+</button>
+<button class="p-1 rounded bg-surface-container hover:bg-surface-bright text-on-surface-variant transition-colors" onclick="event.stopPropagation(); triggerAction('CALIBRATION', 'TMP-MOD-02')" title="Histórico de Calibración">
+<span class="material-symbols-outlined text-[16px]">history</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- INLINE DRAWER / FICHA DE PROPIEDADES IFC DETALLADA (Persisted below the table) -->
+<div class="w-full bg-surface-container-low rounded-lg p-space-md shadow-xl flex flex-col gap-space-md" id="ifcDetailCard">
+<!-- Drawer Header with Active Entity Identity -->
+<div class="flex flex-wrap items-center justify-between gap-space-sm pb-space-sm bg-surface-container-low">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="w-10 h-10 rounded bg-primary/10 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary text-[24px]">developer_board</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="font-telemetry-lg text-telemetry-lg font-bold text-primary" id="detailTag">INV-ROOF-01</span>
+<span class="font-label-code text-label-code px-2 py-0.5 rounded bg-tertiary-container text-on-tertiary-container font-semibold">ENLACE ACTIVO</span>
+<span class="font-label-code text-label-code px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant">QTO_SOLAR_COMMON</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface" id="detailName">SMA Sunny Tripower CORE1 50kW (IfcEnergyConversionDevice)</p>
+</div>
+</div>
+<!-- Quick Action Buttons for Entity -->
+<div class="flex items-center gap-space-sm">
+<button class="px-2.5 py-1 bg-surface-container hover:bg-surface-bright text-on-surface font-label-ui text-label-ui rounded flex items-center gap-1.5 transition-colors" onclick="triggerAction('VIEW_RAW_IFC', 'INV-ROOF-01')">
+<span class="material-symbols-outlined text-[14px]">code</span>
+<span>VER STEP IFC</span>
+</button>
+<button class="px-2.5 py-1 bg-surface-container hover:bg-surface-bright text-secondary font-label-ui text-label-ui rounded flex items-center gap-1.5 transition-colors" onclick="triggerAction('PING_DEVICE', 'INV-ROOF-01')">
+<span class="material-symbols-outlined text-[14px]">sensors</span>
+<span>PING TELEMETRÍA</span>
+</button>
+</div>
+</div>
+<!-- 3-Column Technical Property Sets (Psets) Bento Grid -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<!-- Column 1: Pset_ElectricalDeviceCommon -->
+<div class="bg-surface-container p-space-md rounded flex flex-col gap-2">
+<div class="flex items-center justify-between text-secondary pb-1">
+<span class="font-label-code text-label-code font-bold uppercase flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">bolt</span>
+                Pset_ElectricalDeviceCommon
+              </span>
+<span class="font-label-code text-label-code text-on-surface-variant">IFC4 Standard</span>
+</div>
+<div class="flex flex-col gap-1.5 font-label-code text-label-code">
+<div class="flex justify-between py-0.5">
+<span class="text-on-surface-variant">Fabricante:</span>
+<span class="text-on-surface font-semibold" id="detailManufacturer">SMA Solar Technology AG</span>
+</div>
+<div class="flex justify-between py-0.5">
+<span class="text-on-surface-variant">Modelo Catálogo:</span>
+<span class="text-on-surface font-semibold">STP 50-40 CORE1</span>
+</div>
+<div class="flex justify-between py-0.5">
+<span class="text-on-surface-variant">Tensión Nominal:</span>
+<span class="text-secondary font-semibold">400 V (3P+N+PE)</span>
+</div>
+<div class="flex justify-between py-0.5">
+<span class="text-on-surface-variant">Potencia Pico C.A.:</span>
+<span class="text-primary font-semibold">50.000 W</span>
+</div>
+<div class="flex justify-between py-0.5">
+<span class="text-on-surface-variant">Eficiencia Máx (Euro):</span>
+<span class="text-tertiary font-semibold">98.1 %</span>
+</div>
+</div>
+</div>
+<!-- Column 2: Geometría & Parámetros Físicos IFC -->
+<div class="bg-surface-container p-space-md rounded flex flex-col gap-2">
+<div class="flex items-center justify-between text-primary pb-1">
+<span class="font-label-code text-label-code font-bold uppercase flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">square_foot</span>
+                Qto_BodyGeometry &amp; Ensamblaje
+              </span>
+<span class="font-label-code text-label-code text-on-surface-variant">BREP Solid</span>
+</div>
+<div class="flex flex-col gap-1.5 font-label-code text-label-code">
+<div class="flex justify-between py-0.5">
+<span class="text-on-surface-variant">Dimensiones (AxAxP):</span>
+<span class="text-on-surface font-semibold">733 x 621 x 569 mm</span>
+</div>
+<div class="flex justify-between py-0.5">
+<span class="text-on-surface-variant">Peso Operativo:</span>
+<span class="text-on-surface font-semibold">84 kg</span>
+</div>
+<div class="flex justify-between py-0.5">
+<span class="text-on-surface-variant">Fecha Instalación:</span>
+<span class="text-secondary font-semibold">2026-03-14 (Garantía 10a)</span>
+</div>
+<div class="flex justify-between py-0.5">
+<span class="text-on-surface-variant">Índice Protección:</span>
+<span class="text-on-surface font-semibold">IP65 (NEMA 4X Exterior)</span>
+</div>
+<div class="flex justify-between py-0.5">
+<span class="text-on-surface-variant">Canales MPPT:</span>
+<span class="text-primary font-semibold">6 independientes (12 Entradas)</span>
+</div>
+</div>
+</div>
+<!-- Column 3: Mapeo IoT & Firmware Activo -->
+<div class="bg-surface-container p-space-md rounded flex flex-col gap-2">
+<div class="flex items-center justify-between text-tertiary pb-1">
+<span class="font-label-code text-label-code font-bold uppercase flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">router</span>
+                Pset_IoTCommunication
+              </span>
+<span class="font-label-code text-label-code text-on-surface-variant">MQTT Bridge</span>
+</div>
+<div class="flex flex-col gap-1.5 font-label-code text-label-code">
+<div class="flex justify-between py-0.5">
+<span class="text-on-surface-variant">Firmware Actual:</span>
+<span class="text-tertiary font-semibold bg-tertiary/10 px-1 rounded">v3.12.04-BUILD92</span>
+</div>
+<div class="flex justify-between py-0.5">
+<span class="text-on-surface-variant">Interfaz Gateway:</span>
+<span class="text-on-surface font-semibold">Modbus TCP / MQTT Edge</span>
+</div>
+<div class="flex justify-between py-0.5">
+<span class="text-on-surface-variant">Dirección IP Estática:</span>
+<span class="text-secondary font-semibold">192.168.40.110 (VLAN-IoT)</span>
+</div>
+<div class="flex justify-between py-0.5">
+<span class="text-on-surface-variant">Frecuencia Muestreo:</span>
+<span class="text-on-surface font-semibold">1.000 ms (1 Hz Continuo)</span>
+</div>
+<div class="flex justify-between py-0.5">
+<span class="text-on-surface-variant">Último Heartbeat:</span>
+<span class="text-tertiary font-semibold">Hace 4 segundos</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Telemetry Sparkline & Real-Time Payload Preview Strip -->
+<div class="bg-surface-container p-space-sm rounded flex flex-col md:flex-row items-center justify-between gap-space-md">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[20px]">data_object</span>
+<div>
+<span class="font-label-ui text-label-ui font-bold text-on-surface">Carga Útil JSON Recibida en Vivo:</span>
+<p class="font-label-code text-label-code text-on-surface-variant truncate max-w-xl">
+                {"pac_w": 48210, "v_dc_mppt1": 642.4, "i_dc_mppt1": 18.2, "temp_heatsink_c": 42.8, "status": "FEED_IN"}
+              </p>
+</div>
+</div>
+<!-- Micro Sparkline SVG -->
+<div class="flex items-center gap-space-sm shrink-0">
+<div class="flex flex-col text-right">
+<span class="font-telemetry-md text-telemetry-md text-primary font-bold">48.21 kW</span>
+<span class="font-label-code text-label-code text-tertiary">96.4% Capacidad</span>
+</div>
+<div class="w-36 h-8 bg-surface-container-lowest rounded p-1 flex items-center">
+<svg class="w-full h-full overflow-visible" preserveaspectratio="none" viewbox="0 0 100 24">
+<polyline class="text-primary" fill="none" points="0,18 15,16 30,12 45,14 60,8 75,9 90,4 100,5" stroke="currentColor" stroke-width="2"></polyline>
+<circle class="fill-primary animate-ping" cx="100" cy="5" r="2.5"></circle>
+<circle class="fill-primary" cx="100" cy="5" r="2"></circle>
+</svg>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+<!-- MODAL: Vincular Nuevo Sensor IoT a Entidad IFC (Hidden by default) -->
+<div class="hidden fixed inset-0 z-50 bg-surface-container-lowest/80 backdrop-blur-sm flex items-center justify-center p-space-md" id="linkModal">
+<div class="w-full max-w-2xl bg-surface-container-low rounded-lg shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200">
+<!-- Modal Header -->
+<div class="px-space-md py-space-sm bg-surface-container-high flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[22px]">add_link</span>
+<span class="font-headline-md text-headline-md text-on-surface font-semibold">Vincular Nuevo Dispositivo IoT a Elemento IFC</span>
+</div>
+<button class="text-on-surface-variant hover:text-on-surface p-1 rounded hover:bg-surface-container" onclick="closeLinkModal()">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Modal Body -->
+<div class="p-space-md flex flex-col gap-space-md">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<!-- IFC GUID Picker -->
+<div class="flex flex-col gap-1">
+<label class="font-label-ui text-label-ui text-on-surface-variant uppercase">1. GlobalId IFC del Activo</label>
+<div class="relative">
+<input class="w-full py-2 pl-3 pr-8 bg-surface-container text-secondary font-label-code text-label-code rounded focus:outline-none focus:bg-surface-bright" id="inputGuid" type="text" value="2O2Fr$t4X7Zf8NOew3FL9r"/>
+<span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[16px]">touch_app</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Selecciona el objeto directamente en el modelo 3D o pega el IFC GUID.</span>
+</div>
+<!-- Tag Identifier -->
+<div class="flex flex-col gap-1">
+<label class="font-label-ui text-label-ui text-on-surface-variant uppercase">2. Tag Dispositivo Industrial</label>
+<input class="w-full py-2 px-3 bg-surface-container text-primary font-telemetry-md text-telemetry-md rounded focus:outline-none focus:bg-surface-bright" id="inputTag" placeholder="Ej: PV-STR-B01, SENS-AMB-02" type="text"/>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Identificador unívoco para el SCADA e interfaz.</span>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<!-- MQTT Broker Topic -->
+<div class="flex flex-col gap-1">
+<label class="font-label-ui text-label-ui text-on-surface-variant uppercase">3. Tópico MQTT / Ruta WebSocket</label>
+<input class="w-full py-2 px-3 bg-surface-container text-on-surface font-telemetry-md text-telemetry-md rounded focus:outline-none focus:bg-surface-bright" id="inputTopic" placeholder="telemetry/solar/inv02/power" type="text"/>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Suscripción al broker local de telemetría.</span>
+</div>
+<!-- Sampling Frequency -->
+<div class="flex flex-col gap-1">
+<label class="font-label-ui text-label-ui text-on-surface-variant uppercase">4. Tasa de Refresco de Señal</label>
+<select class="w-full py-2 px-3 bg-surface-container text-on-surface font-label-ui text-label-ui rounded focus:outline-none focus:bg-surface-bright">
+<option value="1hz">1 Hz (1 segundo - Monitoreo Rápido)</option>
+<option value="5s">0.2 Hz (5 segundos - Estándar Piranómetro)</option>
+<option value="1m">1 min (60 segundos - Acumulador Energía)</option>
+<option value="burst">Modo Ráfaga (100ms - Calibración)</option>
+</select>
+</div>
+</div>
+<!-- Verification Mock Preview -->
+<div class="bg-surface-container p-space-sm rounded flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary text-[18px]">cell_tower</span>
+<span class="font-label-code text-label-code text-on-surface">Validando handshake con broker local...</span>
+</div>
+<span class="font-label-code text-label-code text-tertiary bg-tertiary/10 px-2 py-0.5 rounded font-bold">PORT 8883 OK</span>
+</div>
+</div>
+<!-- Modal Footer -->
+<div class="px-space-md py-space-sm bg-surface-container-high flex items-center justify-end gap-space-sm">
+<button class="px-3 py-1.5 bg-surface-container text-on-surface-variant hover:text-on-surface font-label-ui text-label-ui rounded transition-colors" onclick="closeLinkModal()">
+          Cancelar
+        </button>
+<button class="px-4 py-1.5 bg-primary-container text-on-primary-container font-label-ui text-label-ui font-semibold rounded shadow-md hover:brightness-110 active:scale-95 transition-all flex items-center gap-1.5" onclick="saveAssetLink()">
+<span class="material-symbols-outlined text-[16px]">save</span>
+<span>Guardar y Publicar Vínculo</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Notification Toast Container -->
+<div class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none" id="toastNotification">
+<div class="bg-surface-container-highest px-4 py-2.5 rounded shadow-2xl flex items-center gap-2.5 text-on-surface">
+<span class="material-symbols-outlined text-primary text-[20px]" id="toastIcon">check_circle</span>
+<span class="font-label-ui text-label-ui" id="toastMessage">Operación completada con éxito</span>
+</div>
+</div>
+</div>
+<!-- Client-side Interactive Behaviors for BIM Filtering, Linking & HUD -->
+<script>
+  // Quick Table Search
+  function filterTable() {
+    const input = document.getElementById("tableFilterInput").value.toUpperCase();
+    const rows = document.querySelectorAll("#assetsTable tbody tr");
+    let count = 0;
+    
+    rows.forEach(row => {
+      const text = row.innerText.toUpperCase();
+      if (text.indexOf(input) > -1) {
+        row.style.display = "";
+        count++;
+      } else {
+        row.style.display = "none";
+      }
+    });
+    
+    document.getElementById("filteredCount").innerText = count;
+  }
+
+  // Filter table by Category Dropdown
+  function filterByCategory(category) {
+    const rows = document.querySelectorAll("#assetsTable tbody tr");
+    let count = 0;
+
+    rows.forEach(row => {
+      const text = row.innerText.toUpperCase();
+      let match = true;
+      if (category === "INVERSOR" && !text.includes("SMA") && !text.includes("ENERGYCONV")) match = false;
+      if (category === "MEDIDOR" && !text.includes("JANITZA") && !text.includes("MEDICIÓN")) match = false;
+      if (category === "SENSOR" && !text.includes("PIRANÓMETRO") && !text.includes("SENS") && !text.includes("PT100")) match = false;
+      if (category === "STRING" && !text.includes("LONGI") && !text.includes("PV-STR")) match = false;
+
+      if (match) {
+        row.style.display = "";
+        count++;
+      } else {
+        row.style.display = "none";
+      }
+    });
+
+    document.getElementById("filteredCount").innerText = count;
+  }
+
+  // Filter table by Spatial Tree click
+  function filterByLevel(levelName) {
+    const rows = document.querySelectorAll("#assetsTable tbody tr");
+    let count = 0;
+
+    rows.forEach(row => {
+      const text = row.innerText;
+      if (levelName === "Cubierta Solar" && (text.includes("Cubierta") || text.includes("INV-ROOF") || text.includes("IRR-SENS") || text.includes("PV-STR"))) {
+        row.style.display = "";
+        count++;
+      } else if (levelName === "Cuarto Técnico 03" && text.includes("Cuarto Técnico")) {
+        row.style.display = "";
+        count++;
+      } else if (levelName === "Cubierta Solar") {
+        row.style.display = "none";
+      } else {
+        row.style.display = "";
+        count++;
+      }
+    });
+
+    document.getElementById("filteredCount").innerText = count;
+    triggerToast("Filtro espacial aplicado: " + levelName);
+  }
+
+  function filterByClass(className) {
+    const input = document.getElementById("tableFilterInput");
+    input.value = className;
+    filterTable();
+    triggerToast("Filtrando entidades de clase: " + className);
+  }
+
+  // Select Row to populate Detail Drawer
+  function selectAsset(tag) {
+    const detailTag = document.getElementById("detailTag");
+    const detailName = document.getElementById("detailName");
+    const detailManufacturer = document.getElementById("detailManufacturer");
+
+    if (tag === 'INV-ROOF-01') {
+      detailTag.innerText = "INV-ROOF-01";
+      detailName.innerText = "SMA Sunny Tripower CORE1 50kW (IfcEnergyConversionDevice)";
+      detailManufacturer.innerText = "SMA Solar Technology AG";
+    } else if (tag === 'MTR-MAIN-01') {
+      detailTag.innerText = "MTR-MAIN-01";
+      detailName.innerText = "Janitza UMG 604E Power Analyzer (IfcDistributionElement)";
+      detailManufacturer.innerText = "Janitza electronics GmbH";
+    } else if (tag === 'IRR-SENS-01') {
+      detailTag.innerText = "IRR-SENS-01";
+      detailName.innerText = "Kipp & Zonen SMP10 Class A (IfcSensor - Irradiancia)";
+      detailManufacturer.innerText = "OTT HydroMet / Kipp & Zonen";
+    } else if (tag === 'PV-STR-A04') {
+      detailTag.innerText = "PV-STR-A04";
+      detailName.innerText = "String 24x Longi Hi-MO 6 (IfcSolarDevice)";
+      detailManufacturer.innerText = "LONGi Green Energy Technology";
+    } else if (tag === 'TMP-MOD-02') {
+      detailTag.innerText = "TMP-MOD-02";
+      detailName.innerText = "Pt100 Surface RTD (IfcSensor - Temperatura de Célula)";
+      detailManufacturer.innerText = "Endress+Hauser";
+    }
+
+    triggerToast("Cargando ficha IFC: " + tag);
+  }
+
+  // Clipboard Helper
+  function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(() => {
+      triggerToast("IFC GUID copiado al portapapeles: " + text);
+    });
+  }
+
+  // Generic Trigger Action
+  function triggerAction(actionType, tag) {
+    if (actionType === '3D-FOCUS') {
+      triggerToast("Enfocando geometría IFC en el visor 3D para " + tag);
+    } else if (actionType === 'CALIBRATION') {
+      triggerToast("Abriendo registro histórico de calibración para " + tag);
+    } else if (actionType === 'VIEW_RAW_IFC') {
+      triggerToast("Extrayendo entidad IFC STEP pura de " + tag);
+    } else if (actionType === 'PING_DEVICE') {
+      triggerToast("Echo telemetría recibido de " + tag + ": RTT 12ms");
+    }
+  }
+
+  // Modal open/close
+  function openLinkModal() {
+    document.getElementById("linkModal").classList.remove("hidden");
+  }
+
+  function closeLinkModal() {
+    document.getElementById("linkModal").classList.add("hidden");
+  }
+
+  function saveAssetLink() {
+    const tag = document.getElementById("inputTag").value || "NEW-IOT-01";
+    closeLinkModal();
+    triggerToast("Sensor " + tag + " vinculado exitosamente con IFC GUID");
+  }
+
+  // Toast Notification
+  function triggerToast(message) {
+    const toast = document.getElementById("toastNotification");
+    const msg = document.getElementById("toastMessage");
+    msg.innerText = message;
+    toast.classList.remove("translate-y-20", "opacity-0", "pointer-events-none");
+    setTimeout(() => {
+      toast.classList.add("translate-y-20", "opacity-0", "pointer-events-none");
+    }, 2800);
+  }
+
+  // Dropdown Export Menu Toggle
+  const btnExport = document.getElementById("btnExport");
+  const exportMenu = document.getElementById("exportMenu");
+  if (btnExport && exportMenu) {
+    btnExport.addEventListener("click", (e) => {
+      e.stopPropagation();
+      exportMenu.classList.toggle("hidden");
+    });
+    document.addEventListener("click", () => {
+      exportMenu.classList.add("hidden");
+    });
+  }
+</script></main><footer class="w-full bg-surface-container-lowest py-1"><div class="w-full px-space-md flex items-center justify-between text-on-surface-variant font-label-code text-label-code"><span>HELIOS TWIN // v2.4.8-RELEASE-BIM-IOT</span><span class="flex items-center gap-space-md"><span>PARQUE TECNOLÓGICO SECTOR 4</span><span>ESTADO DE NODOS: 142/142 OK</span></span><span>© 2026 EDIFICIO DUPLEX TECHPARK</span></div></footer></body></html>

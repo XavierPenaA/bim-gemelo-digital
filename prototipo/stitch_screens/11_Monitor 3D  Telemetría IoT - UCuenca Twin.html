@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><title>Helios Twin - Gemelo Digital BIM + IoT | Universidad de Cuenca</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-primary-fixed":"#ffffff","surface-container":"#12233f","outline":"#274775","tertiary-container":"#163761","primary-container":"#b3192b","on-tertiary-fixed-variant":"#38bdf8","background":"#07101e","on-secondary":"#ffffff","on-secondary-fixed-variant":"#38bdf8","secondary-fixed-dim":"#38bdf8","tertiary-fixed-dim":"#38bdf8","on-secondary-container":"#dbeafe","primary":"#c0262d","on-primary-fixed-variant":"#ffffff","error":"#ef4444","surface-container-highest":"#1d3b68","surface-variant":"#162f55","surface-container-low":"#0c1a2e","surface":"#07101e","on-surface-variant":"#94a3b8","on-tertiary":"#ffffff","on-tertiary-container":"#e0f2fe","tertiary":"#38bdf8","on-surface":"#f8fafc","on-tertiary-fixed":"#ffffff","inverse-surface":"#f8fafc","surface-container-lowest":"#050b15","on-primary":"#ffffff","on-error-container":"#fee2e2","secondary":"#38bdf8","inverse-on-surface":"#0c1a2e","outline-variant":"#1e3a63","on-error":"#ffffff","on-primary-container":"#ffffff","surface-tint":"#c0262d","surface-bright":"#22477c","error-container":"#991b1b","secondary-container":"#1e40af","on-secondary-fixed":"#ffffff","inverse-primary":"#ffffff","surface-container-high":"#162f55","primary-fixed-dim":"#ef4444","primary-fixed":"#b3192b","tertiary-fixed":"#0284c7","secondary-fixed":"#2563eb","surface-dim":"#07101e","on-background":"#f8fafc"},"borderRadius":{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.375rem","full":"0.5rem"},"spacing":{"gutter-desktop":"1rem","space-lg":"1.25rem","space-xl":"2rem","space-xs":"0.25rem","space-sm":"0.5rem","margin":"0.75rem","margin-desktop":"1.5rem","space-md":"0.75rem","gutter":"0.75rem"},"fontFamily":{"headline-xl-mobile":["Geist"],"body-md":["Inter"],"headline-lg":["Geist"],"telemetry-md":["JetBrains Mono"],"label-ui":["Inter"],"telemetry-lg":["JetBrains Mono"],"headline-md":["Geist"],"body-sm":["Inter"],"headline-xl":["Geist"],"telemetry-display":["JetBrains Mono"],"body-lg":["Inter"],"label-code":["JetBrains Mono"]},"fontSize":{"headline-xl-mobile":["28px",{"lineHeight":"36px","letterSpacing":"-0.01em","fontWeight":"600"}],"body-md":["14px",{"lineHeight":"20px","letterSpacing":"0em","fontWeight":"400"}],"headline-lg":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"600"}],"telemetry-md":["13px",{"lineHeight":"18px","letterSpacing":"0em","fontWeight":"500"}],"label-ui":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}],"telemetry-lg":["18px",{"lineHeight":"24px","letterSpacing":"-0.02em","fontWeight":"600"}],"headline-md":["18px",{"lineHeight":"26px","letterSpacing":"-0.01em","fontWeight":"500"}],"body-sm":["12px",{"lineHeight":"16px","letterSpacing":"0.01em","fontWeight":"400"}],"headline-xl":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"600"}],"telemetry-display":["28px",{"lineHeight":"32px","letterSpacing":"-0.03em","fontWeight":"700"}],"body-lg":["16px",{"lineHeight":"24px","letterSpacing":"0em","fontWeight":"400"}],"label-code":["11px",{"lineHeight":"14px","letterSpacing":"0.05em","fontWeight":"500"}]}}}}</script></head><body class="bg-[#07101e] font-body-md text-slate-100 antialiased selection:bg-[#b3192b] selection:text-white"><header class="fixed top-0 left-0 right-0 w-full z-50 bg-[#050b15]/95 backdrop-blur-md border-b border-[#1e3a63] shadow-[0_4px_20px_rgba(0,0,0,0.5)]"><div class="h-16 w-full px-space-md flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-md min-w-0 shrink-0"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded bg-[#b3192b] flex items-center justify-center font-bold text-white tracking-wider text-xs border border-white/20 shadow-md">UC</div><div class="flex flex-col justify-center leading-none"><div class="flex items-center gap-1.5"><span class="font-headline-md text-headline-md font-bold tracking-tight text-white leading-tight">Helios Twin</span><span class="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-[#b3192b]/20 text-[#ef4444] border border-[#b3192b]/40">UCuenca</span></div><span class="font-label-ui text-label-ui text-slate-400 truncate max-w-[230px]">Digital Twin &amp; Solar IoT | Campus Balzay</span></div></div><div class="hidden xl:flex items-center bg-[#0c1a2e] border border-[#1e3a63] px-space-sm py-1 rounded gap-1.5"><span class="material-symbols-outlined text-[#38bdf8] text-[16px]">domain</span><span class="font-label-code text-label-code text-slate-400">MODELO IFC:</span><span class="font-telemetry-md text-telemetry-md text-slate-200">ucuenca_ingenieria.ifc</span><span class="material-symbols-outlined text-slate-400 text-[16px]">expand_more</span></div></div><div class="hidden lg:flex items-center justify-center gap-space-md shrink-0"><div class="flex items-center gap-2 bg-[#0c1a2e] border border-[#1e3a63] px-space-sm py-1 rounded"><span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#38bdf8] opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-[#38bdf8]"></span></span><span class="font-telemetry-md text-telemetry-md text-[#38bdf8] font-medium">WebSocket Red UCuenca: Sincronizado (8ms)</span></div><div class="flex items-center gap-1.5 font-telemetry-md text-telemetry-md text-slate-400"><span class="material-symbols-outlined text-slate-400 text-[16px]">schedule</span><span>2026-10-02 14:30:15 -05</span></div><div class="flex items-center bg-[#050b15] p-0.5 rounded border border-[#1e3a63]"><button class="px-2.5 py-1 font-label-ui text-label-ui font-semibold uppercase rounded bg-[#b3192b] text-white shadow-sm transition-colors">Tiempo Real</button><button class="px-2.5 py-1 font-label-ui text-label-ui uppercase text-slate-400 hover:text-white transition-colors">Simulación Académica</button></div></div><div class="flex items-center gap-space-md shrink-0"><nav class="flex items-center gap-1" data-active-classes="bg-[#b3192b] text-white font-semibold rounded"><a aria-current="page" class="px-2.5 py-1.5 font-label-ui text-label-ui transition-all bg-[#b3192b] text-white font-semibold rounded shadow-sm" data-path="monitor-3d-dashboard" href="#">Monitor 3D / Dashboard</a><a class="px-2.5 py-1.5 font-label-ui text-label-ui text-slate-300 hover:text-white hover:bg-[#162f55] rounded transition-all" data-path="dispositivos-sensores" href="#">Dispositivos &amp; Sensores</a><a class="px-2.5 py-1.5 font-label-ui text-label-ui text-slate-300 hover:text-white hover:bg-[#162f55] rounded transition-all" data-path="inventario-ifc" href="#">Inventario IFC</a><a class="px-2.5 py-1.5 font-label-ui text-label-ui text-slate-300 hover:text-white hover:bg-[#162f55] rounded transition-all" data-path="historicos" href="#">Históricos</a></nav><div class="flex items-center gap-space-sm pl-space-xs"><button class="relative p-1.5 text-slate-300 hover:text-white transition-colors rounded hover:bg-[#162f55] border border-transparent hover:border-[#1e3a63]"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-1 right-1 flex h-2 w-2 rounded-full bg-[#38bdf8] ring-2 ring-[#050b15]" title="0 alarmas críticas"></span></button><button class="p-1.5 text-slate-300 hover:text-white transition-colors rounded hover:bg-[#162f55] border border-transparent hover:border-[#1e3a63]"><span class="material-symbols-outlined text-[20px]">tune</span></button><div class="flex items-center gap-2 pl-space-xs"><div class="w-8 h-8 rounded bg-[#162f55] border border-[#38bdf8]/40 flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-white text-[18px]">school</span></div><div class="hidden 2xl:flex flex-col text-left leading-tight"><span class="font-label-ui text-label-ui text-white font-semibold">Investigador DIUC</span><span class="font-label-code text-label-code text-[#38bdf8]">SESIÓN ACTIVA</span></div></div></div></div></div></header><main class="w-full pt-16 bg-[#07101e] min-h-[calc(100vh-28px)]"><div class="flex flex-col w-full text-slate-100">
+<div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-gutter-desktop p-gutter-desktop">
+<!-- LEFT 65% COLUMN: THREE.JS 3D BIM + IOT DIGITAL TWIN VIEWPORT -->
+<div class="lg:col-span-8 flex flex-col gap-space-md">
+<!-- 3D Viewport Stage Container -->
+<div class="relative w-full h-[680px] rounded-xl overflow-hidden bg-[#050b15] border border-[#1e3a63] shadow-2xl flex flex-col justify-between p-space-md select-none">
+<!-- Subtle Ambient Perspective Grid & Solar Radiation Background Overlay -->
+<div class="absolute inset-0 pointer-events-none opacity-30">
+<svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern height="40" id="archGrid" patternunits="userSpaceOnUse" width="40">
+<path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e3a63" stroke-dasharray="2 2" stroke-width="0.75"></path>
+</pattern>
+<radialgradient cx="62%" cy="28%" id="sunGlow" r="45%">
+<stop offset="0%" stop-color="#38bdf8" stop-opacity="0.18"></stop>
+<stop offset="60%" stop-color="#162f55" stop-opacity="0.08"></stop>
+<stop offset="100%" stop-color="#050b15" stop-opacity="0"></stop>
+</radialgradient>
+</defs>
+<rect fill="url(#sunGlow)" height="100%" width="100%"></rect>
+<rect fill="url(#archGrid)" height="100%" width="100%"></rect>
+</svg>
+</div>
+<!-- 3D BIM Geometric Mock Render (UCuenca Campus Balzay with Solar Array) -->
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
+<svg class="w-full h-full max-w-5xl object-contain opacity-95" viewbox="0 0 960 620">
+<defs>
+<lineargradient id="wallShade" x1="0" x2="1" y1="0" y2="1">
+<stop offset="0%" stop-color="#162f55" stop-opacity="0.9"></stop>
+<stop offset="100%" stop-color="#0c1a2e" stop-opacity="0.95"></stop>
+</lineargradient>
+<lineargradient id="roofShade" x1="0" x2="0" y1="1" y2="0">
+<stop offset="0%" stop-color="#1e3a63" stop-opacity="0.9"></stop>
+<stop offset="100%" stop-color="#12233f" stop-opacity="0.8"></stop>
+</lineargradient>
+<lineargradient id="solarPanelGrad" x1="0" x2="1" y1="0" y2="1">
+<stop offset="0%" stop-color="#1e40af" stop-opacity="0.95"></stop>
+<stop offset="50%" stop-color="#0284c7" stop-opacity="0.9"></stop>
+<stop offset="100%" stop-color="#38bdf8" stop-opacity="0.95"></stop>
+</lineargradient>
+<filter height="140%" id="solarGlow" width="140%" x="-20%" y="-20%">
+<fegaussianblur result="blur" stddeviation="4"></fegaussianblur>
+<fecomposite in="SourceGraphic" in2="blur" operator="over"></fecomposite>
+</filter>
+</defs>
+<!-- Ground shadow platform -->
+<polygon fill="#040811" opacity="0.9" points="120,490 480,570 860,450 500,380"></polygon>
+<polygon fill="#0c1a2e" points="170,470 480,535 790,440 500,390" stroke="#1e3a63" stroke-width="0.8"></polygon>
+<!-- West Facade / Structural Muros -->
+<polygon fill="url(#wallShade)" points="260,280 480,390 480,520 260,390" stroke="#274775" stroke-width="1.2"></polygon>
+<!-- Structural Curtain Wall Windows Grid (West) -->
+<line opacity="0.45" stroke="#38bdf8" stroke-width="0.8" x1="330" x2="330" y1="315" y2="430"></line>
+<line opacity="0.45" stroke="#38bdf8" stroke-width="0.8" x1="400" x2="400" y1="350" y2="475"></line>
+<line opacity="0.35" stroke="#38bdf8" stroke-width="0.8" x1="260" x2="480" y1="335" y2="450"></line>
+<!-- South Facade / Fachada Sur -->
+<polygon fill="#0f2038" points="480,390 760,260 760,390 480,520" stroke="#1e3a63" stroke-width="1.2"></polygon>
+<!-- Floor Levels Horizontal Strips -->
+<line opacity="0.4" stroke="#38bdf8" stroke-width="1" x1="480" x2="760" y1="435" y2="305"></line>
+<line opacity="0.3" stroke="#38bdf8" stroke-width="1" x1="480" x2="760" y1="480" y2="350"></line>
+<!-- Duplex Roof Slab / Cubierta Principal -->
+<polygon fill="url(#roofShade)" points="480,390 260,280 540,160 760,260" stroke="#3b82f6" stroke-width="1.2"></polygon>
+<!-- Rooftop Technical HVAC/Inverter Enclosure Cuarto Técnico 03 -->
+<polygon fill="#12233f" points="510,230 460,210 500,185 550,205" stroke="#b3192b" stroke-width="1.2"></polygon>
+<polygon fill="#162f55" points="510,230 510,250 550,225 550,205" stroke="#b3192b" stroke-width="1.2"></polygon>
+<polygon fill="#0c1a2e" points="460,210 460,230 510,250 510,230" stroke="#b3192b" stroke-width="1.2"></polygon>
+<!-- Photovoltaic String Array 1 (String A - 24 Modules) -->
+<g filter="url(#solarGlow)" id="solarArrayA">
+<polygon fill="url(#solarPanelGrad)" points="340,290 380,270 420,290 380,310" stroke="#60a5fa" stroke-width="0.8"></polygon>
+<polygon fill="url(#solarPanelGrad)" points="390,265 430,245 470,265 430,285" stroke="#60a5fa" stroke-width="0.8"></polygon>
+<polygon fill="url(#solarPanelGrad)" points="440,240 480,220 520,240 480,260" stroke="#60a5fa" stroke-width="0.8"></polygon>
+<!-- Sub-array row 2 -->
+<polygon fill="url(#solarPanelGrad)" points="370,315 410,295 450,315 410,335" stroke="#60a5fa" stroke-width="0.8"></polygon>
+<polygon fill="url(#solarPanelGrad)" points="420,290 460,270 500,290 460,310" stroke="#60a5fa" stroke-width="0.8"></polygon>
+<polygon fill="url(#solarPanelGrad)" points="470,265 510,245 550,265 510,285" stroke="#60a5fa" stroke-width="0.8"></polygon>
+<!-- Sub-array row 3 -->
+<polygon fill="url(#solarPanelGrad)" points="400,340 440,320 480,340 440,360" stroke="#60a5fa" stroke-width="0.8"></polygon>
+<polygon fill="url(#solarPanelGrad)" points="450,315 490,295 530,315 490,335" stroke="#60a5fa" stroke-width="0.8"></polygon>
+<polygon fill="url(#solarPanelGrad)" points="500,290 540,270 580,290 540,310" stroke="#60a5fa" stroke-width="0.8"></polygon>
+</g>
+<!-- Photovoltaic String Array 2 (String B - East Deck) -->
+<g id="solarArrayB">
+<polygon fill="url(#solarPanelGrad)" points="540,200 580,182 620,200 580,218" stroke="#38bdf8" stroke-width="0.8"></polygon>
+<polygon fill="url(#solarPanelGrad)" points="590,225 630,207 670,225 630,243" stroke="#38bdf8" stroke-width="0.8"></polygon>
+<polygon fill="url(#solarPanelGrad)" points="570,240 610,222 650,240 610,258" stroke="#38bdf8" stroke-width="0.8"></polygon>
+<polygon fill="url(#solarPanelGrad)" points="620,265 660,247 700,265 660,283" stroke="#38bdf8" stroke-width="0.8"></polygon>
+</g>
+<!-- Telemetry Reticle Anchor Point (Cuarto Técnico Inversor 25kW) -->
+<circle class="animate-ping" cx="510" cy="220" fill="#b3192b" opacity="0.3" r="14"></circle>
+<circle cx="510" cy="220" fill="#b3192b" r="5" stroke="#ffffff" stroke-width="1.5"></circle>
+<polyline fill="none" points="510,220 545,175 640,175" stroke="#b3192b" stroke-dasharray="3 2" stroke-width="1.4"></polyline>
+<!-- Secondary Sensor Beacon (Piranómetro) -->
+<circle cx="360" cy="300" fill="#38bdf8" r="4"></circle>
+<circle cx="360" cy="300" fill="none" opacity="0.7" r="8" stroke="#38bdf8" stroke-width="0.8"></circle>
+</svg>
+</div>
+<!-- TOP FLOATING 3D TOOLBAR -->
+<div class="relative z-20 flex items-center justify-between gap-space-sm bg-[#0c1a2e]/90 backdrop-blur-md px-space-md py-space-sm rounded-lg border border-[#1e3a63] shadow-xl">
+<!-- Navigation & Camera Modes -->
+<div class="flex items-center gap-1">
+<button class="p-2 rounded bg-[#b3192b] text-white hover:bg-[#c0262d] transition-all flex items-center justify-center shadow-sm" id="btnOrbit" title="Orbitar 360°">
+<span class="material-symbols-outlined text-[18px]">360</span>
+</button>
+<button class="p-2 rounded bg-[#12233f] hover:bg-[#162f55] text-slate-300 hover:text-white transition-all flex items-center justify-center border border-[#1e3a63]/50" title="Vista Cenital (Planta)">
+<span class="material-symbols-outlined text-[18px]">crop_square</span>
+</button>
+<button class="p-2 rounded bg-[#12233f] hover:bg-[#162f55] text-slate-300 hover:text-white transition-all flex items-center justify-center border border-[#1e3a63]/50" title="Vista Fachada Sur">
+<span class="material-symbols-outlined text-[18px]">south</span>
+</button>
+<button class="p-2 rounded bg-[#12233f] hover:bg-[#162f55] text-[#38bdf8] hover:text-white transition-all flex items-center justify-center border border-[#1e3a63]/50" title="Isométrica Axonométrica">
+<span class="material-symbols-outlined text-[18px]">view_in_ar</span>
+</button>
+<span class="w-[1px] h-5 bg-[#1e3a63] mx-1"></span>
+<button class="p-2 rounded bg-[#12233f] hover:bg-[#162f55] text-slate-300 hover:text-white transition-all flex items-center justify-center border border-[#1e3a63]/50" title="Aislar Selección">
+<span class="material-symbols-outlined text-[18px]">filter_center_focus</span>
+</button>
+<button class="p-2 rounded bg-[#12233f] hover:bg-[#162f55] text-slate-300 hover:text-white transition-all flex items-center justify-center border border-[#1e3a63]/50" title="Medir Distancias IFC">
+<span class="material-symbols-outlined text-[18px]">straighten</span>
+</button>
+<button class="p-2 rounded bg-[#12233f] hover:bg-[#162f55] text-slate-300 hover:text-white transition-all flex items-center justify-center border border-[#1e3a63]/50" title="Restablecer Cámara">
+<span class="material-symbols-outlined text-[18px]">restart_alt</span>
+</button>
+</div>
+<!-- WebGL Engine Status Indicators -->
+<div class="hidden sm:flex items-center gap-space-md">
+<div class="flex items-center gap-1.5 font-label-code text-label-code text-slate-300">
+<span class="inline-block w-2 h-2 rounded-full bg-[#38bdf8]"></span>
+<span>WEB-IFC WASM: ACTIVO</span>
+</div>
+<div class="flex items-center gap-1 font-telemetry-md text-telemetry-md text-white">
+<span class="material-symbols-outlined text-[#38bdf8] text-[15px]">speed</span>
+<span>60 FPS</span>
+</div>
+<div class="bg-[#12233f] px-2.5 py-0.5 rounded font-label-code text-label-code text-white border border-[#1e3a63]">
+              1,420 TRIÁNGULOS
+            </div>
+</div>
+</div>
+<!-- ACTIVE IFC ELEMENT INSPECTION OVERLAY (FLOATING CALLOUT RETICLE) -->
+<div class="relative z-20 self-end mr-6 mt-4 w-full max-w-sm bg-[#0c1a2e]/95 backdrop-blur-md rounded-xl p-space-md shadow-2xl border border-[#1e3a63] space-y-space-sm">
+<div class="flex items-start justify-between gap-space-xs">
+<div class="flex items-center gap-2">
+<span class="p-1.5 rounded bg-[#b3192b] text-white">
+<span class="material-symbols-outlined text-[18px]">bolt</span>
+</span>
+<div>
+<span class="font-label-ui text-label-ui text-white uppercase font-bold tracking-wider block">Elemento Seleccionado</span>
+<span class="font-label-code text-label-code text-slate-400">IfcEnergyConversionDevice</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded bg-[#b3192b]/20 text-[#ef4444] border border-[#b3192b]/40 font-label-code text-label-code font-bold">ACTIVO</span>
+</div>
+<!-- Details & UUID -->
+<div class="bg-[#050b15]/90 rounded-lg p-space-sm space-y-1 border border-[#1e3a63]/70">
+<div class="flex justify-between items-center text-xs">
+<span class="font-label-code text-label-code text-slate-400">GUID IFC:</span>
+<span class="font-label-code text-label-code text-[#38bdf8] font-medium tracking-tight">2O2Fr$t4X7Zf8NOew3FL9r</span>
+</div>
+<div class="text-xs">
+<span class="font-label-ui text-label-ui text-slate-400 block">Dispositivo:</span>
+<span class="font-headline-md text-body-md font-semibold text-white">Inversor Central Fotovoltaico 25kW (INV-ROOF-01)</span>
+</div>
+<div class="text-xs flex items-center gap-1 text-slate-300">
+<span class="material-symbols-outlined text-[#38bdf8] text-[14px]">location_on</span>
+<span class="font-body-sm text-body-sm">Edificio Aulas Balzay — Cuarto Técnico 03</span>
+</div>
+</div>
+<!-- Linked Live Telemetry Pill -->
+<div class="bg-[#12233f] border border-[#1e3a63] rounded-lg p-2.5 flex items-center justify-between">
+<div>
+<span class="font-label-ui text-label-ui text-slate-300 uppercase tracking-wide block">Potencia de Salida AC</span>
+<div class="flex items-baseline gap-1">
+<span class="font-telemetry-display text-telemetry-lg font-bold text-white">18.45</span>
+<span class="font-telemetry-md text-telemetry-md text-[#38bdf8] font-medium">kW</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-label-ui text-label-ui text-slate-400 block">Eficiencia MPP</span>
+<span class="font-telemetry-lg text-telemetry-lg font-bold text-white">97.4%</span>
+</div>
+</div>
+<!-- Action Actuators -->
+<div class="grid grid-cols-2 gap-space-xs pt-1">
+<button class="w-full py-1.5 px-2 bg-[#12233f] hover:bg-[#162f55] border border-[#1e3a63] rounded text-white font-label-ui text-label-ui font-semibold flex items-center justify-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[16px]">center_focus_strong</span>
+<span>Enfocar</span>
+</button>
+<button class="w-full py-1.5 px-2 bg-[#b3192b] text-white hover:bg-[#c0262d] rounded font-label-ui text-label-ui font-semibold flex items-center justify-center gap-1 shadow-sm transition-all">
+<span class="material-symbols-outlined text-[16px]">monitoring</span>
+<span>Telemetría</span>
+</button>
+</div>
+</div>
+<!-- BOTTOM 3D SHADER & SOLAR ORIENTATION FLOATING DOCK -->
+<div class="relative z-20 flex flex-wrap items-center justify-between gap-space-md bg-[#0c1a2e]/90 backdrop-blur-md px-space-md py-space-sm rounded-lg border border-[#1e3a63] shadow-xl">
+<!-- Render Shader Selector -->
+<div class="flex items-center gap-1">
+<span class="font-label-code text-label-code text-slate-400 mr-1.5 uppercase hidden sm:inline">Render:</span>
+<button class="px-2.5 py-1 rounded bg-[#b3192b] text-white font-label-ui text-label-ui font-semibold shadow-sm">
+              Realista
+            </button>
+<button class="px-2.5 py-1 rounded bg-[#12233f] hover:bg-[#162f55] text-slate-300 hover:text-white font-label-ui text-label-ui transition-colors border border-[#1e3a63]/50">
+              Wireframe Térmico
+            </button>
+<button class="px-2.5 py-1 rounded bg-[#12233f] hover:bg-[#162f55] text-slate-300 hover:text-white font-label-ui text-label-ui transition-colors border border-[#1e3a63]/50">
+              X-Ray MEP
+            </button>
+</div>
+<!-- 3D Sun Position & Dynamic Shadows Vectors -->
+<div class="flex items-center gap-space-md">
+<div class="flex items-center gap-2 bg-[#12233f] px-2.5 py-1 rounded border border-[#1e3a63]">
+<span class="material-symbols-outlined text-[#38bdf8] text-[18px]">wb_sunny</span>
+<div class="flex items-center gap-space-sm font-label-code text-label-code">
+<span><span class="text-slate-400">AZIMUT:</span> <strong class="text-white">185° S</strong></span>
+<span><span class="text-slate-400">ELEV:</span> <strong class="text-white">48.2°</strong></span>
+</div>
+</div>
+<div class="flex items-center gap-1.5 font-label-code text-label-code text-slate-300">
+<span class="material-symbols-outlined text-[#38bdf8] text-[16px]">wb_twilight</span>
+<span>Sombras: 14:30 Activas</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Quick 3D Viewport Footer Metrics Strip -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-space-sm">
+<div class="bg-[#0c1a2e] border border-[#1e3a63] p-space-sm rounded-lg flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded bg-[#162f55] flex items-center justify-center text-[#38bdf8]">
+<span class="material-symbols-outlined text-[18px]">solar_power</span>
+</div>
+<div>
+<div class="font-label-code text-label-code text-slate-400">STRINGS CUBIERTA</div>
+<div class="font-telemetry-md text-telemetry-md font-semibold text-white">2 Arreglos (48 mod.)</div>
+</div>
+</div>
+<div class="bg-[#0c1a2e] border border-[#1e3a63] p-space-sm rounded-lg flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded bg-[#162f55] flex items-center justify-center text-[#38bdf8]">
+<span class="material-symbols-outlined text-[18px]">sensors</span>
+</div>
+<div>
+<div class="font-label-code text-label-code text-slate-400">NODOS IoT BIM</div>
+<div class="font-telemetry-md text-telemetry-md font-semibold text-white">14 Sensores Sync</div>
+</div>
+</div>
+<div class="bg-[#0c1a2e] border border-[#1e3a63] p-space-sm rounded-lg flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded bg-[#162f55] flex items-center justify-center text-[#38bdf8]">
+<span class="material-symbols-outlined text-[18px]">hub</span>
+</div>
+<div>
+<div class="font-label-code text-label-code text-slate-400">IFC SPATIAL TREE</div>
+<div class="font-telemetry-md text-telemetry-md font-semibold text-white">P0, P1, P2, Cubierta</div>
+</div>
+</div>
+<div class="bg-[#0c1a2e] border border-[#1e3a63] p-space-sm rounded-lg flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded bg-[#162f55] flex items-center justify-center text-slate-400">
+<span class="material-symbols-outlined text-[18px]">layers</span>
+</div>
+<div>
+<div class="font-label-code text-label-code text-slate-400">ELEMENTOS IFC</div>
+<div class="font-telemetry-md text-telemetry-md font-semibold text-white">328 Instanciados</div>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT 35% COLUMN: METRICS, ENERGY BALANCE, LAYERS & DEVICES -->
+<div class="lg:col-span-4 flex flex-col gap-space-md">
+<!-- HERO STAT CARD: REAL-TIME ENERGY BALANCE -->
+<div class="bg-[#0c1a2e] border border-[#1e3a63] rounded-xl p-space-md shadow-xl relative overflow-hidden">
+<div class="flex items-center justify-between pb-space-sm border-b border-[#1e3a63]/60">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[#38bdf8] text-[20px]">electric_meter</span>
+<h2 class="font-headline-md text-headline-md font-bold text-white tracking-tight">Balance de Potencia</h2>
+</div>
+<div class="px-2 py-0.5 rounded bg-[#162f55] text-white border border-[#38bdf8]/40 font-label-code text-label-code font-bold">
+            Auto-suficiencia: 297%
+          </div>
+</div>
+<!-- Solar Generation Primary Focal Point -->
+<div class="my-space-sm bg-gradient-to-r from-[#12233f] via-[#162f55]/60 to-transparent p-space-md rounded-lg border border-[#1e3a63]">
+<div class="flex justify-between items-center mb-1">
+<span class="font-label-ui text-label-ui text-white uppercase font-bold tracking-wide flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[#38bdf8] text-[16px]">wb_sunny</span>
+              Generación Solar Fotovoltaica
+            </span>
+<span class="flex items-center text-[#38bdf8] font-telemetry-md text-telemetry-md font-bold">
+<span class="material-symbols-outlined text-[16px]">arrow_upward</span>
+              +14.2%
+            </span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-telemetry-display text-telemetry-display font-bold text-white tracking-tight">18.45</span>
+<span class="font-telemetry-lg text-telemetry-lg font-semibold text-[#38bdf8]">kW</span>
+<span class="ml-auto font-label-code text-label-code text-slate-400">Pico Hoy: 21.8 kW</span>
+</div>
+</div>
+<!-- Two-column Sub metrics: Consumo Edificio vs Excedente Inyectado -->
+<div class="grid grid-cols-2 gap-space-sm mt-space-sm">
+<div class="bg-[#12233f] border border-[#1e3a63] p-space-sm rounded-lg">
+<div class="font-label-ui text-label-ui text-slate-300 flex items-center gap-1">
+<span class="material-symbols-outlined text-[#38bdf8] text-[14px]">apartment</span>
+              Consumo Campus
+            </div>
+<div class="flex items-baseline gap-1 mt-1">
+<span class="font-telemetry-lg text-telemetry-lg font-bold text-white">6.20</span>
+<span class="font-label-code text-label-code text-slate-400">kW</span>
+</div>
+<span class="font-body-sm text-body-sm text-slate-400">Carga Lab + Clima</span>
+</div>
+<div class="bg-[#12233f] border border-[#1e3a63] p-space-sm rounded-lg">
+<div class="font-label-ui text-label-ui text-slate-300 flex items-center gap-1">
+<span class="material-symbols-outlined text-[#38bdf8] text-[14px]">output</span>
+              Balance Neto
+            </div>
+<div class="flex items-baseline gap-1 mt-1">
+<span class="font-telemetry-lg text-telemetry-lg font-bold text-white">+12.25</span>
+<span class="font-label-code text-label-code text-[#38bdf8]">kW</span>
+</div>
+<span class="font-body-sm text-body-sm text-[#38bdf8] truncate">Excedente Inyectado</span>
+</div>
+</div>
+<!-- Daily Cumulative Production Indicator -->
+<div class="mt-space-sm pt-space-xs flex items-center justify-between text-xs text-slate-400 border-t border-[#1e3a63]/40">
+<span class="font-body-sm text-body-sm">Rendimiento Acumulado del Día:</span>
+<span class="font-telemetry-md text-telemetry-md font-bold text-white">84.60 kWh</span>
+</div>
+</div>
+<!-- SOLAR CURVE & 24H POWER BALANCE HISTOGRAM (SVG CHART) -->
+<div class="bg-[#0c1a2e] border border-[#1e3a63] rounded-xl p-space-md shadow-xl">
+<div class="flex items-center justify-between mb-space-sm pb-2 border-b border-[#1e3a63]/60">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[#38bdf8] text-[18px]">show_chart</span>
+<span class="font-headline-md text-body-md font-bold text-white">Curva Solar y Demanda (24h)</span>
+</div>
+<div class="flex items-center gap-space-sm font-label-code text-label-code">
+<span class="flex items-center gap-1 text-white">
+<span class="inline-block w-2.5 h-1 bg-[#b3192b] rounded-full"></span> Solar
+            </span>
+<span class="flex items-center gap-1 text-[#38bdf8]">
+<span class="inline-block w-2.5 h-1 bg-[#38bdf8] rounded-full"></span> Demanda
+            </span>
+</div>
+</div>
+<!-- Dynamic High-Fidelity SVG Graphic -->
+<div class="w-full h-36 relative">
+<svg class="w-full h-full overflow-visible" preserveaspectratio="none" viewbox="0 0 380 120">
+<defs>
+<lineargradient id="solarFill" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#b3192b" stop-opacity="0.45"></stop>
+<stop offset="60%" stop-color="#b3192b" stop-opacity="0.12"></stop>
+<stop offset="100%" stop-color="#b3192b" stop-opacity="0.0"></stop>
+</lineargradient>
+</defs>
+<!-- Horizontal Grid Guide Lines -->
+<line stroke="#1e3a63" stroke-dasharray="2 2" stroke-width="0.75" x1="0" x2="380" y1="20" y2="20"></line>
+<line stroke="#1e3a63" stroke-dasharray="2 2" stroke-width="0.75" x1="0" x2="380" y1="60" y2="60"></line>
+<line stroke="#1e3a63" stroke-dasharray="2 2" stroke-width="0.75" x1="0" x2="380" y1="100" y2="100"></line>
+<!-- Solar Generation Bell Curve Area Fill (06:00 to 20:00) -->
+<path d="M 0,110 L 80,110 Q 140,110 170,55 Q 210,10 240,40 Q 280,75 320,110 L 380,110 Z" fill="url(#solarFill)"></path>
+<!-- Solar Generation Line -->
+<path d="M 0,110 L 80,110 Q 140,110 170,55 Q 210,10 240,40 Q 280,75 320,110 L 380,110" fill="none" stroke="#ef4444" stroke-width="2.2"></path>
+<!-- Building Demand / Load Constant Line (dashed cyan) -->
+<path d="M 0,90 C 70,88 120,80 160,78 C 210,75 260,76 300,74 C 340,72 380,70 380,70" fill="none" stroke="#38bdf8" stroke-dasharray="3 3" stroke-width="1.75"></path>
+<!-- Current Time Coordinate Marker: 14:30 (x approx 235) -->
+<line stroke="#ffffff" stroke-dasharray="2 1" stroke-width="1.2" x1="235" x2="235" y1="10" y2="115"></line>
+<circle cx="235" cy="38" fill="#b3192b" r="4.5" stroke="#ffffff" stroke-width="1.5"></circle>
+<circle cx="235" cy="76" fill="#38bdf8" r="3.5"></circle>
+</svg>
+</div>
+<div class="flex justify-between items-center text-slate-400 font-label-code text-label-code mt-1 px-1">
+<span>06:00</span>
+<span>09:00</span>
+<span>12:00</span>
+<span class="text-white font-bold bg-[#b3192b] px-1 rounded">14:30 (AHORA)</span>
+<span>18:00</span>
+<span>21:00</span>
+</div>
+</div>
+<!-- ENVIRONMENTAL SENSORS & INVERTER TELEMETRY WIDGET -->
+<div class="bg-[#0c1a2e] border border-[#1e3a63] rounded-xl p-space-md shadow-xl space-y-space-sm">
+<div class="flex items-center justify-between pb-2 border-b border-[#1e3a63]/60">
+<span class="font-label-ui text-label-ui text-white font-bold uppercase tracking-wider flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[#38bdf8] text-[16px]">thermostat</span>
+            Condiciones Ambientales &amp; Célula
+          </span>
+<span class="font-label-code text-label-code text-white bg-[#12233f] px-2 py-0.5 rounded border border-[#1e3a63] flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-[#38bdf8] animate-pulse"></span>
+            GENERACIÓN_ÓPTIMA
+          </span>
+</div>
+<div class="grid grid-cols-3 gap-space-xs text-center">
+<div class="bg-[#12233f] border border-[#1e3a63] p-2 rounded-lg">
+<span class="font-label-code text-label-code text-slate-400 block">Irradiancia</span>
+<div class="font-telemetry-lg text-telemetry-lg font-bold text-white mt-0.5">780</div>
+<span class="font-label-code text-label-code text-[#38bdf8]">W/m²</span>
+</div>
+<div class="bg-[#12233f] border border-[#1e3a63] p-2 rounded-lg">
+<span class="font-label-code text-label-code text-slate-400 block">Temp. Paneles</span>
+<div class="font-telemetry-lg text-telemetry-lg font-bold text-white mt-0.5">42.3°</div>
+<span class="font-label-code text-label-code text-[#38bdf8]">Estable</span>
+</div>
+<div class="bg-[#12233f] border border-[#1e3a63] p-2 rounded-lg">
+<span class="font-label-code text-label-code text-slate-400 block">Ambiente Ext.</span>
+<div class="font-telemetry-lg text-telemetry-lg font-bold text-white mt-0.5">22.8°</div>
+<span class="font-label-code text-label-code text-slate-400">Viento 8 km/h</span>
+</div>
+</div>
+</div>
+<!-- IFC MODEL LAYERS & VISIBILITY MANAGER -->
+<div class="bg-[#0c1a2e] border border-[#1e3a63] rounded-xl p-space-md shadow-xl flex flex-col gap-space-sm">
+<div class="flex items-center justify-between pb-2 border-b border-[#1e3a63]/60">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[#38bdf8] text-[18px]">account_tree</span>
+<span class="font-headline-md text-body-md font-bold text-white">Gestor de Capas IFC</span>
+</div>
+<span class="font-label-code text-label-code text-slate-300 font-semibold">5 CLASES</span>
+</div>
+<!-- Layer Rows -->
+<div class="space-y-1.5 font-label-code text-label-code">
+<!-- Layer 1: Placas Solares -->
+<div class="flex items-center justify-between p-2 rounded bg-[#12233f] border border-[#1e3a63] hover:bg-[#162f55] transition-colors">
+<label class="flex items-center gap-2 cursor-pointer">
+<input checked="" class="w-4 h-4 rounded bg-[#050b15] text-[#b3192b] accent-[#b3192b] cursor-pointer" type="checkbox"/>
+<div>
+<span class="text-white font-semibold block">Placas Fotovoltaicas</span>
+<span class="text-slate-400 text-[10px]">IfcSolarPanel • 48 unidades</span>
+</div>
+</label>
+<span class="px-2 py-0.5 rounded bg-[#b3192b]/20 text-[#ef4444] border border-[#b3192b]/40 text-[10px] font-bold">RESALTADO</span>
+</div>
+<!-- Layer 2: Inversores y Cuadros -->
+<div class="flex items-center justify-between p-2 rounded bg-[#12233f] border border-[#1e3a63] hover:bg-[#162f55] transition-colors">
+<label class="flex items-center gap-2 cursor-pointer">
+<input checked="" class="w-4 h-4 rounded bg-[#050b15] text-[#b3192b] accent-[#b3192b] cursor-pointer" type="checkbox"/>
+<div>
+<span class="text-white font-semibold block">Inversores y Cuadros</span>
+<span class="text-slate-400 text-[10px]">IfcDistributionElement • 2 disp.</span>
+</div>
+</label>
+<span class="px-2 py-0.5 rounded bg-[#1e40af]/30 text-[#38bdf8] border border-[#38bdf8]/30 text-[10px] font-bold">SYNC IoT</span>
+</div>
+<!-- Layer 3: Muros y Cerramientos -->
+<div class="flex items-center justify-between p-2 rounded bg-[#12233f] border border-[#1e3a63] hover:bg-[#162f55] transition-colors">
+<label class="flex items-center gap-2 cursor-pointer">
+<input checked="" class="w-4 h-4 rounded bg-[#050b15] text-[#b3192b] accent-[#b3192b] cursor-pointer" type="checkbox"/>
+<div>
+<span class="text-white font-semibold block">Muros y Cerramientos</span>
+<span class="text-slate-400 text-[10px]">IfcWall • Opacidad 40%</span>
+</div>
+</label>
+<span class="text-slate-400 text-[11px]">40% OPAC</span>
+</div>
+<!-- Layer 4: Estructura y Forjados -->
+<div class="flex items-center justify-between p-2 rounded bg-[#12233f] border border-[#1e3a63] hover:bg-[#162f55] transition-colors">
+<label class="flex items-center gap-2 cursor-pointer">
+<input checked="" class="w-4 h-4 rounded bg-[#050b15] text-[#b3192b] accent-[#b3192b] cursor-pointer" type="checkbox"/>
+<div>
+<span class="text-white font-semibold block">Losas y Estructura</span>
+<span class="text-slate-400 text-[10px]">IfcSlab / IfcColumn</span>
+</div>
+</label>
+<span class="text-slate-400 text-[11px]">SÓLIDO</span>
+</div>
+<!-- Layer 5: Ventanas y Muros Cortina -->
+<div class="flex items-center justify-between p-2 rounded bg-[#12233f] border border-[#1e3a63] hover:bg-[#162f55] transition-colors">
+<label class="flex items-center gap-2 cursor-pointer">
+<input class="w-4 h-4 rounded bg-[#050b15] text-[#b3192b] accent-[#b3192b] cursor-pointer" type="checkbox"/>
+<div>
+<span class="text-slate-400 block">Ventanas y Muros Cortina</span>
+<span class="text-slate-400 text-[10px]">IfcWindow / IfcCurtainWall</span>
+</div>
+</label>
+<span class="text-[#38bdf8] text-[10px]">WIREFRAME</span>
+</div>
+</div>
+<!-- Quick Filter Action Buttons -->
+<div class="grid grid-cols-3 gap-1 pt-1">
+<button class="px-2 py-1.5 bg-[#12233f] hover:bg-[#162f55] text-slate-200 border border-[#1e3a63] rounded font-label-ui text-label-ui text-center transition-colors">
+            Modo Rayos X
+          </button>
+<button class="px-2 py-1.5 bg-[#12233f] hover:bg-[#162f55] text-slate-300 hover:text-white border border-[#1e3a63] rounded font-label-ui text-label-ui text-center transition-colors">
+            Ocultar Estructura
+          </button>
+<button class="px-2 py-1.5 bg-[#12233f] hover:bg-[#162f55] text-slate-300 hover:text-white border border-[#1e3a63] rounded font-label-ui text-label-ui text-center transition-colors">
+            Restablecer
+          </button>
+</div>
+</div>
+<!-- CONNECTED REAL-TIME IoT DEVICES LIST -->
+<div class="bg-[#0c1a2e] border border-[#1e3a63] rounded-xl p-space-md shadow-xl flex flex-col gap-space-sm">
+<div class="flex items-center justify-between pb-2 border-b border-[#1e3a63]/60">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[#38bdf8] text-[18px]">wifi_tethering</span>
+<span class="font-headline-md text-body-md font-bold text-white">Dispositivos en Línea</span>
+</div>
+<span class="font-label-code text-label-code text-[#38bdf8]">3 / 3 OPERATIVOS</span>
+</div>
+<div class="space-y-1.5">
+<!-- Device 1: INV-ROOF-01 -->
+<div class="p-2 rounded bg-[#12233f] border border-[#1e3a63] flex items-center justify-between hover:bg-[#162f55] transition-colors">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-[#ef4444] animate-ping"></span>
+<div>
+<span class="font-label-code text-label-code text-white font-semibold block">INV-ROOF-01</span>
+<span class="font-body-sm text-body-sm text-slate-400 text-[11px]">Inversor SMA 25kW</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-telemetry-md text-telemetry-md font-bold text-white block">18.45 kW</span>
+<span class="font-label-code text-label-code text-[#38bdf8] text-[10px]">EN LÍNEA</span>
+</div>
+</div>
+<!-- Device 2: MTR-MAIN-01 -->
+<div class="p-2 rounded bg-[#12233f] border border-[#1e3a63] flex items-center justify-between hover:bg-[#162f55] transition-colors">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-[#38bdf8]"></span>
+<div>
+<span class="font-label-code text-label-code text-white font-semibold block">MTR-MAIN-01</span>
+<span class="font-body-sm text-body-sm text-slate-400 text-[11px]">Medidor de Frontera</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-telemetry-md text-telemetry-md font-bold text-white block">6.20 kW</span>
+<span class="font-label-code text-label-code text-[#38bdf8] text-[10px]">EN LÍNEA</span>
+</div>
+</div>
+<!-- Device 3: IRR-SENS-01 -->
+<div class="p-2 rounded bg-[#12233f] border border-[#1e3a63] flex items-center justify-between hover:bg-[#162f55] transition-colors">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-[#38bdf8]"></span>
+<div>
+<span class="font-label-code text-label-code text-white font-semibold block">IRR-SENS-01</span>
+<span class="font-body-sm text-body-sm text-slate-400 text-[11px]">Piranómetro Cubierta</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-telemetry-md text-telemetry-md font-bold text-white block">780 W/m²</span>
+<span class="font-label-code text-label-code text-[#38bdf8] text-[10px]">EN LÍNEA</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+  // Simple micro-interaction for active toolbar buttons
+  document.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', function() {
+      if (this.id === 'btnOrbit') {
+        this.classList.toggle('ring-2');
+        this.classList.toggle('ring-white');
+      }
+    });
+  });
+</script></main><footer class="w-full bg-[#050b15] py-1.5 border-t border-[#1e3a63]"><div class="w-full px-space-md flex items-center justify-between text-slate-400 font-label-code text-label-code"><span>UNIVERSIDAD DE CUENCA // SISTEMA HELIOS TWIN BIM-IOT</span><span class="flex items-center gap-space-md"><span>CAMPUS BALZAY - FACULTAD DE INGENIERÍA</span><span>NODOS DE RED: 142/142 CONECTADOS</span></span><span>© 2026 DIRECCIÓN DE INVESTIGACIÓN (DIUC)</span></div></footer></body></html>

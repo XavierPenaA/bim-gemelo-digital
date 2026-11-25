@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><title>UCuenca Twin - Gemelo Digital BIM + IoT</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-primary-fixed":"#410007","surface-container":"#162031","outline":"#aa8987","tertiary-container":"#006286","primary-container":"#b3192b","on-tertiary-fixed-variant":"#004c69","background":"#091324","on-secondary":"#13305c","on-secondary-fixed-variant":"#2c4674","secondary-fixed-dim":"#adc7fc","tertiary-fixed-dim":"#7bd0ff","on-secondary-container":"#9cb5e9","primary":"#ffb3b1","ucuenca-red":"#b3192b","ucuenca-red-dark":"#8f1321","ucuenca-crimson":"#c0262d","ucuenca-accent":"#ff535c","on-primary-fixed-variant":"#92001c","error":"#ffb4ab","surface-container-highest":"#2b3547","surface-variant":"#2b3547","surface-container-low":"#121c2d","surface":"#091324","on-surface-variant":"#cbd5e1","on-tertiary":"#00354a","on-tertiary-container":"#a0dbff","tertiary":"#7bd0ff","on-surface":"#d9e2fb","on-tertiary-fixed":"#001e2c","inverse-surface":"#d9e2fb","surface-container-lowest":"#050e1f","on-primary":"#ffffff","on-error-container":"#ffdad6","secondary":"#38bdf8","inverse-on-surface":"#273143","outline-variant":"#1e293b","on-error":"#690005","on-primary-container":"#ffffff","surface-tint":"#ffb3b1","surface-bright":"#30394c","error-container":"#93000a","secondary-container":"#2c4674","on-secondary-fixed":"#001b3f","inverse-primary":"#b81d2e","surface-container-high":"#212a3c","primary-fixed-dim":"#ffb3b1","primary-fixed":"#ffdad8","tertiary-fixed":"#c4e7ff","secondary-fixed":"#d7e2ff","surface-dim":"#091324","on-background":"#d9e2fb"},"borderRadius":{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},"spacing":{"gutter-desktop":"1rem","space-lg":"1.25rem","space-xl":"2rem","space-xs":"0.25rem","space-sm":"0.5rem","margin":"0.75rem","margin-desktop":"1.5rem","space-md":"0.75rem","gutter":"0.75rem"},"fontFamily":{"headline-xl-mobile":["Geist"],"body-md":["Inter"],"headline-lg":["Geist"],"telemetry-md":["JetBrains Mono"],"label-ui":["Inter"],"telemetry-lg":["JetBrains Mono"],"headline-md":["Geist"],"body-sm":["Inter"],"headline-xl":["Geist"],"telemetry-display":["JetBrains Mono"],"body-lg":["Inter"],"label-code":["JetBrains Mono"]},"fontSize":{"headline-xl-mobile":["28px",{"lineHeight":"36px","letterSpacing":"-0.01em","fontWeight":"600"}],"body-md":["14px",{"lineHeight":"20px","letterSpacing":"0em","fontWeight":"400"}],"headline-lg":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"600"}],"telemetry-md":["13px",{"lineHeight":"18px","letterSpacing":"0em","fontWeight":"500"}],"label-ui":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}],"telemetry-lg":["18px",{"lineHeight":"24px","letterSpacing":"-0.02em","fontWeight":"600"}],"headline-md":["18px",{"lineHeight":"26px","letterSpacing":"-0.01em","fontWeight":"500"}],"body-sm":["12px",{"lineHeight":"16px","letterSpacing":"0.01em","fontWeight":"400"}],"headline-xl":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"600"}],"telemetry-display":["28px",{"lineHeight":"32px","letterSpacing":"-0.03em","fontWeight":"700"}],"body-lg":["16px",{"lineHeight":"24px","letterSpacing":"0em","fontWeight":"400"}],"label-code":["11px",{"lineHeight":"14px","letterSpacing":"0.05em","fontWeight":"500"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface antialiased selection:bg-ucuenca-red selection:text-white border-t-2 border-ucuenca-red"><header class="fixed top-0 left-0 right-0 w-full z-50 bg-[#050e1f]/95 backdrop-blur-md border-b border-[#1e293b] shadow-[0_2px_12px_rgba(0,0,0,0.5)]"><div class="h-16 w-full px-space-md flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-md min-w-0 shrink-0"><div class="flex items-center gap-space-sm"><!-- UCuenca Institutional Shield/Mark -->
+<div class="h-9 w-9 rounded bg-[#b3192b] border border-white/20 flex items-center justify-center shadow-md shrink-0"><span class="font-headline-md font-black text-white text-[16px] tracking-tight">UC</span></div><div class="flex flex-col justify-center leading-none"><span class="font-headline-md text-headline-md font-bold tracking-tight text-white leading-tight flex items-center gap-1.5"><span>UCuenca Twin</span><span class="text-ucuenca-red font-semibold text-[13px] bg-ucuenca-red/10 border border-ucuenca-red/30 px-1.5 py-0.5 rounded">HELIOS BIM-IOT</span></span><span class="font-label-ui text-label-ui text-on-surface-variant truncate max-w-[240px]">Universidad de Cuenca // Edificio Duplex TechPark</span></div></div><div class="hidden xl:flex items-center bg-[#121c2d] border border-[#1e293b] px-space-sm py-1 rounded gap-1.5"><span class="material-symbols-outlined text-secondary text-[16px]">domain</span><span class="font-label-code text-label-code text-on-surface-variant">MODELO:</span><span class="font-telemetry-md text-telemetry-md text-secondary">sample_duplex.ifc</span><span class="material-symbols-outlined text-on-surface-variant text-[16px]">expand_more</span></div></div><div class="hidden lg:flex items-center justify-center gap-space-md shrink-0"><div class="flex items-center gap-2 bg-[#121c2d] border border-[#1e293b] px-space-sm py-1 rounded"><span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span></span><span class="font-telemetry-md text-telemetry-md text-secondary font-medium">WebSocket: Conectado (12ms) - 1 Hz Live</span></div><div class="flex items-center gap-1.5 font-telemetry-md text-telemetry-md text-on-surface-variant"><span class="material-symbols-outlined text-on-surface-variant text-[16px]">schedule</span><span>2026-10-02 14:30:15 UTC</span></div><div class="flex items-center bg-[#050e1f] border border-[#1e293b] p-0.5 rounded"><button class="px-2.5 py-1 font-label-ui text-label-ui font-semibold uppercase rounded bg-[#b3192b] text-white shadow-sm">Tiempo Real</button><button class="px-2.5 py-1 font-label-ui text-label-ui uppercase text-on-surface-variant hover:text-white transition-colors">Simulación Acelerada</button></div></div><div class="flex items-center gap-space-md shrink-0"><nav class="flex items-center gap-1"><a class="px-2.5 py-1.5 font-label-ui text-label-ui text-on-surface-variant hover:text-white hover:bg-[#162031] transition-all rounded" data-path="monitor-3d" href="#">Monitor 3D</a><a class="px-2.5 py-1.5 font-label-ui text-label-ui bg-[#b3192b] text-white font-semibold rounded shadow-sm" data-path="analitica-telemetria" href="#">Analítica &amp; Telemetría</a><a class="px-2.5 py-1.5 font-label-ui text-label-ui text-on-surface-variant hover:text-white hover:bg-[#162031] transition-all rounded" data-path="inventario-ifc-mapeo-iot" href="#">Inventario IFC &amp; Mapeo IoT</a><a class="px-2.5 py-1.5 font-label-ui text-label-ui text-on-surface-variant hover:text-white hover:bg-[#162031] transition-all rounded" data-path="historicos-alarmas" href="#">Históricos &amp; Alarmas</a></nav><div class="flex items-center gap-space-sm pl-space-xs"><button class="relative p-1.5 text-on-surface-variant hover:text-white transition-colors rounded hover:bg-[#162031]"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-1 right-1 flex h-2 w-2 rounded-full bg-[#b3192b] ring-2 ring-[#050e1f]" title="0 alarmas activas"></span></button><button class="p-1.5 text-on-surface-variant hover:text-white transition-colors rounded hover:bg-[#162031]"><span class="material-symbols-outlined text-[20px]">tune</span></button><div class="flex items-center gap-2 pl-space-xs"><div class="w-8 h-8 rounded-full bg-[#b3192b] flex items-center justify-center shrink-0 border border-white/20"><span class="material-symbols-outlined text-white text-[18px]">school</span></div><div class="hidden 2xl:flex flex-col text-left leading-tight"><span class="font-label-ui text-label-ui text-white font-semibold">Investigación UCuenca</span><span class="font-label-code text-label-code text-secondary">CAMPUS CENTRAL</span></div></div></div></div></div></header><main class="w-full pt-16 bg-[#091324] min-h-[calc(100vh-28px)]"><div class="flex flex-col w-full">
+<!-- Sub-bar: Control Matrix & Filter Hub -->
+<div class="w-full bg-[#050e1f] border-b border-[#1e293b] px-margin-desktop py-space-sm flex flex-wrap items-center justify-between gap-space-md shadow-sm">
+<div class="flex items-center gap-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[#ff535c] text-[20px]">analytics</span>
+<span class="font-headline-md text-headline-md text-white tracking-tight font-semibold">Telemetría de Alta Fidelidad</span>
+</div>
+<div class="h-4 w-px bg-[#1e293b] hidden sm:block"></div>
+<div class="flex items-center gap-1.5 font-label-code text-label-code text-on-surface-variant">
+<span class="h-2 w-2 rounded-full bg-[#38bdf8] animate-pulse"></span>
+<span>BUS CAN/MODBUS: <strong class="text-[#38bdf8]">SYNC 100%</strong></span>
+<span class="mx-1 text-[#1e293b]">•</span>
+<span>LATENCIA: <strong class="text-white">8.4 ms</strong></span>
+</div>
+</div>
+<!-- Range and Sample Rate Selectors -->
+<div class="flex flex-wrap items-center gap-space-sm">
+<!-- Resolution Stepper -->
+<div class="flex items-center bg-[#121c2d] border border-[#1e293b] p-0.5 rounded">
+<span class="font-label-ui text-label-ui text-on-surface-variant px-space-xs uppercase">Muestreo</span>
+<button class="px-2 py-1 font-label-code text-label-code rounded bg-[#b3192b] text-white font-semibold transition-all" id="res-1s">1s</button>
+<button class="px-2 py-1 font-label-code text-label-code text-on-surface-variant hover:text-white transition-all" id="res-1m">1m</button>
+<button class="px-2 py-1 font-label-code text-label-code text-on-surface-variant hover:text-white transition-all" id="res-15m">15m</button>
+</div>
+<!-- Time Horizon Horizon Selector -->
+<div class="flex items-center bg-[#121c2d] border border-[#1e293b] p-0.5 rounded">
+<button class="px-2.5 py-1 font-label-ui text-label-ui rounded bg-[#b3192b] text-white font-semibold shadow-sm">Hoy</button>
+<button class="px-2.5 py-1 font-label-ui text-label-ui text-on-surface-variant hover:text-white transition-colors">7 Días</button>
+<button class="px-2.5 py-1 font-label-ui text-label-ui text-on-surface-variant hover:text-white transition-colors">Mes</button>
+<button class="px-2.5 py-1 font-label-ui text-label-ui text-on-surface-variant hover:text-white transition-colors">Año</button>
+<button class="px-2.5 py-1 font-label-ui text-label-ui text-on-surface-variant hover:text-white transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">calendar_month</span>
+          Personalizado
+        </button>
+</div>
+<!-- Export Telemetry Actuator -->
+<button class="px-3 py-1 font-label-ui text-label-ui bg-[#b3192b] hover:bg-[#8f1321] text-white flex items-center gap-1.5 rounded transition-colors shadow-sm font-medium">
+<span class="material-symbols-outlined text-[16px]">file_download</span>
+        CSV/Parquet
+      </button>
+</div>
+</div>
+<div class="px-margin-desktop py-space-md space-y-space-md">
+<!-- Row 1: KPI Telemetry Rails -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-gutter">
+<!-- KPI 1: Solar Gen Total -->
+<div class="bg-[#121c2d] border border-[#1e293b] p-space-md rounded shadow-sm hover:border-[#b3192b]/50 transition-colors relative overflow-hidden group">
+<div class="flex items-center justify-between mb-space-xs">
+<div class="flex items-center gap-1.5">
+<span class="h-1.5 w-1.5 rounded-full bg-[#ff535c]"></span>
+<span class="font-label-code text-label-code text-on-surface-variant">SOLAR // HOY</span>
+</div>
+<span class="material-symbols-outlined text-[#ff535c] text-[18px]">solar_power</span>
+</div>
+<div class="flex items-baseline gap-1">
+<span class="font-telemetry-display text-telemetry-display text-white tracking-tight font-bold">84.60</span>
+<span class="font-label-code text-label-code text-on-surface-variant">kWh</span>
+</div>
+<div class="mt-space-xs flex items-center justify-between font-label-ui text-label-ui text-on-surface-variant">
+<span class="flex items-center gap-0.5 text-[#38bdf8] font-telemetry-md">
+<span class="material-symbols-outlined text-[14px]">arrow_drop_up</span>+18.4 kWh vs ayer
+          </span>
+<span class="font-label-code text-label-code text-on-surface-variant">Pico 21.8 kW</span>
+</div>
+<div class="w-full bg-[#1e293b] h-1.5 rounded-full mt-space-sm overflow-hidden">
+<div class="bg-[#b3192b] h-full w-[78%]"></div>
+</div>
+</div>
+<!-- KPI 2: Instantaneous Power -->
+<div class="bg-[#121c2d] border border-[#1e293b] p-space-md rounded shadow-sm hover:border-[#b3192b]/50 transition-colors relative overflow-hidden group">
+<div class="flex items-center justify-between mb-space-xs">
+<div class="flex items-center gap-1.5">
+<span class="h-1.5 w-1.5 rounded-full bg-[#b3192b]"></span>
+<span class="font-label-code text-label-code text-on-surface-variant">POTENCIA INSTANTÁNEA</span>
+</div>
+<span class="material-symbols-outlined text-[#ff535c] text-[18px]">bolt</span>
+</div>
+<div class="flex items-baseline gap-1">
+<span class="font-telemetry-display text-telemetry-display text-white font-bold">18.45</span>
+<span class="font-label-code text-label-code text-on-surface-variant">kW</span>
+</div>
+<div class="mt-space-xs flex items-center justify-between font-label-ui text-label-ui">
+<span class="flex items-center gap-0.5 text-[#38bdf8] font-telemetry-md">
+<span class="material-symbols-outlined text-[14px]">arrow_drop_up</span>+14.2% nominal
+          </span>
+<span class="font-label-code text-label-code text-on-surface-variant">SMA STP-25</span>
+</div>
+<div class="w-full bg-[#1e293b] h-1.5 rounded-full mt-space-sm overflow-hidden">
+<div class="bg-gradient-to-r from-[#b3192b] to-[#ff535c] h-full w-[74%]"></div>
+</div>
+</div>
+<!-- KPI 3: Building Demand -->
+<div class="bg-[#121c2d] border border-[#1e293b] p-space-md rounded shadow-sm hover:border-[#38bdf8]/50 transition-colors relative overflow-hidden group">
+<div class="flex items-center justify-between mb-space-xs">
+<div class="flex items-center gap-1.5">
+<span class="h-1.5 w-1.5 rounded-full bg-[#38bdf8]"></span>
+<span class="font-label-code text-label-code text-on-surface-variant">DEMANDA EDIFICIO</span>
+</div>
+<span class="material-symbols-outlined text-[#38bdf8] text-[18px]">domain</span>
+</div>
+<div class="flex items-baseline gap-1">
+<span class="font-telemetry-display text-telemetry-display text-[#38bdf8] font-bold">6.20</span>
+<span class="font-label-code text-label-code text-[#38bdf8]/70">kW</span>
+</div>
+<div class="mt-space-xs flex items-center justify-between font-label-ui text-label-ui">
+<span class="flex items-center gap-0.5 text-on-surface-variant font-telemetry-md">
+<span class="material-symbols-outlined text-[14px]">remove</span>Carga Base Climatiz.
+          </span>
+<span class="font-label-code text-label-code text-on-surface-variant">HVAC 68%</span>
+</div>
+<div class="w-full bg-[#1e293b] h-1.5 rounded-full mt-space-sm overflow-hidden">
+<div class="bg-[#38bdf8] h-full w-[31%]"></div>
+</div>
+</div>
+<!-- KPI 4: Net Surplus Export -->
+<div class="bg-[#121c2d] border border-[#1e293b] p-space-md rounded shadow-sm hover:border-[#38bdf8]/50 transition-colors relative overflow-hidden group">
+<div class="flex items-center justify-between mb-space-xs">
+<div class="flex items-center gap-1.5">
+<span class="h-1.5 w-1.5 rounded-full bg-white"></span>
+<span class="font-label-code text-label-code text-on-surface-variant">EXCEDENTE A RED</span>
+</div>
+<span class="material-symbols-outlined text-white text-[18px]">cloud_upload</span>
+</div>
+<div class="flex items-baseline gap-1">
+<span class="font-telemetry-display text-telemetry-display text-white font-bold">+12.25</span>
+<span class="font-label-code text-label-code text-on-surface-variant">kW</span>
+</div>
+<div class="mt-space-xs flex items-center justify-between font-label-ui text-label-ui">
+<span class="flex items-center gap-0.5 text-[#38bdf8] font-telemetry-md">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>66.4% Generación
+          </span>
+<span class="font-label-code text-label-code text-on-surface-variant">Bidireccional</span>
+</div>
+<div class="w-full bg-[#1e293b] h-1.5 rounded-full mt-space-sm overflow-hidden">
+<div class="bg-[#2c4674] h-full w-[66%]"></div>
+</div>
+</div>
+<!-- KPI 5: Global Inverter Efficiency -->
+<div class="bg-[#121c2d] border border-[#1e293b] p-space-md rounded shadow-sm hover:border-[#b3192b]/50 transition-colors relative overflow-hidden group">
+<div class="flex items-center justify-between mb-space-xs">
+<div class="flex items-center gap-1.5">
+<span class="h-1.5 w-1.5 rounded-full bg-white"></span>
+<span class="font-label-code text-label-code text-on-surface-variant">EFICIENCIA INVERSOR</span>
+</div>
+<span class="material-symbols-outlined text-[#38bdf8] text-[18px]">verified</span>
+</div>
+<div class="flex items-baseline gap-1">
+<span class="font-telemetry-display text-telemetry-display text-white font-bold">97.4</span>
+<span class="font-label-code text-label-code text-on-surface-variant">%</span>
+</div>
+<div class="mt-space-xs flex items-center justify-between font-label-ui text-label-ui">
+<span class="text-on-surface-variant font-telemetry-md">THD: &lt;1.8%</span>
+<span class="font-label-code text-label-code text-[#38bdf8]">ESTADO ÓPTIMO</span>
+</div>
+<div class="w-full bg-[#1e293b] h-1.5 rounded-full mt-space-sm overflow-hidden">
+<div class="bg-[#b3192b] h-full w-[97.4%]"></div>
+</div>
+</div>
+</div>
+<!-- Row 2: 24h High-Resolution Energy Balance Chart + Telemetry Timeline Cursor -->
+<div class="bg-[#121c2d] border border-[#1e293b] rounded p-space-md sm:p-space-lg shadow-md space-y-space-md">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-sm">
+<div>
+<div class="flex items-center gap-2">
+<span class="font-headline-md text-headline-md text-white font-semibold tracking-tight">Curva de Balance Energético y Autoconsumo</span>
+<span class="px-2 py-0.5 bg-[#b3192b]/20 border border-[#b3192b]/40 font-label-code text-label-code text-[#ff535c] rounded">PERFIL 24 HORAS</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Superposición dinámica de generación fotovoltaica vs carga real del gemelo digital Edificio Duplex TechPark.</p>
+</div>
+<!-- Dynamic Chart Legend -->
+<div class="flex flex-wrap items-center gap-space-md bg-[#050e1f] border border-[#1e293b] px-space-md py-1.5 rounded">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-[#b3192b] shadow-[0_0_8px_rgba(179,25,43,0.8)]"></span>
+<span class="font-label-ui text-label-ui text-white">Generación Solar (kW)</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-[#38bdf8] shadow-[0_0_8px_rgba(56,189,248,0.7)]"></span>
+<span class="font-label-ui text-label-ui text-white">Demanda Edificio (kW)</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded bg-[#38bdf8]/30 border border-[#38bdf8]/50"></span>
+<span class="font-label-ui text-label-ui text-on-surface-variant">Inyección Red Excedente</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded bg-[#b3192b]/30 border border-[#b3192b]/50"></span>
+<span class="font-label-ui text-label-ui text-on-surface-variant">Autoconsumo Directo</span>
+</div>
+</div>
+</div>
+<!-- High-resolution Custom Inline SVG Visualization -->
+<div class="relative w-full h-[340px] bg-[#050e1f] border border-[#1e293b] rounded overflow-hidden select-none p-2">
+<svg class="w-full h-full" preserveaspectratio="none" viewbox="0 0 1000 320" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<!-- Solar Generation Gradient: Carmesí UCuenca -->
+<lineargradient id="solarFillGrad" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#b3192b" stop-opacity="0.55"></stop>
+<stop offset="60%" stop-color="#b3192b" stop-opacity="0.20"></stop>
+<stop offset="100%" stop-color="#b3192b" stop-opacity="0.0"></stop>
+</lineargradient>
+<!-- Building Consumption Gradient: Azul Institucional UCuenca -->
+<lineargradient id="loadFillGrad" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#38bdf8" stop-opacity="0.30"></stop>
+<stop offset="100%" stop-color="#091324" stop-opacity="0.02"></stop>
+</lineargradient>
+<!-- Injection Export Gradient: Azul Celeste Vibrante -->
+<lineargradient id="exportStripe" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35"></stop>
+<stop offset="100%" stop-color="#38bdf8" stop-opacity="0.05"></stop>
+</lineargradient>
+</defs>
+<!-- Horizontal Voltage/Power Grid Lines -->
+<line stroke="#1e293b" stroke-dasharray="4,4" stroke-width="1" x1="40" x2="980" y1="40" y2="40"></line>
+<text fill="#64748b" font-family="JetBrains Mono" font-size="10" text-anchor="end" x="32" y="44">24kW</text>
+<line stroke="#1e293b" stroke-dasharray="4,4" stroke-width="1" x1="40" x2="980" y1="100" y2="100"></line>
+<text fill="#64748b" font-family="JetBrains Mono" font-size="10" text-anchor="end" x="32" y="104">18kW</text>
+<line stroke="#1e293b" stroke-dasharray="4,4" stroke-width="1" x1="40" x2="980" y1="160" y2="160"></line>
+<text fill="#64748b" font-family="JetBrains Mono" font-size="10" text-anchor="end" x="32" y="164">12kW</text>
+<line stroke="#1e293b" stroke-dasharray="4,4" stroke-width="1" x1="40" x2="980" y1="220" y2="220"></line>
+<text fill="#64748b" font-family="JetBrains Mono" font-size="10" text-anchor="end" x="32" y="224">6kW</text>
+<line stroke="#26354a" stroke-width="1.2" x1="40" x2="980" y1="280" y2="280"></line>
+<text fill="#64748b" font-family="JetBrains Mono" font-size="10" text-anchor="end" x="32" y="284">0kW</text>
+<!-- Vertical Time Coordinates (24 hours) -->
+<g fill="#64748b" font-family="JetBrains Mono" font-size="10">
+<line stroke="#26354a" stroke-width="1" x1="40" x2="40" y1="280" y2="286"></line>
+<text text-anchor="middle" x="40" y="300">00:00</text>
+<line stroke="#1e293b" stroke-width="1" x1="157" x2="157" y1="280" y2="286"></line>
+<text text-anchor="middle" x="157" y="300">03:00</text>
+<line stroke="#1e293b" stroke-width="1" x1="275" x2="275" y1="280" y2="286"></line>
+<text text-anchor="middle" x="275" y="300">06:00</text>
+<line stroke="#1e293b" stroke-width="1" x1="392" x2="392" y1="280" y2="286"></line>
+<text text-anchor="middle" x="392" y="300">09:00</text>
+<line stroke="#1e293b" stroke-width="1" x1="510" x2="510" y1="280" y2="286"></line>
+<text text-anchor="middle" x="510" y="300">12:00</text>
+<line stroke="#1e293b" stroke-width="1" x1="627" x2="627" y1="280" y2="286"></line>
+<text text-anchor="middle" x="627" y="300">15:00</text>
+<line stroke="#1e293b" stroke-width="1" x1="745" x2="745" y1="280" y2="286"></line>
+<text text-anchor="middle" x="745" y="300">18:00</text>
+<line stroke="#1e293b" stroke-width="1" x1="862" x2="862" y1="280" y2="286"></line>
+<text text-anchor="middle" x="862" y="300">21:00</text>
+<line stroke="#26354a" stroke-width="1" x1="980" x2="980" y1="280" y2="286"></line>
+<text text-anchor="middle" x="980" y="300">24:00</text>
+</g>
+<!-- Surplus Export Shading Area (Generated Above Load Curve) -->
+<path d="M 370,225 
+                   C 420,130 460,80 510,70 
+                   C 550,60 580,85 610,95 
+                   L 610,215 
+                   C 570,218 520,215 470,220 
+                   C 420,222 390,224 370,225 Z" fill="url(#exportStripe)"></path>
+<!-- Solar Generation Bell Curve Area Fill: Carmesí Institucional -->
+<path d="M 275,280 
+                   C 320,280 350,240 392,185 
+                   C 440,110 470,72 510,62 
+                   C 550,54 580,75 607,95 
+                   C 660,150 710,240 760,280 
+                   L 760,280 L 275,280 Z" fill="url(#solarFillGrad)"></path>
+<!-- Solar Curve Line Stroke (UCuenca Carmesí Brillante) -->
+<path d="M 275,280 
+                   C 320,280 350,240 392,185 
+                   C 440,110 470,72 510,62 
+                   C 550,54 580,75 607,95 
+                   C 660,150 710,240 760,280" fill="none" stroke="#ff535c" stroke-linecap="round" stroke-width="3"></path>
+<!-- Building Consumption Profile Area Fill -->
+<path d="M 40,245 
+                   L 157,250 
+                   C 210,250 250,245 290,230 
+                   C 330,218 360,225 410,222 
+                   C 470,220 520,215 570,218 
+                   C 620,214 670,222 720,225 
+                   C 770,230 830,240 880,242 
+                   L 980,245 L 980,280 L 40,280 Z" fill="url(#loadFillGrad)"></path>
+<!-- Building Consumption Line Stroke (Cyan UCuenca) -->
+<path d="M 40,245 
+                   L 157,250 
+                   C 210,250 250,245 290,230 
+                   C 330,218 360,225 410,222 
+                   C 470,220 520,215 570,218 
+                   C 620,214 670,222 720,225 
+                   C 770,230 830,240 880,242 
+                   L 980,245" fill="none" stroke="#38bdf8" stroke-dasharray="6,2" stroke-width="2.5"></path>
+<!-- Real-time Live Marker: 14:30 (x = ~607px) -->
+<line stroke="#ff535c" stroke-dasharray="3,3" stroke-width="1.5" x1="607" x2="607" y1="20" y2="280"></line>
+<!-- Node at Solar intersection (18.45 kW) -->
+<circle cx="607" cy="95.5" fill="#b3192b" r="5" stroke="#ffffff" stroke-width="2"></circle>
+<circle class="animate-ping" cx="607" cy="95.5" fill="none" opacity="0.6" r="9" stroke="#ff535c" stroke-width="1"></circle>
+<!-- Node at Load intersection (6.2 kW) -->
+<circle cx="607" cy="218" fill="#38bdf8" r="4.5" stroke="#050e1f" stroke-width="2"></circle>
+<!-- In-canvas HUD Tag at 14:30 -->
+<g transform="translate(615, 30)">
+<rect fill="#050e1f" height="74" opacity="0.95" rx="4" stroke="#b3192b" stroke-width="1" width="185"></rect>
+<text fill="#ff535c" font-family="JetBrains Mono" font-size="11" font-weight="700" x="10" y="18">T= 14:30 LIVE SCAN</text>
+<text fill="#cbd5e1" font-family="Inter" font-size="10" x="10" y="34">Gen Solar: <tspan fill="#ffffff" font-weight="bold">18.45 kW</tspan></text>
+<text fill="#cbd5e1" font-family="Inter" font-size="10" x="10" y="48">Demanda: <tspan fill="#38bdf8" font-weight="bold">6.20 kW</tspan></text>
+<text fill="#38bdf8" font-family="JetBrains Mono" font-size="10" font-weight="600" x="10" y="63">Excedente: +12.25 kW</text>
+</g>
+</svg>
+</div>
+<!-- Quick Status Badges Bottom Row -->
+<div class="flex flex-wrap items-center justify-between text-on-surface-variant font-label-code text-label-code gap-space-sm pt-space-xs">
+<div class="flex items-center gap-space-md">
+<span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-[#b3192b]"></span>AUTOCONSUMO SOLAR: 100% CUBIERTO</span>
+<span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-[#38bdf8]"></span>BATERÍA VIRTUAL NET-METERING ACTIVA</span>
+</div>
+<span>FRECUENCIA DE CUESTIONAMIENTO MODBUS: 1000ms // 0 ERRORES DE PARIDAD</span>
+</div>
+</div>
+<!-- Row 3: Subsystem Telemetry Grids (Solar Radiation, Thermal Dynamics, Inverter Performance) -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter">
+<!-- Subsystem 1: Solar Pyranometer & Irradiance Station -->
+<div class="bg-[#121c2d] border border-[#1e293b] rounded p-space-md shadow-sm space-y-space-md flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[#ff535c] text-[20px]">sunny</span>
+<span class="font-headline-md text-headline-md text-white font-semibold">Estación Piranométrica</span>
+</div>
+<span class="px-2 py-0.5 bg-[#162031] border border-[#1e293b] text-[#38bdf8] font-label-code text-label-code rounded">ESTADO: CALIBRADO</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Sensor Kipp &amp; Zonen CMP11 en plano de módulos (POA 28° Sur).</p>
+<div class="mt-space-md p-space-sm bg-[#050e1f] border border-[#1e293b] rounded flex items-center justify-between">
+<div>
+<span class="font-label-code text-label-code text-on-surface-variant block">IRRADIANCIA GLOBAL (GHI)</span>
+<div class="flex items-baseline gap-1 mt-0.5">
+<span class="font-telemetry-display text-telemetry-display text-white font-bold">780</span>
+<span class="font-telemetry-md text-telemetry-md text-on-surface-variant">W/m²</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-label-code text-label-code text-on-surface-variant block">ÍNDICE DE CLARIDAD (Kt)</span>
+<span class="font-telemetry-lg text-telemetry-lg text-[#38bdf8] font-semibold">0.82 <span class="font-label-code text-label-code text-on-surface-variant">(Cielo Despejado)</span></span>
+</div>
+</div>
+<!-- Micro Irradiance Sparkline SVG -->
+<div class="mt-space-sm">
+<span class="font-label-ui text-label-ui text-on-surface-variant block mb-1">Tendencia Irradiancia (Últimas 3 horas)</span>
+<div class="h-16 w-full bg-[#050e1f] border border-[#1e293b] rounded p-1">
+<svg class="w-full h-full" preserveaspectratio="none" viewbox="0 0 300 50">
+<path d="M 0,42 Q 40,38 80,30 T 160,18 T 240,10 L 300,12 L 300,50 L 0,50 Z" fill="rgba(179, 25, 43, 0.2)"></path>
+<path d="M 0,42 Q 40,38 80,30 T 160,18 T 240,10 L 300,12" fill="none" stroke="#ff535c" stroke-width="2"></path>
+<circle cx="300" cy="12" fill="#ff535c" r="3"></circle>
+</svg>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-space-xs pt-space-xs text-on-surface-variant font-label-code text-label-code">
+<div class="bg-[#050e1f] border border-[#1e293b] p-2 rounded">
+<span class="block text-on-surface-variant">DHI DIFUSA:</span>
+<span class="text-white font-semibold">112 W/m²</span>
+</div>
+<div class="bg-[#050e1f] border border-[#1e293b] p-2 rounded">
+<span class="block text-on-surface-variant">DNI DIRECTA:</span>
+<span class="text-white font-semibold">894 W/m²</span>
+</div>
+</div>
+</div>
+<!-- Subsystem 2: Thermal Behavioral Gradient (PV Cells vs Ambient) -->
+<div class="bg-[#121c2d] border border-[#1e293b] rounded p-space-md shadow-sm space-y-space-md flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[#38bdf8] text-[20px]">thermostat</span>
+<span class="font-headline-md text-headline-md text-white font-semibold">Comportamiento Térmico</span>
+</div>
+<span class="px-2 py-0.5 bg-[#162031] border border-[#1e293b] text-secondary font-label-code text-label-code rounded">SONDA PT100 4-HILOS</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Monitoreo de coeficiente de pérdidas térmicas Pmax (-0.35%/°C).</p>
+<!-- Dual Temperature Gauge Block -->
+<div class="mt-space-md grid grid-cols-2 gap-space-sm">
+<div class="bg-[#050e1f] border border-[#1e293b] p-space-sm rounded">
+<span class="font-label-code text-label-code text-on-surface-variant block">CÉLULAS FV (Tcell)</span>
+<div class="flex items-baseline gap-1 mt-0.5">
+<span class="font-telemetry-display text-telemetry-display text-[#ff535c] font-bold">42.3</span>
+<span class="font-telemetry-md text-telemetry-md text-[#ff535c]">°C</span>
+</div>
+<span class="font-label-code text-label-code text-on-surface-variant">Pérdida Térmica: -6.05%</span>
+</div>
+<div class="bg-[#050e1f] border border-[#1e293b] p-space-sm rounded">
+<span class="font-label-code text-label-code text-on-surface-variant block">AMBIENTE EXT (Tamb)</span>
+<div class="flex items-baseline gap-1 mt-0.5">
+<span class="font-telemetry-display text-telemetry-display text-secondary font-bold">22.8</span>
+<span class="font-telemetry-md text-telemetry-md text-secondary">°C</span>
+</div>
+<span class="font-label-code text-label-code text-on-surface-variant">Viento: 3.4 m/s NO</span>
+</div>
+</div>
+<!-- Dynamic Thermal Delta Indicator -->
+<div class="mt-space-sm p-space-sm bg-[#050e1f] border border-[#1e293b] rounded space-y-1.5">
+<div class="flex justify-between font-label-ui text-label-ui">
+<span class="text-on-surface-variant">Gradiente Térmico (ΔT = +19.5 °C)</span>
+<span class="text-[#38bdf8] font-telemetry-md">NOMINAL SEGURO</span>
+</div>
+<!-- Gradient Bar -->
+<div class="w-full h-3 rounded-full bg-[#162031] overflow-hidden flex border border-[#1e293b]">
+<div class="bg-[#38bdf8] h-full w-[35%]" title="Zona Fría Ambient"></div>
+<div class="bg-gradient-to-r from-[#38bdf8] via-[#2c4674] to-[#b3192b] h-full w-[45%]" title="Gradiente de Operación"></div>
+<div class="bg-[#1e293b] h-full w-[20%]" title="Margen Crítico"></div>
+</div>
+<div class="flex justify-between font-label-code text-label-code text-on-surface-variant">
+<span>Tamb: 22.8°C</span>
+<span>Límite Hotspot: 65.0°C</span>
+</div>
+</div>
+</div>
+<div class="bg-[#050e1f] border border-[#1e293b] p-2 rounded text-on-surface-variant font-label-code text-label-code flex items-center justify-between">
+<span>VENTILACIÓN PASIVA CUBIERTA:</span>
+<span class="text-[#38bdf8] font-semibold">CONVECCIÓN NATURAL ACTIVA</span>
+</div>
+</div>
+<!-- Subsystem 3: SMA 25kW Inverter Electrical Telemetry -->
+<div class="bg-[#121c2d] border border-[#1e293b] rounded p-space-md shadow-sm space-y-space-md flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[#ff535c] text-[20px]">electric_meter</span>
+<span class="font-headline-md text-headline-md text-white font-semibold">Inversor SMA Tripower 25k</span>
+</div>
+<span class="px-2 py-0.5 bg-[#162031] border border-[#1e293b] text-[#38bdf8] font-label-code text-label-code rounded">MPPT EN LÍNEA</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Parámetros eléctricos de conversión DC/AC en etapa de potencia.</p>
+<!-- 2x2 Electrical Matrix -->
+<div class="mt-space-md grid grid-cols-2 gap-space-xs">
+<div class="bg-[#050e1f] border border-[#1e293b] p-space-sm rounded">
+<span class="font-label-code text-label-code text-on-surface-variant">Vdc STRING 1 (Sur)</span>
+<div class="flex items-baseline gap-1">
+<span class="font-telemetry-lg text-telemetry-lg text-white font-bold">620.4</span>
+<span class="font-label-code text-label-code text-on-surface-variant">V</span>
+</div>
+<span class="font-label-code text-label-code text-[#38bdf8]">Idc: 14.85 A</span>
+</div>
+<div class="bg-[#050e1f] border border-[#1e293b] p-space-sm rounded">
+<span class="font-label-code text-label-code text-on-surface-variant">Vdc STRING 2 (Suroeste)</span>
+<div class="flex items-baseline gap-1">
+<span class="font-telemetry-lg text-telemetry-lg text-white font-bold">615.1</span>
+<span class="font-label-code text-label-code text-on-surface-variant">V</span>
+</div>
+<span class="font-label-code text-label-code text-[#38bdf8]">Idc: 14.92 A</span>
+</div>
+<div class="bg-[#050e1f] border border-[#1e293b] p-space-sm rounded">
+<span class="font-label-code text-label-code text-on-surface-variant">FRECUENCIA RED (AC)</span>
+<div class="flex items-baseline gap-1">
+<span class="font-telemetry-lg text-telemetry-lg text-secondary font-bold">50.02</span>
+<span class="font-label-code text-label-code text-on-surface-variant">Hz</span>
+</div>
+<span class="font-label-code text-label-code text-secondary">Estable (±0.04)</span>
+</div>
+<div class="bg-[#050e1f] border border-[#1e293b] p-space-sm rounded">
+<span class="font-label-code text-label-code text-on-surface-variant">FACTOR DE POTENCIA</span>
+<div class="flex items-baseline gap-1">
+<span class="font-telemetry-lg text-telemetry-lg text-on-surface font-bold">0.992</span>
+<span class="font-label-code text-label-code text-on-surface-variant">cos φ</span>
+</div>
+<span class="font-label-code text-label-code text-[#38bdf8]">Inductivo Puro</span>
+</div>
+</div>
+</div>
+<div class="bg-[#050e1f] border border-[#1e293b] p-2 rounded text-on-surface-variant font-label-code text-label-code flex items-center justify-between">
+<span>AISLAMIENTO Riso:</span>
+<span class="text-[#38bdf8] font-semibold">18.4 MΩ (&gt;1.0 MΩ Norma UNE)</span>
+</div>
+</div>
+</div>
+<!-- Row 4: Economic Impact, Environmental Metrics & Physical Facility Twin View -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter">
+<!-- Environmental & Economic Card -->
+<div class="lg:col-span-2 bg-[#121c2d] border border-[#1e293b] rounded p-space-md sm:p-space-lg shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-space-sm">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[#ff535c] text-[22px]">energy_savings_leaf</span>
+<span class="font-headline-md text-headline-md text-white font-semibold">Balance Económico y Descarbonización en Tiempo Real</span>
+</div>
+<span class="font-label-code text-label-code bg-[#162031] border border-[#1e293b] text-[#38bdf8] px-2 py-0.5 rounded">TARIFA 3.0TD TECHPARK</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">Compensación horaria de excedentes y ahorro de red según OMIE pool actual.</p>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-space-md mt-space-md">
+<!-- Metric 1: Financial Savings -->
+<div class="bg-[#050e1f] border border-[#1e293b] p-space-md rounded">
+<div class="flex items-center gap-1.5 text-[#ff535c] mb-1">
+<span class="material-symbols-outlined text-[18px]">payments</span>
+<span class="font-label-code text-label-code uppercase">Ahorro Económico Hoy</span>
+</div>
+<div class="flex items-baseline gap-1">
+<span class="font-telemetry-display text-telemetry-display text-white font-bold">14.38</span>
+<span class="font-telemetry-lg text-telemetry-lg text-on-surface-variant">€</span>
+</div>
+<div class="mt-2 text-on-surface-variant font-label-ui text-label-ui flex flex-col">
+<span>Autoconsumo: <strong class="text-white">8.82 €</strong></span>
+<span>Venta Red: <strong class="text-white">5.56 €</strong> (@ 0.082 €/kWh)</span>
+</div>
+</div>
+<!-- Metric 2: Avoided CO2 -->
+<div class="bg-[#050e1f] border border-[#1e293b] p-space-md rounded">
+<div class="flex items-center gap-1.5 text-[#38bdf8] mb-1">
+<span class="material-symbols-outlined text-[18px]">co2</span>
+<span class="font-label-code text-label-code uppercase">CO₂ Evitado Acumulado</span>
+</div>
+<div class="flex items-baseline gap-1">
+<span class="font-telemetry-display text-telemetry-display text-[#38bdf8] font-bold">33.84</span>
+<span class="font-telemetry-lg text-telemetry-lg text-on-surface-variant">kg</span>
+</div>
+<div class="mt-2 text-on-surface-variant font-label-ui text-label-ui flex flex-col">
+<span>Factor Emisión: <strong class="text-white">0.40 kg/kWh</strong></span>
+<span>Equiv. Árboles: <strong class="text-[#38bdf8]">+1.6 árboles/mes</strong></span>
+</div>
+</div>
+<!-- Metric 3: Self-sufficiency Index -->
+<div class="bg-[#050e1f] border border-[#1e293b] p-space-md rounded">
+<div class="flex items-center gap-1.5 text-secondary mb-1">
+<span class="material-symbols-outlined text-[18px]">pie_chart</span>
+<span class="font-label-code text-label-code uppercase">Autarquía Energética</span>
+</div>
+<div class="flex items-baseline gap-1">
+<span class="font-telemetry-display text-telemetry-display text-secondary font-bold">89.2</span>
+<span class="font-telemetry-lg text-telemetry-lg text-on-surface-variant">%</span>
+</div>
+<div class="mt-2 text-on-surface-variant font-label-ui text-label-ui flex flex-col">
+<span>Independencia Red Hoy</span>
+<span class="text-[#38bdf8] font-semibold">Superávit Activo</span>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-space-md p-space-sm bg-[#050e1f] border border-[#1e293b] rounded flex flex-wrap items-center justify-between gap-space-sm">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[#ff535c] text-[18px]">verified_user</span>
+<span class="font-body-sm text-body-sm text-white">Algoritmo predictivo Helios ML: Cobertura solar proyectada para mañana: <strong class="text-[#ff535c]">94.1%</strong></span>
+</div>
+<button class="px-2.5 py-1 bg-[#162031] hover:bg-[#212a3c] border border-[#1e293b] text-white font-label-ui text-label-ui rounded transition-colors">
+            Ver desglose tarifario
+          </button>
+</div>
+</div>
+<!-- Facility BIM Physical Context Visual -->
+<div class="bg-[#121c2d] border border-[#1e293b] rounded p-space-md shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-headline-md text-headline-md text-white font-semibold">Emplazamiento Duplex TechPark</span>
+<span class="font-label-code text-label-code text-secondary bg-[#162031] border border-[#1e293b] px-2 py-0.5 rounded">IFC 4.0</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Planta fotovoltaica en azotea técnica integrada con BMS.</p>
+<div class="relative w-full h-44 rounded overflow-hidden mt-space-md group border border-[#1e293b]">
+<img class="w-full h-full object-cover rounded transition-transform duration-500 group-hover:scale-105" data-alt="Modern sustainable duplex building in a high-tech park with rooftop photovoltaic solar panels shining under clear sunlight, architectural visualization with sleek dark cyan and amber glow accents, precision BIM digital twin style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDUriOUGjqlQMqy3Y0BrUG774vncGdp7HTFXVALeivUyTqcDLUKJRmkeqMIFSs80caOV8kPjULCodPEsaciFNKj1i0k25_s-aTgm7dV31ZCr1-a_Qq1repD6bfQsykXlYtqsaJ--qTqJEDKTHs_3u_TB6voQizQx22WF10o7mHZ5VrfYRpAtx0kxNX-HI2ew25aMvoxekRPfLe8TM7k2kCL5HsdboaaRJ-Sd1fdEDlfYdoakpenbsc2"/>
+<div class="absolute inset-0 bg-gradient-to-t from-[#050e1f] via-[#050e1f]/30 to-transparent"></div>
+<div class="absolute bottom-2 left-2 right-2 flex items-center justify-between font-label-code text-label-code text-on-surface">
+<span class="bg-[#050e1f]/90 border border-[#1e293b] px-2 py-0.5 rounded backdrop-blur-sm text-white">Azotea Sur: 54 Módulos</span>
+<span class="text-[#38bdf8] bg-[#050e1f]/90 border border-[#1e293b] px-2 py-0.5 rounded backdrop-blur-sm">450 Wp c/u</span>
+</div>
+</div>
+</div>
+<div class="mt-space-sm pt-space-xs flex items-center justify-between font-label-ui text-label-ui">
+<span class="text-on-surface-variant">Conexión a Modelo 3D:</span>
+<a class="text-[#ff535c] hover:text-white hover:underline flex items-center gap-1 font-medium transition-colors" href="#">
+            Abrir Visor Gemelo
+            <span class="material-symbols-outlined text-[14px]">open_in_new</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+  // Interactive Frequency Picker
+  const resButtons = ['res-1s', 'res-1m', 'res-15m'];
+  resButtons.forEach(id => {
+    const btn = document.getElementById(id);
+    if(btn) {
+      btn.addEventListener('click', () => {
+        resButtons.forEach(otherId => {
+          const otherBtn = document.getElementById(otherId);
+          if(otherBtn) {
+            otherBtn.className = "px-2 py-1 font-label-code text-label-code text-on-surface-variant hover:text-white transition-all";
+          }
+        });
+        btn.className = "px-2 py-1 font-label-code text-label-code rounded bg-[#b3192b] text-white font-semibold transition-all shadow-sm";
+      });
+    }
+  });
+</script></main><footer class="w-full bg-[#050e1f] border-t border-[#1e293b] py-2"><div class="w-full px-space-md flex items-center justify-between text-on-surface-variant font-label-code text-label-code"><span>UCUENCA TWIN // v2.4.8-RELEASE-BIM-IOT</span><span class="flex items-center gap-space-md"><span>UNIVERSIDAD DE CUENCA • LAB BIM-IOT</span><span>ESTADO DE NODOS: 142/142 OK</span></span><span>© 2026 UNIVERSIDAD DE CUENCA</span></div></footer></body></html>

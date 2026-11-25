@@ -1,0 +1,100 @@
+version: '3.8'
+
+services:
+  # =====================================================================
+  # 1. BASE DE DATOS RELACIONAL & SERIES DE TIEMPO (PostgreSQL 16)
+  # =====================================================================
+  postgres:
+    image: postgres:16-alpine
+    container_name: bim-postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=bim_iot
+      - POSTGRES_USER=bim_user
+      - POSTGRES_PASSWORD=ucuenca_bim_2026
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bim_user -d bim_iot"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - bim-net
+
+  # =====================================================================
+  # 2. BROKER MQTT PRIVADO (EMQX con Dashboard Web)
+  # =====================================================================
+  mqtt-broker:
+    image: emqx/emqx:5.8.0
+    container_name: bim-mqtt-broker
+    restart: unless-stopped
+    ports:
+      - "1883:1883"     # Protocolo MQTT estándar para Raspberry Pi y sensores
+      - "18083:18083"   # Dashboard Web administrativo (http://localhost:18083)
+      - "8083:8083"     # WebSockets MQTT
+    environment:
+      - EMQX_ALLOW_ANONYMOUS=true
+      - EMQX_DASHBOARD__DEFAULT_USERNAME=admin
+      - EMQX_DASHBOARD__DEFAULT_PASSWORD=ucuenca_iot_2026
+    volumes:
+      - emqx-data:/opt/emqx/data
+      - emqx-log:/opt/emqx/log
+    networks:
+      - bim-net
+
+  # =====================================================================
+  # 3. BACKEND FASTAPI + DATA LAKEHOUSE PARQUET + MODELOS ML
+  # =====================================================================
+  backend:
+    build:
+      context: ./prototipo/backend
+      dockerfile: Dockerfile
+    container_name: bim-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DATABASE_URL=postgresql://bim_user:ucuenca_bim_2026@postgres:5432/bim_iot
+      - MQTT_BROKER=mqtt-broker
+      - MQTT_PORT=1883
+    volumes:
+      - ./prototipo/backend/data_lake:/app/data_lake
+      - ./prototipo/backend/models:/app/models
+      - ./prototipo/backend/ml_artifacts:/app/ml_artifacts
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mqtt-broker:
+        condition: service_started
+    networks:
+      - bim-net
+
+  # =====================================================================
+  # 4. FRONTEND REACT + THREE.JS VISOR 3D (NGINX)
+  # =====================================================================
+  frontend:
+    build:
+      context: ./prototipo/frontend
+      dockerfile: Dockerfile
+    container_name: bim-frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"         # Acceso web principal (http://localhost)
+      - "5173:80"       # Puerto alternativo para compatibilidad
+    depends_on:
+      - backend
+    networks:
+      - bim-net
+
+networks:
+  bim-net:
+    driver: bridge
+
+volumes:
+  pg-data:
+  emqx-data:
+  emqx-log:

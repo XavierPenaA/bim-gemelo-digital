@@ -1,0 +1,144 @@
+@import "tailwindcss";
+
+/* ═══════════════════════════════════════════════════════════
+   FASE 0 — Design System: Universidad de Cuenca
+   Paleta oficial: Manual de Imagen Institucional UCuenca
+   ═══════════════════════════════════════════════════════════ */
+
+@theme {
+  /* — Primarios UCuenca — */
+  --color-uc-blue: #001781;
+  --color-uc-red: #D2070F;
+
+  /* — Superficies (tema claro) — */
+  --color-surface: #FFFFFF;
+  --color-surface-alt: #F5F6F8;
+  --color-surface-raised: #FFFFFF;
+
+  /* — Bordes — */
+  --color-border: #E2E5EB;
+  --color-border-strong: #CBD0D8;
+
+  /* — Texto — */
+  --color-text: #1A1D26;
+  --color-text-secondary: #6B7280;
+  --color-text-muted: #9CA3AF;
+
+  /* — Canvas 3D (único bloque oscuro) — */
+  --color-canvas-3d: #0A0E1A;
+
+  /* — Semánticos — */
+  --color-success: #059669;
+  --color-warning: #D97706;
+  --color-danger: #DC2626;
+  --color-info: #2563EB;
+
+  /* — Tipografía — */
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
+}
+
+/* ═══ Base Reset ═══ */
+html, body, #root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: var(--color-surface-alt);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ═══ Material Symbols ═══ */
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+  vertical-align: middle;
+  line-height: 1;
+}
+
+/* ═══ Scrollbar (panel lateral) ═══ */
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+.scrollbar-thin::-webkit-scrollbar {
+  width: 5px;
+}
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background-color: var(--color-border);
+  border-radius: 3px;
+}
+
+/* ═══ Selection colors ═══ */
+::selection {
+  background-color: #001781;
+  color: white;
+}
+
+/* ═══ Custom range slider for solar hour ═══ */
+input[type="range"].uc-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: var(--color-border);
+  border-radius: 2px;
+  outline: none;
+}
+input[type="range"].uc-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-uc-blue);
+  border: 2px solid white;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  cursor: pointer;
+}
+input[type="range"].uc-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-uc-blue);
+  border: 2px solid white;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  cursor: pointer;
+}
+
+/* ═══ Pulse animation for live indicators ═══ */
+@keyframes uc-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+.uc-pulse {
+  animation: uc-pulse 2s ease-in-out infinite;
+}
+
+/* ═══ Tabular numbers for metrics ═══ */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ═══ Animations ═══ */
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+.animate-fadeIn {
+  animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.animate-slideUp {
+  animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}

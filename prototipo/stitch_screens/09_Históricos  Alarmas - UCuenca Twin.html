@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><title>UCuenca Twin - Gemelo Digital BIM + IoT</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"inverse-surface":"#d9e2fb","on-secondary-fixed-variant":"#2c4674","error-container":"#93000a","secondary-fixed":"#d7e2ff","surface":"#091324","primary-fixed-dim":"#ffb3b1","on-tertiary":"#00354a","on-tertiary-fixed-variant":"#004c69","on-error":"#690005","on-primary-fixed":"#410007","surface-container-lowest":"#050e1f","secondary":"#7bd0ff","surface-dim":"#091324","background":"#091324","secondary-container":"#1e3a66","primary-container":"#b3192b","inverse-on-surface":"#273143","surface-tint":"#ffb3b1","primary":"#e63946","surface-container-highest":"#212e47","surface-variant":"#1e2d48","surface-container":"#121d33","on-primary-container":"#ffffff","on-secondary":"#00354a","surface-bright":"#263859","outline-variant":"#1e2d48","inverse-primary":"#b81d2e","surface-container-high":"#17253f","tertiary":"#4edea3","surface-container-low":"#0e1a2f","on-tertiary-fixed":"#002113","tertiary-fixed":"#6ffbbe","on-tertiary-container":"#a0dbff","on-surface-variant":"#9cb5e9","tertiary-container":"#006286","on-primary":"#ffffff","on-secondary-container":"#adc7fc","on-background":"#d9e2fb","outline":"#2c4066","secondary-fixed-dim":"#adc7fc","on-primary-fixed-variant":"#92001c","error":"#ff6b6b","primary-fixed":"#ffdad8","on-surface":"#d9e2fb"},"borderRadius":{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},"spacing":{"gutter-desktop":"1rem","space-lg":"1.25rem","space-xl":"2rem","space-xs":"0.25rem","space-sm":"0.5rem","margin":"0.75rem","margin-desktop":"1.5rem","space-md":"0.75rem","gutter":"0.75rem"},"fontFamily":{"headline-xl-mobile":["Geist"],"body-md":["Inter"],"headline-lg":["Geist"],"telemetry-md":["JetBrains Mono"],"label-ui":["Inter"],"telemetry-lg":["JetBrains Mono"],"headline-md":["Geist"],"body-sm":["Inter"],"headline-xl":["Geist"],"telemetry-display":["JetBrains Mono"],"body-lg":["Inter"],"label-code":["JetBrains Mono"]},"fontSize":{"headline-xl-mobile":["28px",{"lineHeight":"36px","letterSpacing":"-0.01em","fontWeight":"600"}],"body-md":["14px",{"lineHeight":"20px","letterSpacing":"0em","fontWeight":"400"}],"headline-lg":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"600"}],"telemetry-md":["13px",{"lineHeight":"18px","letterSpacing":"0em","fontWeight":"500"}],"label-ui":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}],"telemetry-lg":["18px",{"lineHeight":"24px","letterSpacing":"-0.02em","fontWeight":"600"}],"headline-md":["18px",{"lineHeight":"26px","letterSpacing":"-0.01em","fontWeight":"500"}],"body-sm":["12px",{"lineHeight":"16px","letterSpacing":"0.01em","fontWeight":"400"}],"headline-xl":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"600"}],"telemetry-display":["28px",{"lineHeight":"32px","letterSpacing":"-0.03em","fontWeight":"700"}],"body-lg":["16px",{"lineHeight":"24px","letterSpacing":"0em","fontWeight":"400"}],"label-code":["11px",{"lineHeight":"14px","letterSpacing":"0.05em","fontWeight":"500"}]}}}}</script></head><body class="bg-background font-body-md text-on-surface antialiased selection:bg-primary-container selection:text-white"><header class="fixed top-0 left-0 right-0 w-full z-50 bg-[#050e1f]/95 backdrop-blur-md border-b border-[#1e2d48] shadow-[0_2px_12px_rgba(0,0,0,0.5)]"><div class="h-16 w-full px-space-md flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-md min-w-0 shrink-0"><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded bg-[#b3192b] flex items-center justify-center text-white font-bold text-base shadow-sm ring-1 ring-white/20">UC</div><div class="flex flex-col justify-center leading-none"><span class="font-headline-md text-headline-md font-bold tracking-tight text-white leading-tight flex items-center gap-1.5"><span>UCuenca</span><span class="text-[#ff6b6b] text-xs font-mono font-normal uppercase px-1.5 py-0.5 rounded bg-[#b3192b]/30 border border-[#b3192b]/40">Twin</span></span><span class="font-label-ui text-label-ui text-on-surface-variant truncate max-w-[230px]">Digital Twin &amp; Solar IoT Hub | Edificio Duplex TechPark</span></div></div><div class="hidden xl:flex items-center bg-[#0e1a2f] border border-[#1e2d48] px-space-sm py-1 rounded gap-1.5"><span class="material-symbols-outlined text-[#7bd0ff] text-[16px]">domain</span><span class="font-label-code text-label-code text-on-surface-variant">MODELO:</span><span class="font-telemetry-md text-telemetry-md text-[#7bd0ff]">sample_duplex.ifc</span><span class="material-symbols-outlined text-on-surface-variant text-[16px]">expand_more</span></div></div><div class="hidden lg:flex items-center justify-center gap-space-md shrink-0"><div class="flex items-center gap-2 bg-[#0e1a2f] border border-[#1e2d48] px-space-sm py-1 rounded"><span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-tertiary opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-tertiary"></span></span><span class="font-telemetry-md text-telemetry-md text-tertiary font-medium">WebSocket: Conectado (12ms) - 1 Hz Live</span></div><div class="flex items-center gap-1.5 font-telemetry-md text-telemetry-md text-on-surface-variant"><span class="material-symbols-outlined text-on-surface-variant text-[16px]">schedule</span><span>2026-10-02 14:30:15 UTC</span></div><div class="flex items-center bg-[#050e1f] border border-[#1e2d48] p-0.5 rounded"><button class="px-2 py-1 font-label-ui text-label-ui font-semibold uppercase rounded bg-[#b3192b] text-white shadow-sm">Tiempo Real</button><button class="px-2 py-1 font-label-ui text-label-ui uppercase text-on-surface-variant hover:text-on-surface transition-colors">Simulación Acelerada</button></div></div><div class="flex items-center gap-space-md shrink-0"><nav class="flex items-center gap-1"><a class="px-2.5 py-1.5 font-label-ui text-label-ui text-on-surface-variant hover:text-on-surface hover:bg-[#17253f] transition-all rounded" data-path="monitor-3d" href="#">Monitor 3D</a><a class="px-2.5 py-1.5 font-label-ui text-label-ui text-on-surface-variant hover:text-on-surface hover:bg-[#17253f] transition-all rounded" data-path="analitica-telemetria" href="#">Analítica &amp; Telemetría</a><a class="px-2.5 py-1.5 font-label-ui text-label-ui text-on-surface-variant hover:text-on-surface hover:bg-[#17253f] transition-all rounded" data-path="inventario-ifc-mapeo-iot" href="#">Inventario IFC &amp; Mapeo IoT</a><a class="px-2.5 py-1.5 font-label-ui text-label-ui text-white bg-[#b3192b] font-semibold rounded shadow-sm" data-path="historicos-alarmas" href="#">Históricos &amp; Alarmas</a></nav><div class="flex items-center gap-space-sm pl-space-xs"><button class="relative p-1.5 text-on-surface-variant hover:text-on-surface transition-colors rounded hover:bg-[#17253f]"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-1 right-1 flex h-2 w-2 rounded-full bg-tertiary ring-2 ring-[#050e1f]" title="0 alarmas activas"></span></button><button class="p-1.5 text-on-surface-variant hover:text-on-surface transition-colors rounded hover:bg-[#17253f]"><span class="material-symbols-outlined text-[20px]">tune</span></button><div class="flex items-center gap-2 pl-space-xs"><div class="w-8 h-8 rounded-full bg-[#1e3a66] border border-[#7bd0ff]/30 flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[#7bd0ff] text-[18px]">person</span></div><div class="hidden 2xl:flex flex-col text-left leading-tight"><span class="font-label-ui text-label-ui text-on-surface font-semibold">Ing. UCuenca</span><span class="font-label-code text-label-code text-tertiary">EN LÍNEA</span></div></div></div></div></div></header><main class="w-full pt-16 bg-[#091324] min-h-[calc(100vh-28px)]"><div class="flex flex-col w-full">
+<!-- Sub-header Breadcrumb & Operational Mode Context -->
+<section class="w-full bg-[#050e1f] border-b border-[#1e2d48] px-space-md py-space-sm flex flex-wrap items-center justify-between gap-space-md shadow-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="flex items-center gap-1.5 font-label-code text-label-code text-on-surface-variant">
+<span>UNIVERSIDAD DE CUENCA</span>
+<span>/</span>
+<span>EDIFICIO DUPLEX TECHPARK</span>
+<span>/</span>
+<span class="text-[#7bd0ff]">AUDITORÍA Y TELEMETRÍA</span>
+<span>/</span>
+<span class="text-[#ff6b6b] font-bold">HISTÓRICOS &amp; ALARMAS</span>
+</div>
+<span class="hidden sm:inline-block w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+<span class="hidden sm:inline font-telemetry-md text-telemetry-md text-tertiary">REGISTRO CRONOLÓGICO ACTIVO</span>
+</div>
+<div class="flex items-center gap-space-sm shrink-0">
+<div class="flex items-center bg-[#0e1a2f] border border-[#1e2d48] px-space-sm py-1 rounded gap-2">
+<span class="font-label-code text-label-code text-on-surface-variant">SINK TELEMÉTRICO:</span>
+<span class="font-telemetry-md text-telemetry-md text-[#7bd0ff]">Apache Parquet / TimescaleDB</span>
+</div>
+<button class="flex items-center gap-1 bg-[#17253f] hover:bg-[#212e47] border border-[#1e2d48] px-space-sm py-1 rounded text-on-surface text-label-ui font-semibold transition-colors">
+<span class="material-symbols-outlined text-[16px] text-[#7bd0ff]">refresh</span>
+<span>Sincronizar Log</span>
+</button>
+</div>
+</section>
+<!-- 1. KPI Metric Tier: Operational Health -->
+<section class="w-full px-space-md py-space-md">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-desktop">
+<!-- KPI 1: Active Alarms Breakdown -->
+<div class="bg-[#0e1a2f] border border-[#1e2d48] p-space-md rounded flex flex-col justify-between relative overflow-hidden group shadow-md hover:border-[#2c4066] transition-all">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-[#b3192b] animate-pulse"></span>
+<span class="font-label-code text-label-code text-on-surface-variant uppercase">ALARMAS ACTIVAS</span>
+</div>
+<span class="font-label-code text-label-code text-tertiary bg-tertiary/10 border border-tertiary/20 px-1.5 py-0.5 rounded">0 CRÍTICAS</span>
+</div>
+<div class="my-space-xs flex items-baseline gap-2">
+<span class="font-telemetry-display text-telemetry-display text-[#ff6b6b] leading-none">2</span>
+<span class="font-label-ui text-label-ui text-on-surface-variant uppercase">Advertencias Leves</span>
+</div>
+<div class="pt-space-xs flex items-center justify-between font-label-code text-label-code text-on-surface-variant border-t border-[#1e2d48]/50 mt-1">
+<span>Prioridad en inversores</span>
+<span class="text-tertiary font-medium">Bajo control</span>
+</div>
+</div>
+<!-- KPI 2: System Operational Uptime -->
+<div class="bg-[#0e1a2f] border border-[#1e2d48] p-space-md rounded flex flex-col justify-between relative overflow-hidden group shadow-md hover:border-[#2c4066] transition-all">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+<span class="font-label-code text-label-code text-on-surface-variant uppercase">UPTIME DEL SISTEMA</span>
+</div>
+<span class="font-label-code text-label-code text-on-surface-variant">Últimos 90 días</span>
+</div>
+<div class="my-space-xs flex items-baseline gap-2">
+<span class="font-telemetry-display text-telemetry-display text-tertiary leading-none">99.94</span>
+<span class="font-telemetry-md text-telemetry-md text-on-surface-variant">%</span>
+</div>
+<div class="pt-space-xs flex items-center justify-between font-label-code text-label-code border-t border-[#1e2d48]/50 mt-1">
+<span class="text-on-surface-variant">MTBF Global</span>
+<span class="text-[#7bd0ff] font-medium">1,480 hrs continuas</span>
+</div>
+</div>
+<!-- KPI 3: Last Detected Anomaly -->
+<div class="bg-[#0e1a2f] border border-[#1e2d48] p-space-md rounded flex flex-col justify-between relative overflow-hidden group shadow-md hover:border-[#2c4066] transition-all">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[14px] text-[#7bd0ff]">history_toggle_off</span>
+<span class="font-label-code text-label-code text-on-surface-variant uppercase">ÚLTIMA ANOMALÍA</span>
+</div>
+<span class="font-label-code text-label-code text-[#7bd0ff] bg-[#7bd0ff]/10 border border-[#7bd0ff]/20 px-1.5 py-0.5 rounded">AUTO-RECUPERADO</span>
+</div>
+<div class="my-space-xs flex items-baseline gap-2">
+<span class="font-telemetry-display text-telemetry-display text-on-surface leading-none">3h 12m</span>
+<span class="font-label-ui text-label-ui text-on-surface-variant uppercase">Atrás</span>
+</div>
+<div class="pt-space-xs flex items-center justify-between font-label-code text-label-code text-on-surface-variant border-t border-[#1e2d48]/50 mt-1">
+<span class="truncate max-w-[160px]">Sensor Temp Celda #14</span>
+<span class="text-[#ff6b6b] font-medium">+1.8°C spike</span>
+</div>
+</div>
+<!-- KPI 4: Events Ingested Today -->
+<div class="bg-[#0e1a2f] border border-[#1e2d48] p-space-md rounded flex flex-col justify-between relative overflow-hidden group shadow-md hover:border-[#2c4066] transition-all">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[14px] text-[#7bd0ff]">data_thresholding</span>
+<span class="font-label-code text-label-code text-on-surface-variant uppercase">EVENTOS REGISTRADOS HOY</span>
+</div>
+<span class="font-label-code text-label-code text-on-surface-variant">Ciclo 24h</span>
+</div>
+<div class="my-space-xs flex items-baseline gap-2">
+<span class="font-telemetry-display text-telemetry-display text-on-surface leading-none">1,420</span>
+<span class="font-label-ui text-label-ui text-on-surface-variant uppercase">Registros</span>
+</div>
+<div class="pt-space-xs flex items-center justify-between font-label-code text-label-code text-on-surface-variant border-t border-[#1e2d48]/50 mt-1">
+<span>Tasa de Ingesta</span>
+<span class="text-tertiary font-medium">0.82 ev/s nominal</span>
+</div>
+</div>
+</div>
+</section>
+<!-- 2. Fast Log Filters Bar -->
+<section class="w-full px-space-md pb-space-md">
+<div class="bg-[#0e1a2f] border border-[#1e2d48] p-space-md rounded shadow-md flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-space-md">
+<!-- Left Filters -->
+<div class="flex flex-wrap items-center gap-space-md flex-1 min-w-0">
+<!-- Severity Toggles -->
+<div class="flex flex-col gap-1">
+<span class="font-label-code text-label-code text-on-surface-variant uppercase">SEVERIDAD:</span>
+<div class="flex items-center bg-[#050e1f] border border-[#1e2d48] p-0.5 rounded">
+<button class="px-2.5 py-1 rounded font-label-ui text-label-ui font-semibold bg-[#b3192b] text-white shadow-sm">Todas</button>
+<button class="px-2 py-1 rounded font-label-ui text-label-ui text-[#ff6b6b] hover:bg-[#b3192b]/15 flex items-center gap-1 transition-colors">
+<span class="w-1.5 h-1.5 rounded-full bg-[#e63946]"></span>Crítica
+            </button>
+<button class="px-2 py-1 rounded font-label-ui text-label-ui text-[#9cb5e9] hover:bg-[#1e2d48] flex items-center gap-1 transition-colors">
+<span class="w-1.5 h-1.5 rounded-full bg-[#7bd0ff]"></span>Advertencia
+            </button>
+<button class="px-2 py-1 rounded font-label-ui text-label-ui text-[#7bd0ff] hover:bg-[#7bd0ff]/10 flex items-center gap-1 transition-colors">
+<span class="w-1.5 h-1.5 rounded-full bg-[#7bd0ff]"></span>Informativo
+            </button>
+</div>
+</div>
+<!-- Affected Device Dropdown -->
+<div class="flex flex-col gap-1 min-w-[190px]">
+<span class="font-label-code text-label-code text-on-surface-variant uppercase">DISPOSITIVO / NODO:</span>
+<div class="relative">
+<select class="w-full bg-[#050e1f] border border-[#1e2d48] text-on-surface font-body-sm text-body-sm px-2.5 py-1.5 rounded appearance-none cursor-pointer focus:outline-none focus:ring-1 focus:ring-[#7bd0ff]">
+<option value="all">Todos los Componentes (142)</option>
+<option value="inv-roof-01">INV-ROOF-01 [Inversor Central Cubierta]</option>
+<option value="inv-roof-02">INV-ROOF-02 [Inversor Cubierta Sur]</option>
+<option value="pyr-st-01">PYR-ST-01 [Piranómetro Irradiancia Este]</option>
+<option value="pyr-st-02">PYR-ST-02 [Piranómetro Cubierta Principal]</option>
+<option value="meter-main-01">MTR-MAIN-01 [Medidor General Red]</option>
+<option value="bms-zone-b">BMS-ZONE-B [Unidad Tratamiento Aire]</option>
+</select>
+<span class="material-symbols-outlined absolute right-2 top-2 text-[16px] text-on-surface-variant pointer-events-none">expand_more</span>
+</div>
+</div>
+<!-- Date Range Selection -->
+<div class="flex flex-col gap-1 min-w-[210px]">
+<span class="font-label-code text-label-code text-on-surface-variant uppercase">RANGO DE FECHAS (UTC):</span>
+<div class="flex items-center bg-[#050e1f] border border-[#1e2d48] px-2 py-1.5 rounded gap-2">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">calendar_today</span>
+<input class="bg-transparent font-telemetry-md text-telemetry-md text-on-surface w-full focus:outline-none" type="text" value="2026-10-01 00:00 → 2026-10-02 14:30"/>
+</div>
+</div>
+<!-- Status Filter -->
+<div class="flex flex-col gap-1 min-w-[170px]">
+<span class="font-label-code text-label-code text-on-surface-variant uppercase">ESTADO DE GESTIÓN:</span>
+<div class="relative">
+<select class="w-full bg-[#050e1f] border border-[#1e2d48] text-on-surface font-body-sm text-body-sm px-2.5 py-1.5 rounded appearance-none cursor-pointer focus:outline-none focus:ring-1 focus:ring-[#7bd0ff]">
+<option value="all">Todos los Estados</option>
+<option value="pending">Activa / Sin Reconocer</option>
+<option value="ack">Reconocida</option>
+<option value="investigating">En Investigación</option>
+<option value="resolved">Resuelta</option>
+</select>
+<span class="material-symbols-outlined absolute right-2 top-2 text-[16px] text-on-surface-variant pointer-events-none">expand_more</span>
+</div>
+</div>
+</div>
+<!-- Quick Reset & Search -->
+<div class="flex items-end gap-2 shrink-0">
+<button class="bg-[#121d33] hover:bg-[#17253f] border border-[#1e2d48] text-on-surface-variant hover:text-on-surface px-space-md py-2 rounded font-label-ui text-label-ui flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[16px]">filter_alt_off</span>
+<span>Limpiar Filtros</span>
+</button>
+</div>
+</div>
+</section>
+<!-- 3. Real-time Alarm & Event Log Table -->
+<section class="w-full px-space-md pb-space-md">
+<div class="bg-[#0e1a2f] border border-[#1e2d48] rounded shadow-md overflow-hidden flex flex-col">
+<!-- Table Context Bar -->
+<div class="p-space-md bg-[#121d33] border-b border-[#1e2d48] flex flex-wrap items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[#ff6b6b] text-[20px]">notifications_active</span>
+<span class="font-headline-md text-headline-md text-on-surface font-semibold">Registro Secuencial de Eventos &amp; Alarmas</span>
+<span class="font-label-code text-label-code text-tertiary bg-tertiary/10 border border-tertiary/20 px-2 py-0.5 rounded">TIEMPO REAL (1 Hz)</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-code text-label-code text-on-surface-variant">Mostrando 7 de 1,420 eventos</span>
+<div class="flex items-center bg-[#050e1f] border border-[#1e2d48] rounded p-0.5">
+<button class="p-1 text-on-surface-variant hover:text-on-surface transition-colors" title="Página anterior"><span class="material-symbols-outlined text-[16px]">chevron_left</span></button>
+<span class="px-2 font-telemetry-md text-telemetry-md text-on-surface">1/203</span>
+<button class="p-1 text-on-surface-variant hover:text-on-surface transition-colors" title="Página siguiente"><span class="material-symbols-outlined text-[16px]">chevron_right</span></button>
+</div>
+</div>
+</div>
+<!-- Log Data Table -->
+<div class="w-full overflow-x-auto">
+<table class="w-full text-left font-body-sm text-body-sm">
+<thead class="bg-[#050e1f] border-b border-[#1e2d48] font-label-code text-label-code text-on-surface-variant uppercase">
+<tr>
+<th class="py-2.5 px-space-md">Timestamp UTC</th>
+<th class="py-2.5 px-space-md">Severidad</th>
+<th class="py-2.5 px-space-md">Equipo / Nodo IFC</th>
+<th class="py-2.5 px-space-md">Código de Alarma &amp; Descripción</th>
+<th class="py-2.5 px-space-md">Valor vs. Umbral</th>
+<th class="py-2.5 px-space-md">Estado</th>
+<th class="py-2.5 px-space-md text-right">Acciones de Operación</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-[#1e2d48]/60 text-on-surface">
+<!-- Row 1: Warning Active (Thermal anomaly) -->
+<tr class="hover:bg-[#17253f]/60 transition-colors">
+<td class="py-3 px-space-md font-telemetry-md text-telemetry-md text-on-surface whitespace-nowrap">
+                2026-10-02 14:15:22
+              </td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded font-label-code text-label-code bg-[#b3192b]/20 text-[#ff6b6b] border border-[#b3192b]/40">
+<span class="w-1.5 h-1.5 rounded-full bg-[#e63946] animate-pulse"></span>
+                  ADVERTENCIA
+                </span>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<div class="flex flex-col">
+<span class="font-telemetry-md text-telemetry-md text-white font-semibold">INV-ROOF-01</span>
+<span class="font-label-code text-label-code text-on-surface-variant">Inversor String Solar Cubierta A</span>
+</div>
+</td>
+<td class="py-3 px-space-md">
+<div class="flex flex-col">
+<span class="font-telemetry-md text-telemetry-md text-[#ff6b6b] font-semibold">ALM-THRM-04</span>
+<span class="text-on-surface">Temp de celda interna sobre umbral de régimen medio</span>
+</div>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap font-telemetry-md text-telemetry-md">
+<span class="text-[#ff6b6b] font-bold">47.2°C</span>
+<span class="text-on-surface-variant">/ máx 45.0°C</span>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<span class="inline-block px-2 py-0.5 rounded font-label-code text-label-code bg-[#b3192b]/25 text-[#ffdad8] border border-[#b3192b]/40">
+                  ACTIVA
+                </span>
+</td>
+<td class="py-3 px-space-md text-right whitespace-nowrap">
+<div class="flex items-center justify-end gap-1.5">
+<button class="bg-[#b3192b] hover:bg-[#991322] text-white px-2 py-1 rounded font-label-ui text-label-ui flex items-center gap-1 transition-colors shadow-sm" title="Reconocer alarma">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+<span>Reconocer</span>
+</button>
+<button class="bg-[#17253f] hover:bg-[#212e47] border border-[#1e2d48] text-[#7bd0ff] px-2 py-1 rounded font-label-ui text-label-ui flex items-center gap-1 transition-colors" title="Ver telemetría en el momento del fallo">
+<span class="material-symbols-outlined text-[14px]">analytics</span>
+<span>Telemetría</span>
+</button>
+<button class="bg-[#17253f] hover:bg-[#212e47] border border-[#1e2d48] text-on-surface-variant hover:text-on-surface p-1 rounded transition-colors" title="Localizar nodo en el visor 3D BIM">
+<span class="material-symbols-outlined text-[16px]">view_in_ar</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2: Warning Active (Second) -->
+<tr class="hover:bg-[#17253f]/60 transition-colors">
+<td class="py-3 px-space-md font-telemetry-md text-telemetry-md text-on-surface whitespace-nowrap">
+                2026-10-02 13:42:09
+              </td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded font-label-code text-label-code bg-[#1e3a66]/40 text-[#7bd0ff] border border-[#1e3a66]">
+<span class="w-1.5 h-1.5 rounded-full bg-[#7bd0ff]"></span>
+                  ADVERTENCIA
+                </span>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<div class="flex flex-col">
+<span class="font-telemetry-md text-telemetry-md text-white font-semibold">MTR-MAIN-01</span>
+<span class="font-label-code text-label-code text-on-surface-variant">Acometida Eléctrica Duplex Red</span>
+</div>
+</td>
+<td class="py-3 px-space-md">
+<div class="flex flex-col">
+<span class="font-telemetry-md text-telemetry-md text-[#7bd0ff] font-semibold">WRN-GRID-02</span>
+<span class="text-on-surface">Fluctuación menor de frecuencia en fase L2</span>
+</div>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap font-telemetry-md text-telemetry-md">
+<span class="text-[#7bd0ff] font-bold">49.81 Hz</span>
+<span class="text-on-surface-variant">/ tol ±0.15 Hz</span>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<span class="inline-block px-2 py-0.5 rounded font-label-code text-label-code bg-[#1e3a66]/30 text-[#7bd0ff] border border-[#1e3a66]/50">
+                  RECONOCIDA
+                </span>
+</td>
+<td class="py-3 px-space-md text-right whitespace-nowrap">
+<div class="flex items-center justify-end gap-1.5">
+<button class="bg-[#121d33] text-on-surface-variant opacity-60 cursor-not-allowed border border-[#1e2d48] px-2 py-1 rounded font-label-ui text-label-ui flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">done_all</span>
+<span>Reconocida</span>
+</button>
+<button class="bg-[#17253f] hover:bg-[#212e47] border border-[#1e2d48] text-[#7bd0ff] px-2 py-1 rounded font-label-ui text-label-ui flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[14px]">analytics</span>
+<span>Telemetría</span>
+</button>
+<button class="bg-[#17253f] hover:bg-[#212e47] border border-[#1e2d48] text-on-surface-variant hover:text-on-surface p-1 rounded transition-colors" title="Localizar nodo en el visor 3D BIM">
+<span class="material-symbols-outlined text-[16px]">view_in_ar</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3: Resolved Incident -->
+<tr class="hover:bg-[#17253f]/60 transition-colors">
+<td class="py-3 px-space-md font-telemetry-md text-telemetry-md text-on-surface-variant whitespace-nowrap">
+                2026-10-02 11:18:03
+              </td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded font-label-code text-label-code bg-tertiary/10 text-tertiary border border-tertiary/20">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                  RESUELTO
+                </span>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<div class="flex flex-col">
+<span class="font-telemetry-md text-telemetry-md text-white font-semibold">PYR-ST-02</span>
+<span class="font-label-code text-label-code text-on-surface-variant">Estación Meteorológica Solar</span>
+</div>
+</td>
+<td class="py-3 px-space-md">
+<div class="flex flex-col">
+<span class="font-telemetry-md text-telemetry-md text-tertiary font-semibold">ALM-COMM-01</span>
+<span class="text-on-surface">Caída transitoria de heartbeat en bus RS-485</span>
+</div>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap font-telemetry-md text-telemetry-md">
+<span class="text-tertiary font-bold">0 pkts/s</span>
+<span class="text-on-surface-variant">/ min 1 pkts/s</span>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<span class="inline-block px-2 py-0.5 rounded font-label-code text-label-code bg-tertiary/10 text-tertiary border border-tertiary/20">
+                  AUTO-RESUELTO
+                </span>
+</td>
+<td class="py-3 px-space-md text-right whitespace-nowrap">
+<div class="flex items-center justify-end gap-1.5">
+<button class="bg-[#17253f] hover:bg-[#212e47] border border-[#1e2d48] text-[#7bd0ff] px-2 py-1 rounded font-label-ui text-label-ui flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[14px]">analytics</span>
+<span>Telemetría</span>
+</button>
+<button class="bg-[#17253f] hover:bg-[#212e47] border border-[#1e2d48] text-on-surface-variant hover:text-on-surface p-1 rounded transition-colors" title="Localizar nodo en el visor 3D BIM">
+<span class="material-symbols-outlined text-[16px]">view_in_ar</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 4: Informative Event -->
+<tr class="hover:bg-[#17253f]/60 transition-colors">
+<td class="py-3 px-space-md font-telemetry-md text-telemetry-md text-on-surface-variant whitespace-nowrap">
+                2026-10-02 10:00:00
+              </td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded font-label-code text-label-code bg-[#7bd0ff]/10 text-[#7bd0ff] border border-[#7bd0ff]/20">
+<span class="w-1.5 h-1.5 rounded-full bg-[#7bd0ff]"></span>
+                  INFO
+                </span>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<div class="flex flex-col">
+<span class="font-telemetry-md text-telemetry-md text-white font-semibold">GRID-RELAY-04</span>
+<span class="font-label-code text-label-code text-on-surface-variant">Relé Interconexión con Red Subestación</span>
+</div>
+</td>
+<td class="py-3 px-space-md">
+<div class="flex flex-col">
+<span class="font-telemetry-md text-telemetry-md text-[#7bd0ff] font-semibold">INF-OP-SYNC</span>
+<span class="text-on-surface">Inyección a red sincronizada en modo autoconsumo dinámico</span>
+</div>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap font-telemetry-md text-telemetry-md">
+<span class="text-[#7bd0ff] font-bold">124.5 kW</span>
+<span class="text-on-surface-variant">/ nom 150 kW</span>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<span class="inline-block px-2 py-0.5 rounded font-label-code text-label-code bg-[#17253f] border border-[#1e2d48] text-on-surface-variant">
+                  REGISTRADO
+                </span>
+</td>
+<td class="py-3 px-space-md text-right whitespace-nowrap">
+<div class="flex items-center justify-end gap-1.5">
+<button class="bg-[#17253f] hover:bg-[#212e47] border border-[#1e2d48] text-[#7bd0ff] px-2 py-1 rounded font-label-ui text-label-ui flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[14px]">analytics</span>
+<span>Telemetría</span>
+</button>
+<button class="bg-[#17253f] hover:bg-[#212e47] border border-[#1e2d48] text-on-surface-variant hover:text-on-surface p-1 rounded transition-colors" title="Localizar nodo en el visor 3D BIM">
+<span class="material-symbols-outlined text-[16px]">view_in_ar</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 5: Critical Past Event (Resolved) -->
+<tr class="hover:bg-[#17253f]/60 transition-colors">
+<td class="py-3 px-space-md font-telemetry-md text-telemetry-md text-on-surface-variant whitespace-nowrap">
+                2026-10-01 16:45:11
+              </td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded font-label-code text-label-code bg-[#b3192b]/25 text-[#ff6b6b] border border-[#b3192b]/40">
+<span class="w-1.5 h-1.5 rounded-full bg-[#b3192b]"></span>
+                  CRÍTICA
+                </span>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<div class="flex flex-col">
+<span class="font-telemetry-md text-telemetry-md text-white font-semibold">HVAC-PUMP-02</span>
+<span class="font-label-code text-label-code text-on-surface-variant">Bomba de Circulación Circuito Primario</span>
+</div>
+</td>
+<td class="py-3 px-space-md">
+<div class="flex flex-col">
+<span class="font-telemetry-md text-telemetry-md text-[#ff6b6b] font-semibold">ALM-PRES-09</span>
+<span class="text-on-surface">Pérdida de presión en colector hidráulico de disipación</span>
+</div>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap font-telemetry-md text-telemetry-md">
+<span class="text-[#ff6b6b] font-bold">0.8 bar</span>
+<span class="text-on-surface-variant">/ min 2.2 bar</span>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<span class="inline-block px-2 py-0.5 rounded font-label-code text-label-code bg-tertiary/10 text-tertiary border border-tertiary/20">
+                  RESUELTO
+                </span>
+</td>
+<td class="py-3 px-space-md text-right whitespace-nowrap">
+<div class="flex items-center justify-end gap-1.5">
+<button class="bg-[#17253f] hover:bg-[#212e47] border border-[#1e2d48] text-[#7bd0ff] px-2 py-1 rounded font-label-ui text-label-ui flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[14px]">analytics</span>
+<span>Telemetría</span>
+</button>
+<button class="bg-[#17253f] hover:bg-[#212e47] border border-[#1e2d48] text-on-surface-variant hover:text-on-surface p-1 rounded transition-colors" title="Localizar nodo en el visor 3D BIM">
+<span class="material-symbols-outlined text-[16px]">view_in_ar</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<!-- 4. Historical Telemetry Viewer & Data Export Deck -->
+<section class="w-full px-space-md pb-space-xl">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-desktop">
+<!-- Historical Analysis Viewer: Post-Mortem & ML Context -->
+<div class="lg:col-span-8 bg-[#0e1a2f] border border-[#1e2d48] p-space-md rounded shadow-md flex flex-col justify-between">
+<div>
+<div class="flex flex-wrap items-center justify-between gap-space-sm pb-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[#7bd0ff] text-[20px]">troubleshoot</span>
+<span class="font-headline-md text-headline-md text-on-surface font-semibold">Análisis Post-Mortem &amp; Telemetría Sincronizada</span>
+</div>
+<div class="flex items-center gap-2 font-label-code text-label-code text-on-surface-variant">
+<span>VENTANA: </span>
+<span class="text-[#7bd0ff] bg-[#050e1f] border border-[#1e2d48] px-2 py-0.5 rounded">T0 ± 15 MINUTOS</span>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">
+            Inspección de gradientes térmicos y oscilaciones de tensión asociadas al evento <span class="font-telemetry-md text-telemetry-md text-[#ff6b6b] font-semibold">ALM-THRM-04</span> en el gemelo digital.
+          </p>
+<!-- Telemetry Waveform Visualizer (Inline SVG representation) -->
+<div class="w-full bg-[#050e1f] border border-[#1e2d48] p-space-md rounded relative">
+<div class="flex items-center justify-between mb-2">
+<div class="flex items-center gap-4">
+<span class="flex items-center gap-1 font-label-code text-label-code text-[#ff6b6b]">
+<span class="w-2.5 h-0.5 bg-[#e63946]"></span> Temp Celda (°C)
+                </span>
+<span class="flex items-center gap-1 font-label-code text-label-code text-[#7bd0ff]">
+<span class="w-2.5 h-0.5 bg-[#7bd0ff]"></span> Tensión Bus DC (V)
+                </span>
+<span class="flex items-center gap-1 font-label-code text-label-code text-[#ffdad6]">
+<span class="w-2.5 h-0.5 bg-[#b3192b]"></span> Umbral Crítico (45°C)
+                </span>
+</div>
+<span class="font-label-code text-label-code text-on-surface-variant">FRECUENCIA: 10 Hz HISTÓRICO</span>
+</div>
+<!-- SVG Chart -->
+<div class="w-full h-44 relative">
+<svg class="w-full h-full" preserveaspectratio="none" viewbox="0 0 800 180">
+<!-- Grid hairlines -->
+<line stroke="rgba(255,255,255,0.06)" stroke-width="1" x1="0" x2="800" y1="36" y2="36"></line>
+<line stroke="rgba(255,255,255,0.06)" stroke-width="1" x1="0" x2="800" y1="72" y2="72"></line>
+<line stroke="rgba(255,255,255,0.06)" stroke-width="1" x1="0" x2="800" y1="108" y2="108"></line>
+<line stroke="rgba(255,255,255,0.06)" stroke-width="1" x1="0" x2="800" y1="144" y2="144"></line>
+<!-- Critical Threshold Line (45°C equivalent at y=60) -->
+<line opacity="0.8" stroke="#b3192b" stroke-dasharray="4,4" stroke-width="1.5" x1="0" x2="800" y1="60" y2="60"></line>
+<!-- Fault Marker Area -->
+<rect fill="rgba(179, 25, 43, 0.16)" height="160" width="80" x="420" y="10"></rect>
+<line stroke="#b3192b" stroke-dasharray="2,2" stroke-width="1" x1="460" x2="460" y1="10" y2="170"></line>
+<!-- Inverter DC Bus Voltage (Secondary curve - Cyan) -->
+<path d="M 0 130 Q 150 120, 300 125 T 450 140 T 600 110 T 800 115" fill="none" stroke="#7bd0ff" stroke-width="2"></path>
+<!-- Inverter Cell Temperature (Primary curve - UCuenca Crimson / Red) -->
+<path d="M 0 100 Q 160 95, 320 85 T 420 70 Q 460 30, 500 50 T 650 78 T 800 82" fill="none" stroke="#e63946" stroke-width="2.5"></path>
+</svg>
+<!-- Event Label Callout Pin -->
+<div class="absolute left-[54%] top-[12%] bg-[#17253f] border border-[#b3192b] px-2 py-1 rounded shadow-md pointer-events-none">
+<span class="font-label-code text-label-code text-[#ff6b6b] font-bold">EVENTO T0: 47.2°C</span>
+</div>
+</div>
+<!-- Time markers -->
+<div class="flex justify-between font-label-code text-label-code text-on-surface-variant pt-2">
+<span>14:00:00 UTC</span>
+<span>14:07:30 UTC</span>
+<span class="text-[#ff6b6b] font-bold">14:15:22 UTC (FALLO)</span>
+<span>14:22:30 UTC</span>
+<span>14:30:00 UTC</span>
+</div>
+</div>
+</div>
+<!-- Analytical Diagnostic Footnote -->
+<div class="mt-space-md pt-space-sm flex flex-wrap items-center justify-between gap-space-sm bg-[#121d33] border border-[#1e2d48] p-space-sm rounded">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-tertiary">psychology</span>
+<span class="font-label-ui text-label-ui text-on-surface">Predicción de IA UCuenca (Red Neuronal LSTM):</span>
+<span class="font-label-code text-label-code text-tertiary">Probabilidad de reincidencia térmica &lt; 4.2% si se reduce setpoint 8%.</span>
+</div>
+<button class="font-label-ui text-label-ui text-[#7bd0ff] hover:underline flex items-center gap-1">
+<span>Ver reporte de degradación</span>
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- Export Engine for ML & Operational Auditing -->
+<div class="lg:col-span-4 bg-[#0e1a2f] border border-[#1e2d48] p-space-md rounded shadow-md flex flex-col justify-between">
+<div>
+<div class="flex items-center gap-space-sm pb-space-xs">
+<span class="material-symbols-outlined text-[#ff6b6b] text-[20px]">cloud_download</span>
+<span class="font-headline-md text-headline-md text-on-surface font-semibold">Descarga de Telemetría</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">
+            Extracción directa de series temporales de alta resolución optimizadas para data science, IA predictiva y auditoría externa de la matriz energética.
+          </p>
+<!-- Format Choosers -->
+<div class="flex flex-col gap-space-sm mb-space-md">
+<!-- Format: Apache Parquet (Recommended) -->
+<label class="flex items-center justify-between p-space-sm rounded bg-[#121d33] hover:bg-[#17253f] border border-[#1e2d48] cursor-pointer transition-colors">
+<div class="flex items-center gap-space-sm">
+<input checked="" class="accent-[#b3192b]" name="export-format" type="radio"/>
+<div class="flex flex-col">
+<span class="font-telemetry-md text-telemetry-md text-on-surface font-bold">Apache Parquet (.parquet)</span>
+<span class="font-label-code text-label-code text-on-surface-variant">Óptimo ML / Pandas / PyArrow (Snappy)</span>
+</div>
+</div>
+<span class="font-label-code text-label-code text-tertiary">~4.8 MB</span>
+</label>
+<!-- Format: CSV Structured -->
+<label class="flex items-center justify-between p-space-sm rounded bg-[#121d33] hover:bg-[#17253f] border border-[#1e2d48] cursor-pointer transition-colors">
+<div class="flex items-center gap-space-sm">
+<input class="accent-[#b3192b]" name="export-format" type="radio"/>
+<div class="flex flex-col">
+<span class="font-telemetry-md text-telemetry-md text-on-surface font-bold">Comma-Separated (.csv)</span>
+<span class="font-label-code text-label-code text-on-surface-variant">Compatible Excel, BI &amp; Tabular</span>
+</div>
+</div>
+<span class="font-label-code text-label-code text-on-surface-variant">~28.4 MB</span>
+</label>
+<!-- Format: JSON Timeseries -->
+<label class="flex items-center justify-between p-space-sm rounded bg-[#121d33] hover:bg-[#17253f] border border-[#1e2d48] cursor-pointer transition-colors">
+<div class="flex items-center gap-space-sm">
+<input class="accent-[#b3192b]" name="export-format" type="radio"/>
+<div class="flex flex-col">
+<span class="font-telemetry-md text-telemetry-md text-on-surface font-bold">JSON Schema v2 (.json)</span>
+<span class="font-label-code text-label-code text-on-surface-variant">REST Ingestion / Cloud Event Payload</span>
+</div>
+</div>
+<span class="font-label-code text-label-code text-on-surface-variant">~41.2 MB</span>
+</label>
+</div>
+<!-- Dataset Scope Options -->
+<div class="bg-[#050e1f] border border-[#1e2d48] p-space-sm rounded mb-space-md">
+<span class="font-label-code text-label-code text-on-surface-variant block mb-1">METADATOS ADJUNTOS:</span>
+<div class="grid grid-cols-2 gap-2">
+<label class="flex items-center gap-1.5 font-label-ui text-label-ui text-on-surface cursor-pointer">
+<input checked="" class="accent-[#b3192b]" type="checkbox"/> IFC GlobalId
+              </label>
+<label class="flex items-center gap-1.5 font-label-ui text-label-ui text-on-surface cursor-pointer">
+<input checked="" class="accent-[#b3192b]" type="checkbox"/> Calidad de Señal
+              </label>
+<label class="flex items-center gap-1.5 font-label-ui text-label-ui text-on-surface cursor-pointer">
+<input checked="" class="accent-[#b3192b]" type="checkbox"/> Vector Irradiancia
+              </label>
+<label class="flex items-center gap-1.5 font-label-ui text-label-ui text-on-surface cursor-pointer">
+<input class="accent-[#b3192b]" type="checkbox"/> Raw Packets HEX
+              </label>
+</div>
+</div>
+</div>
+<!-- Action Download Button -->
+<button class="w-full bg-[#b3192b] hover:bg-[#991322] text-white py-2.5 px-space-md rounded font-label-ui text-label-ui font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg transition-all active:scale-[0.99] border border-[#ff6b6b]/30">
+<span class="material-symbols-outlined text-[18px]">file_download</span>
+<span>Generar y Descargar Dataset</span>
+</button>
+</div>
+</div>
+</section>
+</div></main><footer class="w-full bg-[#050e1f] border-t border-[#1e2d48] py-1.5"><div class="w-full px-space-md flex items-center justify-between text-on-surface-variant font-label-code text-label-code"><span>UCUENCA TWIN // v2.4.8-RELEASE-BIM-IOT</span><span class="flex items-center gap-space-md"><span>UNIVERSIDAD DE CUENCA</span><span>ESTADO DE NODOS: 142/142 OK</span></span><span>© 2026 EDIFICIO DUPLEX TECHPARK</span></div></footer></body></html>

@@ -1,0 +1,257 @@
+"""
+End-to-End Verification Suite for the UCuenca BIM + IoT Digital Twin (Spec v1.4.0).
+Validates:
+1. Database layer: SQLite WAL + FK PRAGMAs, composite indexes, PostgreSQL engine construction.
+2. Canonical Ingestion: zero duplicate 'value' rows, zero metadata pollution, rule evaluation.
+3. Incremental Data Lakehouse: year/month Bronze partitioning and watermark idempotency.
+4. Predictive Engine: multi-domain physical isolation, UTC-5 local calendar, Open-Meteo past_days=14,
+   .joblib artifact caching (no registry spam), ground-truth evaluation, contextual residual anomalies.
+5. FastAPI routes via TestClient (/api/analytics/evaluations, /api/analytics/bi-query, /api/admin/sensors masking).
+"""
+
+import os
+import sys
+import tempfile
+import shutil
+from datetime import datetime, timedelta
+
+BACKEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if BACKEND_DIR not in sys.path:
+    sys.path.insert(0, BACKEND_DIR)
+
+from sqlalchemy import text
+import database
+import db_models
+import unified_ingestion
+import data_lake_manager
+import weather_service
+import analytics_engine
+
+
+def test_sqlite_pragmas_indexes_and_postgres_engine():
+    # 1. Verify production WAL + FK PRAGMAs and composite indexes
+    with database.engine.connect() as conn:
+        jm = conn.execute(text("PRAGMA journal_mode")).scalar()
+        fk = conn.execute(text("PRAGMA foreign_keys")).scalar()
+        assert str(jm).lower() == "wal", f"Expected WAL mode, got {jm}"
+        assert fk == 1, f"Expected foreign_keys=1, got {fk}"
+
+        idx_rows = conn.execute(text("SELECT name FROM sqlite_master WHERE type='index'")).fetchall()
+        idx_names = {r[0] for r in idx_rows}
+        for req in ("ix_telemetry_sensor_metric_ts", "uq_telemetry_agg_bucket", "uq_forecast_sensor_metric_ts"):
+            assert req in idx_names, f"Missing composite index {req}"
+
+    # 2. Verify PostgreSQL engine construction does not crash with SQLite connect_args
+    pg_eng = database.create_configured_engine("postgresql://bim_user:pass@localhost:5432/bim_iot")
+    assert pg_eng.dialect.name == "postgresql"
+    pg_eng.dispose()
+    print("[PASS] test_sqlite_pragmas_indexes_and_postgres_engine")
+
+
+def test_weather_service_historical_and_future_utc():
+    hist_dt = database.utc_now_naive() - timedelta(days=3)
+    fut_dt = database.utc_now_naive() + timedelta(hours=6)
+    wf_hist = weather_service.get_weather_features_for_datetime(hist_dt)
+    wf_fut = weather_service.get_weather_features_for_datetime(fut_dt)
+    for wf in (wf_hist, wf_fut):
+        assert "outdoor_temp" in wf and "solar_radiation" in wf
+        assert -10.0 <= wf["outdoor_temp"] <= 45.0
+        assert wf["solar_radiation"] >= 0.0
+    print("[PASS] test_weather_service_historical_and_future_utc")
+
+
+def test_isolated_ingestion_lakehouse_ml_and_anomalies():
+    tmp_dir = tempfile.mkdtemp(prefix="bim_test_")
+    orig_engine = database.engine
+    orig_session = database.SessionLocal
+    orig_ui_session = unified_ingestion.SessionLocal
+    orig_ae_session = analytics_engine.SessionLocal
+    orig_artifacts = analytics_engine.ARTIFACTS_DIR
+    orig_lake = (
+        data_lake_manager.DATA_LAKE_ROOT,
+        data_lake_manager.BRONZE_DIR,
+        data_lake_manager.SILVER_DIR,
+        data_lake_manager.GOLD_DIR,
+        data_lake_manager.LAKE_META_FILE,
+    )
+
+    try:
+        test_db_path = os.path.join(tmp_dir, "test_bim.db")
+        test_eng = database.create_configured_engine(f"sqlite:///{test_db_path}")
+        TestSession = database.sessionmaker(autocommit=False, autoflush=False, bind=test_eng)
+        db_models.Base.metadata.create_all(bind=test_eng)
+        database.ensure_schema_and_indexes(test_eng)
+
+        database.engine = test_eng
+        database.SessionLocal = TestSession
+        unified_ingestion.SessionLocal = TestSession
+        analytics_engine.SessionLocal = TestSession
+        analytics_engine.ARTIFACTS_DIR = os.path.join(tmp_dir, "ml_artifacts")
+        os.makedirs(analytics_engine.ARTIFACTS_DIR, exist_ok=True)
+
+        dl_root = os.path.join(tmp_dir, "data_lake")
+        data_lake_manager.DATA_LAKE_ROOT = dl_root
+        data_lake_manager.BRONZE_DIR = os.path.join(dl_root, "bronze")
+        data_lake_manager.SILVER_DIR = os.path.join(dl_root, "silver")
+        data_lake_manager.GOLD_DIR = os.path.join(dl_root, "gold")
+        data_lake_manager.LAKE_META_FILE = os.path.join(dl_root, "_metadata.json")
+
+        # Seed sensor + 30 buckets (7.5 hours) of realistic thermal & solar data
+        base_dt = database.utc_now_naive().replace(minute=0, second=0, microsecond=0) - timedelta(hours=8)
+        with TestSession() as db:
+            db.add(db_models.Sensor(
+                sensor_code="TEST-THERM",
+                type="Clima",
+                description="Test Thermal",
+                unit="°C",
+                json_path="temperature",
+            ))
+            db.add(db_models.Sensor(
+                sensor_code="TEST-SOLAR",
+                type="Solar",
+                description="Test Solar",
+                unit="W",
+                json_path="total_power_w",
+            ))
+            db.commit()
+
+        # Test canonical ingestion deduplication & metadata exclusion
+        unified_ingestion._last_recorded_stamps.clear()
+        res_ing = unified_ingestion.process_incoming_telemetry(
+            sensor_identifier="TEST-THERM",
+            raw_payload={
+                "device_id": "TEST-THERM",
+                "type": "Clima",
+                "unit": "°C",
+                "value": 22.5,
+                "temperature": 22.5,
+                "humidity": 54.0,
+                "room_empty": False,
+                "light_1_status": True,
+                "timestamp": (base_dt + timedelta(hours=8)).isoformat(),
+            },
+            protocol="REST_PUSH",
+        )
+        assert res_ing["status"] == "success"
+        assert res_ing["stored_metrics_count"] == 2, f"Expected only temperature & humidity, got {res_ing}"
+
+        with TestSession() as db:
+            keys = {r[0] for r in db.query(db_models.TelemetryRecord.metric_key).filter_by(sensor_code="TEST-THERM").all()}
+            assert keys == {"temperature", "humidity"}, f"Unexpected keys persisted: {keys}"
+
+            # Insert 32 fifteen-minute buckets for XGBoost training + past forecast evaluation
+            recs = []
+            for i in range(32):
+                ts_i = base_dt + timedelta(minutes=15 * i)
+                recs.append(db_models.TelemetryRecord(
+                    sensor_code="TEST-THERM", metric_key="temperature", value=20.0 + 0.1 * i, unit="°C", timestamp=ts_i
+                ))
+                recs.append(db_models.TelemetryRecord(
+                    sensor_code="TEST-SOLAR", metric_key="total_power_w", value=15000.0 + 100.0 * i, unit="W", timestamp=ts_i
+                ))
+            db.bulk_save_objects(recs)
+
+            # Seed an expired past forecast to test Ground-Truth MLForecastEvaluation
+            past_fc_ts = base_dt + timedelta(minutes=15 * 20)
+            db.add(db_models.TelemetryForecast(
+                sensor_code="TEST-THERM",
+                metric_key="temperature",
+                forecast_timestamp=past_fc_ts,
+                predicted_value=21.8,
+                confidence_lower=20.8,
+                confidence_upper=22.8,
+                model_name="XGBOOST_WEATHER_AWARE_SOTA",
+            ))
+            db.commit()
+
+            # Incremental Bronze sync
+            sync1 = data_lake_manager.run_full_lake_sync(db)
+            assert sync1["bronze_sync"]["total_records"] > 0
+            sync2 = data_lake_manager.run_full_lake_sync(db)
+            assert sync2["bronze_sync"]["total_records"] == 0, "Second incremental sync should export 0 old records"
+            bronze_files = sync1["layers"]["bronze"]["files"]
+            assert any("year=" in f and "month=" in f for f in bronze_files), f"Expected year/month partitioning: {bronze_files}"
+
+        # Forecast XGBoost + caching check
+        fc1 = analytics_engine.generate_sensor_forecast("TEST-THERM", "temperature", horizon_hours=6, force_retrain=True)
+        assert fc1["model_used"] == "XGBOOST_WEATHER_AWARE_SOTA"
+        assert fc1["evaluation_summary"]["evaluated_count"] >= 1, "Expected ground-truth evaluation to run"
+
+        fc2 = analytics_engine.generate_sensor_forecast("TEST-THERM", "temperature", horizon_hours=6, force_retrain=False)
+        assert fc2["model_used"] == "XGBOOST_WEATHER_AWARE_SOTA"
+
+        with TestSession() as db:
+            active_cnt = db.query(db_models.MLModelRegistry).filter_by(
+                sensor_code="TEST-THERM", metric_key="temperature", status="ACTIVE"
+            ).count()
+            assert active_cnt == 1, f"Expected 1 ACTIVE model due to artifact cache, got {active_cnt}"
+
+        # Solar domain check (must stay in thousands of Watts, never pulled to ~20C)
+        fc_solar = analytics_engine.generate_sensor_forecast("TEST-SOLAR", "total_power_w", horizon_hours=6, force_retrain=True)
+        assert fc_solar["domain_type"] == "ENERGY_SOLAR"
+        assert fc_solar["forecast_points"][0]["predicted"] > 5000.0
+
+        # Contextual Residual Anomaly injection check (latest bucket in timeline)
+        with TestSession() as db:
+            db.add(db_models.TelemetryRecord(
+                sensor_code="TEST-THERM",
+                metric_key="temperature",
+                value=38.0,  # sharp sudden contextual spike
+                unit="°C",
+                timestamp=base_dt + timedelta(hours=8, minutes=15),
+            ))
+            db.commit()
+
+        anom_res = analytics_engine.detect_sensor_preventive_anomalies("TEST-THERM", "temperature")
+        anom_types = {a["type"] for a in anom_res.get("anomalies_detected", [])}
+        assert "RESIDUAL_ANOMALY" in anom_types, f"Expected RESIDUAL_ANOMALY detected, got {anom_types}"
+        print("[PASS] test_isolated_ingestion_lakehouse_ml_and_anomalies")
+    finally:
+        database.engine = orig_engine
+        database.SessionLocal = orig_session
+        unified_ingestion.SessionLocal = orig_ui_session
+        analytics_engine.SessionLocal = orig_ae_session
+        analytics_engine.ARTIFACTS_DIR = orig_artifacts
+        (
+            data_lake_manager.DATA_LAKE_ROOT,
+            data_lake_manager.BRONZE_DIR,
+            data_lake_manager.SILVER_DIR,
+            data_lake_manager.GOLD_DIR,
+            data_lake_manager.LAKE_META_FILE,
+        ) = orig_lake
+        test_eng.dispose()
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+
+
+def test_fastapi_endpoints():
+    from fastapi.testclient import TestClient
+    import main
+
+    client = TestClient(main.app)
+    r_health = client.get("/")
+    assert r_health.status_code == 200
+
+    r_sensors = client.get("/api/admin/sensors")
+    assert r_sensors.status_code == 200
+    for s in r_sensors.json():
+        assert s.get("password") is None, "Password must be masked in API response"
+
+    r_bi = client.post("/api/analytics/bi-query", json={
+        "sensor_codes": ["DHT11-AULA"],
+        "time_range": "30d",
+        "aggregation": "15m",
+    })
+    assert r_bi.status_code == 200
+
+    r_eval = client.get("/api/analytics/evaluations")
+    assert r_eval.status_code == 200
+    assert "summary" in r_eval.json()
+    print("[PASS] test_fastapi_endpoints")
+
+
+if __name__ == "__main__":
+    test_sqlite_pragmas_indexes_and_postgres_engine()
+    test_weather_service_historical_and_future_utc()
+    test_isolated_ingestion_lakehouse_ml_and_anomalies()
+    test_fastapi_endpoints()
+    print("\nALL SYSTEM VERIFICATION TESTS PASSED!")

@@ -1,0 +1,51 @@
+# Large archives & raw Systematic Literature Review dumps
+*.zip
+Revisión sistemática*/
+Revisi*n sistem*tica*/
+
+# Large raw IFC architectural models (>100 MB exceeds GitHub limit)
+# Compiled .frag binaries (~0.17 - 3.7 MB) and small sample IFCs remain versioned
+*.ifc
+!prototipo/backend/models/sample_*.ifc
+
+# Runtime SQLite databases & WAL/SHM journals
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+
+# Generated Data Lakehouse Parquet partitions & trained ML .joblib artifacts
+prototipo/backend/data_lake/
+prototipo/backend/ml_artifacts/*.joblib
+
+# Python environments & caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Node.js & Vite build outputs
+node_modules/
+prototipo/frontend/node_modules/
+prototipo/frontend/dist/
+
+# Secrets & local environment overrides
+.env
+.env.*
+!.env.example
+
+# LaTeX build intermediates
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# OS metadata
+.DS_Store
+Thumbs.db

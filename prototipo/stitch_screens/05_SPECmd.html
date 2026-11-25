@@ -1,0 +1,190 @@
+# Software Design Document (SDD)
+## Prototipo de Gemelo Digital BIM + IoT (Edificación & Energía Solar)
+
+* **Versión:** 0.1.0-draft
+* **Metodología:** Spec-Driven Development (SDD)
+* **Estado:** Propuesto para revisión y congelamiento
+
+---
+
+## 1. Resumen y Objetivos del Prototipo
+
+El objetivo de este prototipo es implementar una prueba de concepto (PoC) funcional de extremo a extremo de un **Gemelo Digital para Edificaciones con Monitoreo Solar e Inventario**, operando bajo una arquitectura desacoplada y soberana (100% de código abierto).
+
+### Objetivos Clave:
+1. **Visualización BIM Nativa:** Cargar y renderizar un archivo `.ifc` real directamente en el navegador mediante WebAssembly (`web-ifc` + Three.js), sin conversiones previas ni servicios en la nube de terceros.
+2. **Ingesta de Sensores en Tiempo Real:** Simular telemetría IoT realista (generación fotovoltaica en curva de campana, irradiancia, temperatura ambiental, estado del inversor solar y consumo de red) transmitida mediante WebSockets.
+3. **Vinculación 3D <-> Datos (Live Binding):** Asociar métricas de telemetría a componentes específicos del modelo IFC a través de sus identificadores únicos (`GlobalId`). Al interactuar con el modelo 3D o con las tarjetas de telemetría, se resaltan los elementos correspondientes.
+4. **Diseño de Interfaz Controlado (Google Stitch):** Implementar la capa de presentación utilizando el diseño visual y clases utilitarias de Tailwind CSS generadas o conectadas mediante Google Stitch.
+
+---
+
+## 2. Arquitectura del Sistema
+
+```text
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                              FRONTEND WEB (Vite)                            │
+│                                                                             │
+│   ┌────────────────────────────────┐    ┌───────────────────────────────┐   │
+│   │    LAYOUT & UI (Tailwind)      │    │     VISOR 3D (Three.js)       │   │
+│   │    Diseño: Google Stitch       │    │     Motor: web-ifc (Wasm)     │   │
+│   │  - Tarjetas de Telemetría      │◄──►│  - Renderizado IFC nativo     │   │
+│   │  - Gráfica Balance Energético  │    │  - Raycasting por GlobalId    │   │
+│   │  - Control de Visibilidad      │    │  - Resaltado y Shaders        │   │
+│   └────────────────────────────────┘    └───────────────────────────────┘   │
+│                   ▲                                     ▲                   │
+└───────────────────┼─────────────────────────────────────┼───────────────────┘
+                    │ WebSocket (/ws/telemetry)           │ HTTP GET (/models/sample.ifc)
+┌───────────────────┴─────────────────────────────────────┴───────────────────┐
+│                        BACKEND / SIMULADOR (Python)                         │
+│                                                                             │
+│   ┌────────────────────────────────┐    ┌───────────────────────────────┐   │
+│   │   SERVIDOR API (FastAPI)       │    │   SIMULADOR IOT (Asyncio)     │   │
+│   │  - Servidor de archivos IFC    │    │  - Generador de curva solar   │   │
+│   │  - WebSocket Hub de telemetría │◄───│  - Modelo físico sintético    │   │
+│   │  - Endpoints REST de estado    │    │  - Emisión periódica (1s)     │   │
+│   └────────────────────────────────┘    └───────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 3. Contratos de Datos (Data Contracts)
+
+### 3.1 Esquema de Telemetría Solar e Inversor (`telemetry.solar`)
+Publicado periódicamente cada segundo a través del WebSocket `/ws/telemetry`:
+
+```json
+{
+  "timestamp": "2026-10-02T14:30:00Z",
+  "inverter_id": "INV-ROOF-01",
+  "linked_ifc_global_id": "2O2Fr$t4X7Zf8NOew3FL9r",
+  "metrics": {
+    "solar_generation_kw": 18.45,
+    "grid_consumption_kw": 6.20,
+    "net_balance_kw": 12.25,
+    "daily_yield_kwh": 84.6,
+    "irradiance_w_m2": 780.0,
+    "panel_temperature_c": 42.3,
+    "ambient_temperature_c": 22.8,
+    "inverter_status": "NORMAL_GENERATION",
+    "inverter_efficiency_pct": 97.4
+  }
+}
+```
+
+### 3.2 Esquema de Metadatos de Dispositivos e Inventario (`/api/devices`)
+Retornado por endpoint REST para mapear entidades del modelo 3D con variables de sensores:
+
+```json
+[
+  {
+    "device_id": "INV-ROOF-01",
+    "name": "Inversor Central Fotovoltaico 25kW",
+    "category": "Solar",
+    "ifc_global_id": "2O2Fr$t4X7Zf8NOew3FL9r",
+    "location": {
+      "level": "Nivel Cubierta",
+      "space": "Cuarto Técnico 03"
+    },
+    "sensor_topics": ["telemetry.solar"]
+  },
+  {
+    "device_id": "MTR-MAIN-01",
+    "name": "Medidor de Frontera Eléctrica",
+    "category": "Red Eléctrica",
+    "ifc_global_id": "1A4Kx$y2Z3Mf9PQrs7BC8t",
+    "location": {
+      "level": "Planta Baja",
+      "space": "Tablero General"
+    },
+    "sensor_topics": ["telemetry.grid"]
+  }
+]
+```
+
+---
+
+## 4. Estructura de Carpetas del Proyecto
+
+El prototipo se organizará bajo la siguiente estructura modular:
+
+```text
+prototipo/
+├── SPEC.md                         # Este documento de especificación técnica
+├── backend/
+│   ├── main.py                     # Servidor FastAPI + WebSocket + Rutas estáticas
+│   ├── simulator.py                # Lógica matemática de simulación solar e IoT
+│   ├── models/
+│   │   └── sample_duplex.ifc       # Modelo IFC de prueba (open source)
+│   └── requirements.txt            # fastapi, uvicorn, websockets
+└── frontend/
+    ├── index.html
+    ├── package.json                # three, web-ifc, lucide-react, chart.js
+    ├── tailwind.config.js          # Configuración de diseño Stitch
+    ├── vite.config.js
+    └── src/
+        ├── main.jsx
+        ├── App.jsx                 # Layout principal (código Stitch integrado)
+        ├── components/
+        │   ├── BimViewer.jsx       # Componente Three.js + web-ifc
+        │   ├── TelemetryCard.jsx   # Tarjeta de métrica en tiempo real
+        │   ├── EnergyChart.jsx     # Gráfica de balance en tiempo real
+        │   └── LayerManager.jsx    # Selector de capas y visibilidad
+        └── services/
+            ├── socket.js           # Cliente WebSocket para telemetría
+            └── ifcService.js       # Cargador y controlador de cámaras web-ifc
+```
+
+---
+
+## 5. Diseño de Interfaz y Google Stitch
+
+### 5.1 Pantallas Requeridas
+La interfaz consta de un tablero unificado de control de alta densidad (pantalla única responsiva):
+
+1. **Barra Superior (Header):**
+   * Título del edificio / proyecto.
+   * Indicador de estado de conexión WebSocket (Online / Offline con latencia).
+   * Reloj y selector de modo (Tiempo Real vs. Simulación Acelerada).
+2. **Panel Central / Izquierdo (Visor 3D - 65% ancho):**
+   * Canvas interactivo con Three.js.
+   * Barra flotante de herramientas 3D (Orbitar, Vista Planta, Aislar selección, Reiniciar cámara).
+   * Tooltip flotante 3D sobre elementos clicados mostrando su `GlobalId`, tipo IFC y valor del sensor vinculado.
+3. **Panel Lateral Derecho (Métricas y Control - 35% ancho):**
+   * **Tarjeta Principal:** Generación Solar Actual (kW) y Balance Neto (Inyección / Consumo).
+   * **Minigráfica:** Curva de generación del día (generación solar vs. consumo del edificio).
+   * **Condiciones Ambientales:** Irradiancia (W/m²) y Temperatura (°C).
+   * **Control de Capas IFC:** Checkboxes para ocultar/mostrar elementos (Muros, Losas, Paneles/Equipos).
+
+### 5.2 Integración con Google Stitch
+* **Vía MCP (Automática):** Con el servidor MCP de Stitch conectado, el agente puede inspeccionar el proyecto de Stitch y extraer el árbol de componentes y estilos Tailwind directamente.
+* **Vía Exportación (Manual):** Se genera la pantalla en `stitch.withgoogle.com`, se descarga el HTML/Tailwind y se reemplaza el contenedor visual del canvas con `<BimViewer />`.
+
+---
+
+## 6. Hitos de Implementación (Fases de Verificación)
+
+Cada fase debe completarse y verificarse antes de pasar a la siguiente:
+
+* **Hito 1: Backend y Simulación de Datos**
+  * Servir el archivo IFC de muestra mediante HTTP.
+  * Publicar datos de telemetría sintética con frecuencia de 1 Hz por WebSocket.
+  * *Criterio de Aprobación:* Cliente de prueba (script o navegador) recibe JSON de sensores de forma ininterrumpida.
+
+* **Hito 2: Motor 3D NATIVO (web-ifc)**
+  * Inicializar Three.js dentro de Vite con WebAssembly de `web-ifc`.
+  * Cargar con éxito el archivo `.ifc` de prueba en el canvas.
+  * Habilitar rotación, zoom y paneo suaves.
+  * *Criterio de Aprobación:* El edificio 3D se visualiza correctamente en `localhost:5173`.
+
+* **Hito 3: Integración del Diseño UI (Google Stitch)**
+  * Incorporar el maquetado de Tailwind de Stitch en `App.jsx`.
+  * Disponer el visor 3D en el viewport designado y las tarjetas de datos a los costados.
+  * *Criterio de Aprobación:* La interfaz coincide con el diseño aprobado sin romper la responsividad.
+
+* **Hito 4: Live Binding (Vinculación Sensor <-> 3D)**
+  * Conectar el WebSocket con el estado de React.
+  * Al recibir telemetría, actualizar las tarjetas y la gráfica en tiempo real.
+  * Al hacer clic en la tarjeta del inversor, la cámara 3D enfoca el elemento en el modelo y lo resalta en color amarillo brillante.
+  * *Criterio de Aprobación:* Demostración completa e interactiva de extremo a extremo.

@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Estado del Arte en BIM y Gemelos Digitales: Analisis Tecnologico</title>
+    <style>
+@page {
+    size: A4;
+    margin: 22mm 18mm 22mm 18mm;
+    @bottom-center {
+        content: "Estado del Arte en BIM y Gemelos Digitales | Pagina " counter(page);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+        font-size: 8pt;
+        color: #64748b;
+    }
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 9.5pt;
+    line-height: 1.6;
+    color: #1e293b;
+    background-color: #ffffff;
+    margin: 0;
+    padding: 0;
+}
+
+h1 {
+    font-size: 18pt;
+    font-weight: 800;
+    color: #0f172a;
+    border-bottom: 2.5px solid #1e3a8a;
+    padding-bottom: 8px;
+    margin-top: 0;
+    margin-bottom: 16px;
+    letter-spacing: -0.3px;
+}
+
+h2 {
+    font-size: 13pt;
+    font-weight: 700;
+    color: #1e3a8a;
+    border-bottom: 1.2px solid #cbd5e1;
+    padding-bottom: 5px;
+    margin-top: 24px;
+    margin-bottom: 12px;
+    page-break-after: avoid;
+}
+
+h3 {
+    font-size: 11pt;
+    font-weight: 600;
+    color: #0f766e;
+    margin-top: 18px;
+    margin-bottom: 8px;
+    page-break-after: avoid;
+}
+
+h4 {
+    font-size: 10pt;
+    font-weight: 600;
+    color: #334155;
+    margin-top: 12px;
+    margin-bottom: 6px;
+    page-break-after: avoid;
+}
+
+p, li {
+    font-size: 9pt;
+    color: #334155;
+    text-align: justify;
+}
+
+blockquote {
+    border-left: 3.5px solid #1e3a8a;
+    padding: 8px 14px;
+    background-color: #f8fafc;
+    color: #334155;
+    margin: 14px 0;
+    border-radius: 0 4px 4px 0;
+    font-size: 8.5pt;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 8pt;
+    page-break-inside: avoid;
+}
+
+th {
+    background-color: #1e293b;
+    color: #ffffff;
+    padding: 6px 9px;
+    text-align: left;
+    font-weight: 600;
+    border: 1px solid #0f172a;
+}
+
+td {
+    padding: 5px 8px;
+    border: 1px solid #cbd5e1;
+    vertical-align: top;
+}
+
+tr:nth-child(even) td {
+    background-color: #f8fafc;
+}
+
+.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.alert {
+    padding: 10px 14px;
+    margin: 14px 0;
+    border-radius: 4px;
+    border-left: 4px solid;
+    page-break-inside: avoid;
+    font-size: 8.5pt;
+}
+
+.alert-title {
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 8pt;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+}
+
+.alert-important {
+    background-color: #fef2f2;
+    border-color: #dc2626;
+    color: #991b1b;
+}
+
+.alert-tip {
+    background-color: #f0fdf4;
+    border-color: #16a34a;
+    color: #166534;
+}
+
+.alert-note {
+    background-color: #eff6ff;
+    border-color: #2563eb;
+    color: #1e40af;
+}
+
+.badge {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 7.5pt;
+    font-weight: 600;
+}
+
+.badge-success { background-color: #dcfce7; color: #15803d; }
+.badge-warning { background-color: #fef3c7; color: #b45309; }
+.badge-secondary { background-color: #f1f5f9; color: #475569; }
+.badge-info { background-color: #e0f2fe; color: #0369a1; }
+
+.diagram-box {
+    background-color: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin: 16px 0;
+    page-break-inside: avoid;
+}
+
+.diagram-header {
+    font-size: 9pt;
+    font-weight: 700;
+    color: #0f172a;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 5px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.mindmap {
+    list-style: none;
+    padding-left: 0;
+}
+
+.mindmap-l1 {
+    font-size: 9pt;
+    color: #1e3a8a;
+    margin-top: 5px;
+    font-weight: bold;
+}
+
+.mindmap-l2 {
+    font-size: 8pt;
+    color: #475569;
+    padding-left: 14px;
+}
+
+.graph-list {
+    columns: 2;
+    column-gap: 16px;
+    list-style: none;
+    padding-left: 0;
+    font-size: 8pt;
+}
+
+.graph-list li {
+    padding: 2px 0;
+    color: #334155;
+    break-inside: avoid;
+}
+
+.seq-list {
+    font-size: 8pt;
+    padding-left: 18px;
+}
+
+.seq-list li {
+    padding: 2px 0;
+}
+
+.seq-note {
+    list-style: none;
+    color: #64748b;
+    background: #f1f5f9;
+    padding: 3px 6px;
+    border-radius: 3px;
+    margin: 3px 0;
+}
+
+pre {
+    background-color: #0f172a;
+    color: #f8fafc;
+    padding: 8px 10px;
+    border-radius: 4px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 7.5pt;
+    overflow-x: auto;
+}
+
+code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8pt;
+    background-color: #f1f5f9;
+    padding: 1px 3px;
+    border-radius: 2px;
+    color: #0f766e;
+}
+
+pre code {
+    background-color: transparent;
+    color: inherit;
+    padding: 0;
+}
+
+hr {
+    border: none;
+    border-top: 1px solid #cbd5e1;
+    margin: 18px 0;
+}
+</style>
+</head>
+<body>
+<h1 id="estado-del-arte-en-building-information-modeling-bim-y-gemelos-digitales-digital-twins">Estado del Arte en Building Information Modeling (BIM) y Gemelos Digitales (Digital Twins)</h1>
+<p><strong>Documento:</strong> Informe de Revisión Sistemática y Análisis Tecnológico<br />
+<strong>Corpus Analizado:</strong> Colección de artículos científicos indexados (2019–2025)<br />
+<strong>Temática:</strong> Aplicaciones, Plataformas, Protocolos de Comunicación y Despliegue Web de Modelos IFC  </p>
+<hr />
+<h2 id="1-resumen-ejecutivo">1. Resumen Ejecutivo</h2>
+<p>El presente informe sintetiza el estado del arte y las directrices metodológicas extraídas de la literatura científica reciente en el área de <strong>Building Information Modeling (BIM)</strong> y <strong>Gemelos Digitales (Digital Twins - DT)</strong> aplicada a la industria AECO (Arquitectura, Ingeniería, Construcción y Operaciones).</p>
+<p>El análisis responde de manera técnica, rigurosa y objetiva a los interrogantes planteados sobre el corpus documental:
+1. <strong>Áreas de aplicación actuales:</strong> Identificación de casos de uso y dominios donde se está implementando o investigando el desarrollo de gemelos digitales (eficiencia energética, operación y mantenimiento, infraestructuras de transporte, ciudades inteligentes, patrimonio histórico y procesos constructivos).
+2. <strong>Plataformas tecnológicas empleadas:</strong> Comparativa de los entornos comerciales y soluciones de código abierto reportadas en los artículos para la ingestión de datos, gestión espacial y visualización.
+3. <strong>Mecanismos y protocolos de comunicación:</strong> Métodos de enlace entre el entorno físico y el entorno digital, protocolos de telemetría IoT, integración con sistemas de gestión de edificios (BMS) y esquemas de sincronización ciber-física.
+4. <strong>Técnicas de despliegue y visualización web de modelos IFC:</strong> Procesamiento de archivos IFC (ISO 16739), motores de renderizado gráfico, conversión a formatos ligeros y mecanismos de vinculación unívoca (<em>binding</em>) entre sensores físicos y elementos geométricos 3D.
+5. <strong>Ventajas y desventajas de las tecnologías identificadas:</strong> Evaluación crítica de los beneficios, limitaciones técnicas y desafíos de interoperabilidad de cada componente tecnológico analizado en los artículos.</p>
+<div class="alert alert-important"><div class="alert-title">IMPORTANTE</div><div class="alert-content">> En la literatura científica, un **Gemelo Digital** se diferencia formalmente de un modelo BIM tradicional por la presencia de un flujo de datos dinámico y en tiempo real. Mientras que BIM proporciona la descripción estática, paramétrica y semántica del activo, el gemelo digital acopla dicha información con telemetría de campo, modelos de comportamiento y algoritmos analíticos para la toma de decisiones operativas.</div></div>
+<hr />
+<h2 id="2-areas-de-aplicacion-de-los-gemelos-digitales-en-la-literatura">2. Áreas de Aplicación de los Gemelos Digitales en la Literatura</h2>
+<p>El análisis temático del corpus revela que la investigación y aplicación práctica de los gemelos digitales se concentra en siete dominios fundamentales:</p>
+<div class="diagram-box"><div class="diagram-header">Mapa Tematico: BIM y Gemelos Digitales</div><ul class="mindmap"><li class="mindmap-l2">• Eficiencia Energetica y Sostenibilidad</li><li class="mindmap-l2">• Reduccion de emisiones y huella de carbono</li><li class="mindmap-l2">• Building Energy Modeling BEM</li><li class="mindmap-l2">• Acoplamiento con EnergyPlus e IDA-ICE</li><li class="mindmap-l2">• Monitoreo y optimizacion de consumo electrico</li><li class="mindmap-l2">• Operacion Mantenimiento y Facility Management</li><li class="mindmap-l2">• Mantenimiento Predictivo de equipos</li><li class="mindmap-l2">• Gestion de activos con sistemas CMMS</li><li class="mindmap-l2">• Conexion de modelos BIM con BMS</li><li class="mindmap-l2">• Digital Handover de obra a fase operativa</li><li class="mindmap-l2">• Infraestructura Civil y Transporte</li><li class="mindmap-l2">• Modelado de puentes BrIM</li><li class="mindmap-l2">• Implementacion del estandar IFC 4.3</li><li class="mindmap-l2">• Structural Health Monitoring SHM</li><li class="mindmap-l2">• Redes ferroviarias y tuneles</li><li class="mindmap-l2">• Escala Urbana y Ciudades Inteligentes</li><li class="mindmap-l2">• Integracion geoespacial BIM con GIS</li><li class="mindmap-l2">• Estandares CityGML y OGC 3D Tiles</li><li class="mindmap-l2">• Analisis de metabolismo urbano</li><li class="mindmap-l2">• Gestion territorial y de distritos</li><li class="mindmap-l2">• Conservacion del Patrimonio Cultural HBIM</li><li class="mindmap-l2">• Digitalizacion mediante Laser Scanning TLS</li><li class="mindmap-l2">• Modelado parametrico de estructuras historicas</li><li class="mindmap-l2">• Analisis estructural por Elementos Finitos FEM</li><li class="mindmap-l2">• Tecnologias Habilitadoras Transversales</li><li class="mindmap-l2">• Redes de sensores e Internet de las Cosas</li><li class="mindmap-l2">• Algoritmos de Inteligencia Artificial y Machine Learning</li><li class="mindmap-l2">• Ontologias semanticas BRICK y BOT</li><li class="mindmap-l2">• Realidad Extendida AR VR</li><li class="mindmap-l2">• Blockchain para trazabilidad de suministros</li><li class="mindmap-l2">• Procesos Constructivos Modernos</li><li class="mindmap-l2">• Construccion industrializada y modular off-site</li><li class="mindmap-l2">• Monitoreo de seguridad ocupacional en obra</li><li class="mindmap-l2">• Evaluacion de desempeno y confort post-ocupacion</li></ul></div>
+
+<h3 id="21-eficiencia-energetica-y-descarbonizacion">2.1 Eficiencia Energética y Descarbonización</h3>
+<p>Constituye uno de los clústeres con mayor producción científica. Los estudios abordan el uso de gemelos digitales para monitorear el consumo de energía en tiempo real, comparar el comportamiento medido frente a las simulaciones termofísicas (BEM) y optimizar el funcionamiento de sistemas de climatización e iluminación. Los artículos destacan que el uso de gemelos digitales permite reducciones comprobadas de entre un 15% y un 28% en el gasto energético operativo cuando se combinan con algoritmos de control adaptativo.</p>
+<h3 id="22-operacion-mantenimiento-y-facility-management-om-fm">2.2 Operación, Mantenimiento y Facility Management (O&amp;M / FM)</h3>
+<p>La literatura resalta de forma unánime que la fase de operación y mantenimiento representa entre el 70% y el 80% del costo total del ciclo de vida de un edificio y se extiende en el tiempo entre 15 y 30 veces más que la fase de construcción. Las aplicaciones de gemelos digitales se enfocan en:
+* Automatización de órdenes de trabajo vinculando el modelo 3D con sistemas CMMS (<em>Computerized Maintenance Management Systems</em>).
+* Mantenimiento predictivo de componentes críticos de climatización (HVAC), bombas y redes de tuberías.
+* Resolución del problema de traspaso de información (<em>Digital Handover</em>), sustituyendo manuales impresos por bases de datos vinculadas a los objetos BIM.</p>
+<h3 id="23-infraestructuras-civiles-y-monitoreo-estructural-brim-shm">2.3 Infraestructuras Civiles y Monitoreo Estructural (BrIM / SHM)</h3>
+<p>Expansión del concepto BIM hacia infraestructuras lineales y pesadas, impulsada por la aprobación de la norma <strong>ISO 16739-1:2024 (IFC 4.3)</strong>:
+* Gemelos digitales de puentes (<em>Bridge Digital Twins - BDT</em>) combinando modelos tridimensionales con sensores de deformación, acelerómetros y celdas de carga para evaluar integridad estructural en tiempo real (<em>Structural Health Monitoring</em>).
+* Modelado y monitoreo de túneles, vías férreas y pavimentos viales.</p>
+<h3 id="24-integracion-bim-gis-a-escala-urbana">2.4 Integración BIM-GIS a Escala Urbana</h3>
+<p>Estudios enfocados en salvar la brecha entre el detalle arquitectónico interior (BIM) y el contexto territorial exterior (GIS):
+* Gemelos digitales a nivel de distrito y ciudad (<em>City Digital Twins</em>).
+* Modelado del metabolismo urbano (flujos de agua, energía, materiales y residuos).
+* Uso conjunto de estándares IFC y CityGML mediante formatos de visualización geoespacial como OGC 3D Tiles.</p>
+<h3 id="25-patrimonio-cultural-y-heritage-bim-hbim">2.5 Patrimonio Cultural y Heritage BIM (HBIM)</h3>
+<p>Aplicación de técnicas de captura de la realidad (<em>Laser Scanning</em> terrestre, fotogrametría y nubes de puntos) para documentar digitalmente edificaciones históricas, evaluar deterioros mediante simulaciones por elementos finitos (FEM) y planificar intervenciones de rehabilitación y conservación.</p>
+<hr />
+<h2 id="3-ventajas-y-desventajas-de-las-tecnologias-utilizadas-en-los-papers">3. Ventajas y Desventajas de las Tecnologías Utilizadas en los Papers</h2>
+<p>A continuación, se detalla una evaluación crítica y comparativa de las doce tecnologías principales identificadas a lo largo de los artículos analizados:</p>
+<h3 id="31-building-information-modeling-bim-y-estandar-ifc-iso-16739">3.1 Building Information Modeling (BIM) y Estándar IFC (ISO 16739)</h3>
+<ul>
+<li><strong>Rol en los Papers:</strong> Actúa como el contenedor espacial, geométrico y paramétrico central del gemelo digital.</li>
+<li><strong>Ventajas:</strong></li>
+<li>Estandarización internacional abierta e independiente de fabricantes (buildingSMART / ISO 16739).</li>
+<li>Estructuración jerárquica estandarizada (<code>IfcProject</code> ➔ <code>IfcSite</code> ➔ <code>IfcBuilding</code> ➔ <code>IfcBuildingStorey</code> ➔ <code>IfcSpace</code>).</li>
+<li>Cada elemento constructivo dispone de un identificador global unívoco e inmutable (<code>GlobalId</code> de 22 caracteres base64), indispensable para anclar datos dinámicos.</li>
+<li><strong>Desventajas:</strong></li>
+<li>Formato basado en texto (STEP / ISO 10303-21) con tamaño de archivo excesivo y de procesamiento computacionalmente pesado.</li>
+<li>Esquema diseñado para datos estáticos; carece de mecanismos nativos eficientes para registrar series temporales de sensores.</li>
+<li>Pérdida frecuente de información semántica durante las exportaciones desde herramientas comerciales de autoría (Revit, ArchiCAD).</li>
+</ul>
+<h3 id="32-redes-de-sensores-e-internet-de-las-cosas-iot-mqtt-coap-lorawan">3.2 Redes de Sensores e Internet de las Cosas (IoT: MQTT, CoAP, LoRaWAN)</h3>
+<ul>
+<li><strong>Rol en los Papers:</strong> Adquisición física continua de variables del entorno (temperatura, humedad relativa, concentración de CO₂, consumo de energía eléctrica, presencia humana).</li>
+<li><strong>Ventajas:</strong></li>
+<li>Alta disponibilidad de hardware de bajo costo y microcontroladores programables (ESP32, Raspberry Pi).</li>
+<li>Protocolos ligeros y eficientes como MQTT, basados en Publish/Subscribe, con cabeceras mínimas y bajo consumo de ancho de banda.</li>
+<li>LoRaWAN permite cobertura inalámbrica a varios kilómetros de distancia con bajo consumo de energía en nodos alimentados por baterías.</li>
+<li><strong>Desventajas:</strong></li>
+<li>Dispositivos de bajo costo presentan susceptibilidad a derivas de calibración con el tiempo (especialmente sensores químicos de gas).</li>
+<li>Heterogeneidad en los esquemas de datos: ausencia de un estándar universal para la carga útil (<em>payload</em>) JSON.</li>
+<li>Riesgos de ciberseguridad en redes sin segmentación o con dispositivos sin soporte criptográfico avanzado.</li>
+</ul>
+<h3 id="33-sistemas-de-automatizacion-de-edificios-bms-y-protocolos-industriales-bacnet-modbus">3.3 Sistemas de Automatización de Edificios (BMS) y Protocolos Industriales (BACnet, Modbus)</h3>
+<ul>
+<li><strong>Rol en los Papers:</strong> Integración con la infraestructura de control preexistente en las edificaciones (equipos HVAC, subestaciones eléctricas, bombas de agua).</li>
+<li><strong>Ventajas:</strong></li>
+<li>Alta fiabilidad y tolerancia a fallos en entornos operativos continuos.</li>
+<li>Capacidad de control determinista en tiempo real directamente en los controladores de campo.</li>
+<li>Protocolos de amplia adopción industrial (BACnet/IP bajo ISO 16484-5 y Modbus RTU/TCP).</li>
+<li><strong>Desventajas:</strong></li>
+<li>Ecosistemas tradicionalmente cerrados con costos elevados por licencias de software o pasarelas de exportación.</li>
+<li>Conectividad diseñada para redes aisladas locales, requiriendo puentes de traducción hacia arquitecturas IP/web modernas.</li>
+<li>Carencia de vinculación visual o contextual con modelos tridimensionales.</li>
+</ul>
+<h3 id="34-plataformas-de-gemelos-digitales-comerciales-en-la-nube">3.4 Plataformas de Gemelos Digitales Comerciales en la Nube</h3>
+<ul>
+<li><strong>Entornos Reportados:</strong> Autodesk Platform Services (APS / Tandem), Microsoft Azure Digital Twins (ADT), AWS IoT TwinMaker, Bentley iTwin.</li>
+<li><strong>Ventajas:</strong></li>
+<li>Despliegue rápido con servicios preconfigurados de escalabilidad y alta disponibilidad.</li>
+<li>Motores de visualización propietarios capaces de realizar streaming por fragmentos de modelos masivos.</li>
+<li>Modelado formal de relaciones mediante lenguajes semánticos como DTDL (Azure Digital Twins).</li>
+<li><strong>Desventajas:</strong></li>
+<li>Costos recurrentes elevados (OPEX) por suscripción, consumo de cómputo en la nube o procesamiento de mensajes.</li>
+<li>Dependencia estricta de proveedores tecnológicos (<em>vendor lock-in</em>).</li>
+<li>Pérdida de soberanía sobre la ubicación física y gobernanza de los datos de la edificación.</li>
+</ul>
+<h3 id="35-plataformas-y-componentes-de-codigo-abierto-open-source">3.5 Plataformas y Componentes de Código Abierto (Open Source)</h3>
+<ul>
+<li><strong>Entornos Reportados:</strong> ThingsBoard Community Edition, That Open Company (web-ifc / IFC.js), Speckle, Eclipse Mosquitto, Node-RED, InfluxDB.</li>
+<li><strong>Ventajas:</strong></li>
+<li>Cero costo de licenciamiento de software.</li>
+<li>Soberanía absoluta: despliegue local (<em>on-premise</em>) en la infraestructura del usuario o institución.</li>
+<li>Código fuente completamente accesible, auditable y adaptable para fines de investigación o personalización técnica.</li>
+<li><strong>Desventajas:</strong></li>
+<li>Mayor demanda de competencias técnicas internas en ingeniería de software, contenedores (Docker) y administración de servidores.</li>
+<li>Inexistencia de acuerdos de nivel de servicio (SLA) comerciales directos.</li>
+</ul>
+<h3 id="36-motores-de-renderizado-grafico-web-3d-webgl-threejs-webassembly">3.6 Motores de Renderizado Gráfico Web 3D (WebGL, Three.js, WebAssembly)</h3>
+<ul>
+<li><strong>Rol en los Papers:</strong> Visualización tridimensional e interactividad en navegadores web sin necesidad de software instalado.</li>
+<li><strong>Ventajas:</strong></li>
+<li>Compatibilidad multiplataforma universal sobre estándares web abiertos.</li>
+<li>El uso de WebAssembly (<code>web-ifc</code>) permite compilar motores en C++ que triangulan la geometría en el cliente a más de 150.000 polígonos por segundo.</li>
+<li>Soporte para shaders dinámicos que posibilitan generar mapas de calor (<em>heatmaps</em>) y resaltar estados de alarma visual en los recintos.</li>
+<li><strong>Desventajas:</strong></li>
+<li>Elevado consumo de memoria RAM en el navegador cliente cuando se cargan archivos IFC superiores a 200 MB sin simplificar.</li>
+<li>Requiere técnicas de optimización gráfica avanzada (descarte de oclusiones, instanciado y niveles de detalle).</li>
+</ul>
+<h3 id="37-ontologias-y-modelos-semanticos-brick-schema-w3c-bot-sosassn">3.7 Ontologías y Modelos Semánticos (BRICK Schema, W3C BOT, SOSA/SSN)</h3>
+<ul>
+<li><strong>Rol en los Papers:</strong> Formalización del conocimiento y relaciones lógicas entre espacios físicos, equipos mecánicos y sensores.</li>
+<li><strong>Ventajas:</strong></li>
+<li>Permite ejecutar consultas analíticas complejas mediante SPARQL que trascienden las capacidades de bases de datos relacionales tradicionales.</li>
+<li>Estandarización de conceptos independiente del fabricante de los dispositivos.</li>
+<li>Resuelve la limitación de IFC para representar flujos dinámicos de control y redes de sensórica.</li>
+<li><strong>Desventajas:</strong></li>
+<li>Curva de aprendizaje técnica pronunciada en tecnologías de la Web Semántica (RDF, OWL, SPARQL).</li>
+<li>Carencia de herramientas maduras y totalmente automáticas para la conversión de esquemas IFC a grafos BRICK.</li>
+</ul>
+<h3 id="38-simulacion-energetica-de-edificios-bem-energyplus-openstudio-ida-ice">3.8 Simulación Energética de Edificios (BEM: EnergyPlus, OpenStudio, IDA-ICE)</h3>
+<ul>
+<li><strong>Rol en los Papers:</strong> Modelado termofísico para evaluar el comportamiento pasivo, cargas térmicas y demandas energéticas.</li>
+<li><strong>Ventajas:</strong></li>
+<li>Cálculo estandarizado y riguroso de balances termodinámicos y radiación solar.</li>
+<li>Capacidad para simular escenarios hipotéticos de rehabilitación energética antes de ejecutar obras físicas.</li>
+<li><strong>Desventajas:</strong></li>
+<li>Brecha entre el consumo simulado y el medido en operación real (<em>Energy Performance Gap</em>), atribuible a imprecisiones de ocupación.</li>
+<li>Tiempos de cálculo lentos que impiden su ejecución directa en lazos de control de respuesta inmediata.</li>
+</ul>
+<h3 id="39-inteligencia-artificial-y-machine-learning">3.9 Inteligencia Artificial y Machine Learning</h3>
+<ul>
+<li><strong>Rol en los Papers:</strong> Mantenimiento predictivo, pronóstico de carga eléctrica y detección de anomalías de funcionamiento.</li>
+<li><strong>Ventajas:</strong></li>
+<li>Capacidad para inferir relaciones multivariables complejas a partir de series de datos históricos.</li>
+<li>Reducción de costos de mantenimiento al anticipar averías antes de que ocurran interrupciones del servicio.</li>
+<li><strong>Desventajas:</strong></li>
+<li>Dependencia estricta de la calidad y volumen de datos históricos de entrenamiento.</li>
+<li>Dificultad para explicar el razonamiento interno de modelos basados en redes neuronales profundas (<em>black box</em>).</li>
+</ul>
+<h3 id="310-captura-de-la-realidad-y-nubes-de-puntos-tls-lidar-fotogrametria">3.10 Captura de la Realidad y Nubes de Puntos (TLS, LiDAR, Fotogrametría)</h3>
+<ul>
+<li><strong>Rol en los Papers:</strong> Levantamiento tridimensional de alta resolución de condiciones as-built y patrimonio histórico.</li>
+<li><strong>Ventajas:</strong></li>
+<li>Precisión dimensional milimétrica de geometrías existentes.</li>
+<li>Detección gráfica de deformaciones, fisuras o desviaciones constructivas.</li>
+<li><strong>Desventajas:</strong></li>
+<li>Costo elevado del equipamiento de escaneo láser terrestre.</li>
+<li>La transformación de nubes de puntos densas en modelos paramétricos estructurados (<em>Scan-to-BIM</em>) sigue requiriendo una considerable intervención manual.</li>
+</ul>
+<h3 id="311-sistemas-de-informacion-geografica-gis-y-formatos-geoespaciales">3.11 Sistemas de Información Geográfica (GIS) y Formatos Geoespaciales</h3>
+<ul>
+<li><strong>Rol en los Papers:</strong> Contextualización del edificio o infraestructura dentro del entorno territorial y urbano.</li>
+<li><strong>Ventajas:</strong></li>
+<li>Manejo estandarizado de sistemas de referencia de coordenadas globales y análisis geoespacial.</li>
+<li>Formatos como OGC 3D Tiles permiten el streaming jerárquico progresivo de grandes volúmenes de geometría tridimensional.</li>
+<li><strong>Desventajas:</strong></li>
+<li>Complejidad técnica para convertir y acoplar geometrías arquitectónicas detalladas (BIM) en capas geoespaciales sin pérdida de consistencia.</li>
+</ul>
+<h3 id="312-blockchain-y-contratos-inteligentes">3.12 Blockchain y Contratos Inteligentes</h3>
+<ul>
+<li><strong>Rol en los Papers:</strong> Registro inmutable de transacciones, cadenas de suministro de materiales y bitácoras de mantenimiento.</li>
+<li><strong>Ventajas:</strong></li>
+<li>Transparencia, inmutabilidad y auditoría descentralizada de registros.</li>
+<li><strong>Desventajas:</strong></li>
+<li>Alta complejidad de implementación con escaso beneficio directo sobre la operación termomecánica diaria del edificio.</li>
+<li>Tecnología en fase experimental dentro de la industria AECO.</li>
+</ul>
+<hr />
+<h3 id="313-matriz-comparativa-de-tecnologias-analizadas">3.13 Matriz Comparativa de Tecnologías Analizadas</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Tecnología</th>
+<th style="text-align: left;">Madurez en la Literatura</th>
+<th style="text-align: left;">Costo de Adopción</th>
+<th style="text-align: left;">Complejidad Técnica</th>
+<th style="text-align: left;">Impacto en la Operación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Modelado BIM / IFC</strong></td>
+<td style="text-align: left;">Alto (Consolidado)</td>
+<td style="text-align: left;">Medio</td>
+<td style="text-align: left;">Media</td>
+<td style="text-align: left;">Fundamental (Núcleo geométrico/semántico)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Sensores IoT con MQTT</strong></td>
+<td style="text-align: left;">Alto (Consolidado)</td>
+<td style="text-align: left;">Bajo</td>
+<td style="text-align: left;">Baja - Media</td>
+<td style="text-align: left;">Muy Alto (Alimenta la telemetría en vivo)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Integración con BMS (BACnet)</strong></td>
+<td style="text-align: left;">Alto (Estándar industrial)</td>
+<td style="text-align: left;">Medio</td>
+<td style="text-align: left;">Media</td>
+<td style="text-align: left;">Alto (Permite acceso a sistemas HVAC y tableros)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Plataformas Cloud Propietarias</strong></td>
+<td style="text-align: left;">Alto (Comercial)</td>
+<td style="text-align: left;">Alto (OPEX recurrente)</td>
+<td style="text-align: left;">Baja</td>
+<td style="text-align: left;">Medio - Alto (Riesgo de bloqueo de proveedor)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Plataformas Abiertas (ThingsBoard)</strong></td>
+<td style="text-align: left;">Alto (Comunidad global)</td>
+<td style="text-align: left;">Muy Bajo (Cero licencias)</td>
+<td style="text-align: left;">Media</td>
+<td style="text-align: left;">Muy Alto (Control total de telemetría y reglas)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Visor Web (web-ifc / Three.js)</strong></td>
+<td style="text-align: left;">Alto (Madurez WASM)</td>
+<td style="text-align: left;">Muy Bajo (Código abierto)</td>
+<td style="text-align: left;">Media</td>
+<td style="text-align: left;">Muy Alto (Visualización universal sin intermediarios)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Ontologías Semánticas (BRICK)</strong></td>
+<td style="text-align: left;">Medio (En expansión)</td>
+<td style="text-align: left;">Bajo</td>
+<td style="text-align: left;">Alta</td>
+<td style="text-align: left;">Alto (Facilita consultas cruzadas de control)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Simulación Energética (EnergyPlus)</strong></td>
+<td style="text-align: left;">Alto (Validado)</td>
+<td style="text-align: left;">Bajo</td>
+<td style="text-align: left;">Alta</td>
+<td style="text-align: left;">Medio (Aislado de la operación en tiempo real)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Machine Learning Predictivo</strong></td>
+<td style="text-align: left;">Medio - Alto</td>
+<td style="text-align: left;">Bajo (Librerías libres)</td>
+<td style="text-align: left;">Alta</td>
+<td style="text-align: left;">Alto (Exige historial prolongado de datos)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Captura Láser (Scan-to-BIM)</strong></td>
+<td style="text-align: left;">Alto (Consolidado)</td>
+<td style="text-align: left;">Alto (Equipamiento)</td>
+<td style="text-align: left;">Alta</td>
+<td style="text-align: left;">Medio (Específico para levantamientos iniciales)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>GIS y OGC 3D Tiles</strong></td>
+<td style="text-align: left;">Alto (Estándar OGC)</td>
+<td style="text-align: left;">Medio</td>
+<td style="text-align: left;">Media - Alta</td>
+<td style="text-align: left;">Alto (Indispensable para escalas de campus y ciudad)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Blockchain en Construcción</strong></td>
+<td style="text-align: left;">Bajo (Fase conceptual)</td>
+<td style="text-align: left;">Medio - Alto</td>
+<td style="text-align: left;">Muy Alta</td>
+<td style="text-align: left;">Bajo (Aportación marginal al gemelo operativo)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="4-plataformas-de-gemelos-digitales-comercial-vs-codigo-abierto">4. Plataformas de Gemelos Digitales: Comercial vs. Código Abierto</h2>
+<p>En los artículos analizados se evidencia una división clara entre dos corrientes de implementación de gemelos digitales:</p>
+<div class="diagram-box"><div class="diagram-header">Diagrama Tecnico</div><ul class="graph-list"><li><strong>Ingesta IoT y BMS</strong> ➔ TB</li><li><strong> </strong> ➔ NR</li><li><strong> </strong> ➔ ADT</li><li><strong>Modelos IFC / Revit</strong> ➔ TOC</li><li><strong> </strong> ➔ SPK</li><li><strong> </strong> ➔ APS</li><li><strong> </strong> ➔ ITWIN</li><li><strong> </strong> ➔ INFLUX</li><li><strong> </strong> ➔ INFLUX</li><li><strong> </strong> ➔ Visor Web 3D Unificado</li></ul></div>
+
+<h3 id="41-enfoque-comercial-propietario">4.1 Enfoque Comercial Propietario</h3>
+<ul>
+<li><strong>Autodesk Tandem / Autodesk Platform Services (APS):</strong> Especializado en la conversión de archivos de autoría Revit al formato binario optimizado <strong>SVF2</strong> para visualización fluida en <code>Autodesk.Viewing</code>. Su adopción en la literatura está vinculada a proyectos corporativos con flujos de trabajo cerrados en productos Autodesk.</li>
+<li><strong>Microsoft Azure Digital Twins (ADT):</strong> Plataforma orientada a la creación de grafos de conocimiento operacional mediante el lenguaje declarativo <strong>DTDL (Digital Twins Definition Language / JSON-LD)</strong>. No proporciona visualizador 3D propio, delegando la capa gráfica en motores de juego (Unity, Unreal Engine) o librerías web (Babylon.js).</li>
+<li><strong>AWS IoT TwinMaker:</strong> Integra conectores hacia servicios analíticos (AWS SiteWise) y dashboards técnicos basados en <strong>Grafana</strong>, utilizando archivos convertidos a glTF para el renderizado tridimensional.</li>
+<li><strong>Bentley iTwin:</strong> Plataforma orientada a grandes infraestructuras lineales y civiles, basada en el framework abierto <code>iTwin.js</code> y bases de datos relacionales indexadas espacialmente (iModel).</li>
+</ul>
+<h3 id="42-enfoque-de-codigo-abierto-open-source">4.2 Enfoque de Código Abierto (Open Source)</h3>
+<ul>
+<li><strong>ThingsBoard Community Edition:</strong> Plataforma integral para la administración de dispositivos IoT, provisión de credenciales, ingesta por MQTT/HTTP/CoAP, almacenamiento y ejecución de flujos lógicos con un motor de reglas (<em>Rule Engine</em>). Permite incrustar visores 3D como widgets HTML5/JavaScript.</li>
+<li><strong>That Open Company (web-ifc / Three.js):</strong> El conjunto de herramientas abierto más empleado en la literatura reciente para la lectura, parseo e inspección de modelos IFC en la web mediante WebAssembly, sin enviar información a servidores externos.</li>
+<li><strong>Speckle:</strong> Plataforma de datos orientada a la descomposición de modelos de edificación en objetos atómicos JSON, proporcionando control de versiones colaborativo y APIs GraphQL.</li>
+<li><strong>Stack Clásico de Telemetría (Mosquitto + Node-RED + InfluxDB + Grafana):</strong> Arquitectura ampliamente referenciada en pruebas de concepto académicas debido a su estabilidad, ligereza computacional y sencillez de configuración.</li>
+</ul>
+<hr />
+<h2 id="5-comunicaciones-protocolos-y-sincronizacion-ciber-fisica">5. Comunicaciones, Protocolos y Sincronización Ciber-Física</h2>
+<p>La conexión entre el activo físico y el gemelo digital exige una infraestructura de comunicaciones estructurada que soporte diversos requerimientos de ancho de banda y latencia:</p>
+<div class="diagram-box"><div class="diagram-header">Diagrama Tecnico</div><pre class="raw-diagram"><code>graph LR
+    subgraph "Nivel de Campo (Edificacion)"
+        S_Env["Sensores Ambientales (Temperatura, CO2)"]
+        S_Pwr["Medidores de Potencia y Energia"]
+        BMS_Dev["Controladores de Climatizacion (HVAC)"]
+    end
+
+    subgraph "Pasarelas de Borde (Edge Gateways)"
+        ESP32["Microcontroladores ESP32 (Wi-Fi / LoRa)"]
+        GW_Edge["Pasarela de Borde (Node-RED)"]
+    end
+
+    subgraph "Capa de Servidor e Ingesta"
+        Broker_MQTT["Broker MQTT (Eclipse Mosquitto)"]
+        Bridge_BACnet["Pasarela BACnet / Modbus a MQTT"]
+    end
+
+    subgraph "Capa de Aplicacion del Gemelo Digital"
+        TSDB["Base de Datos de Series Temporales (InfluxDB)"]
+        API_Server["Servidor Backend (FastAPI / WebSockets)"]
+        Web_Viewer["Visor Web 3D (Three.js / web-ifc)"]
+    end
+
+    S_Env -->|I2C / GPIO| ESP32
+    ESP32 -->|MQTT sobre Wi-Fi| Broker_MQTT
+    S_Pwr -->|RS485 / Modbus RTU| GW_Edge
+    BMS_Dev -->|BACnet IP| Bridge_BACnet
+    Bridge_BACnet -->|Publicacion MQTT| Broker_MQTT
+
+    Broker_MQTT -->|Persistencia Continua| TSDB
+    Broker_MQTT -->|Transmision Instantanea| API_Server
+    API_Server -->|WebSockets (<50ms)| Web_Viewer</code></pre></div>
+
+<h3 id="51-protocolos-de-red-dominantes-en-la-literatura">5.1 Protocolos de Red Dominantes en la Literatura</h3>
+<ol>
+<li><strong>MQTT (Message Queuing Telemetry Transport):</strong> Protocolo estándar para la transmisión de telemetría IoT debido a su baja sobrecarga, modelo Publish/Subscribe y jerarquía flexible de tópicos (<code>edificio/piso/recinto/sensor/magnitud</code>).</li>
+<li><strong>BACnet/IP (ISO 16484-5):</strong> Protocolo utilizado para dialogar con los sistemas existentes de climatización y control del edificio, traduciendo variables operativas a mensajes MQTT mediante pasarelas intermedias.</li>
+<li><strong>Modbus RTU / TCP:</strong> Estándar industrial sobre bus serial RS-485 para la lectura de analizadores de redes eléctricas e integración de subestaciones.</li>
+<li><strong>WebSockets:</strong> Canal dúplex permanente entre el servidor y el navegador web del usuario, fundamental para transmitir lecturas de sensores con latencia inferior a 50 ms y modificar la apariencia del modelo 3D en tiempo real.</li>
+</ol>
+<h3 id="52-sincronizacion-ciber-fisica-bidireccional">5.2 Sincronización Ciber-Física Bidireccional</h3>
+<p>La literatura formaliza cinco niveles de madurez para los gemelos digitales:
+* <strong>Nivel 1 (Modelo Digital):</strong> Flujo de datos manual y estático entre el objeto físico y el virtual.
+* <strong>Nivel 2 (Sombra Digital):</strong> Flujo automático unidireccional desde el objeto físico hacia el virtual (monitoreo en tiempo real).
+* <strong>Nivel 3 (Gemelo Digital Básico):</strong> Flujo bidireccional completamente automatizado: los cambios en el modelo digital alteran parámetros del objeto físico mediante actuadores.
+* <strong>Nivel 4 (Gemelo Digital Predictivo):</strong> Integración de modelos predictivos y algoritmos de machine learning para anticipar eventos operativos.
+* <strong>Nivel 5 (Gemelo Digital Autónomo):</strong> Capacidad de auto-optimización y control adaptativo de lazo cerrado sin supervisión humana directa.</p>
+<hr />
+<h2 id="6-despliegue-y-visualizacion-web-de-modelos-ifc">6. Despliegue y Visualización Web de Modelos IFC</h2>
+<p>Uno de los principales problemas técnicos abordados en la literatura consiste en resolver el conflicto entre el formato <strong>IFC (ISO 16739)</strong> y los <strong>motores gráficos web</strong>:</p>
+<div class="diagram-box"><div class="diagram-header">Diagrama Tecnico</div><ul class="graph-list"><li><strong>.ifc Original en Servidor</strong> ➔ Descarga directa al Navegador</li><li><strong> </strong> ➔ web-ifc (C++ / WebAssembly)</li><li><strong> </strong> ➔ Triangulacion en Memoria RAM</li><li><strong> </strong> ➔ Renderizado WebGL (Three.js)</li><li><strong>.ifc Original</strong> ➔ IfcOpenShell (Python / C++)</li><li><strong> </strong> ➔ Generacion de Mallas glTF / GLB</li><li><strong> </strong> ➔ Almacenamiento de Propiedades en BD</li><li><strong> </strong> ➔ GLTFLoader optimizado en Three.js</li><li><strong> </strong> ➔ API REST de Consulta de Atributos</li><li><strong> </strong> ➔ Renderizado de Alta Eficiencia GPU</li><li><strong>.ifc + Contexto Geoespacial</strong> ➔ Conversor a 3D Tiles</li><li><strong> </strong> ➔ OGC 3D Tiles (b3dm / i3dm)</li><li><strong> </strong> ➔ Motor CesiumJS / Three-3Dtiles</li><li><strong> </strong> ➔ Streaming progresivo por distancia y camara</li></ul></div>
+
+<h3 id="61-el-desafio-de-representacion-geometrica">6.1 El Desafío de Representación Geométrica</h3>
+<ul>
+<li><strong>Formato IFC (STEP / ISO 10303-21):</strong> Almacena la geometría mediante fórmulas paramétricas, extrusiones (<code>IfcExtrudedAreaSolid</code>), operaciones booleanas constructivas (CSG) y árboles de composición semántica. <strong>Las tarjetas gráficas (GPU) no procesan fórmulas paramétricas directamente.</strong></li>
+<li><strong>Entornos Gráficos Web (WebGL / WebGPU):</strong> Exigen <strong>mallas poligonales trianguladas indexadas</strong> almacenadas en buffers de memoria con coordenadas de vértices, normales y texturas.</li>
+</ul>
+<h3 id="62-estrategias-de-despliegue-identificadas">6.2 Estrategias de Despliegue Identificadas</h3>
+<ol>
+<li><strong>Pipeline WebAssembly en Cliente (<code>web-ifc</code> / That Open Company):</strong>
+   * El navegador descarga el archivo <code>.ifc</code> sin procesar y ejecuta el parseo local mediante C++ compilado a WebAssembly en un hilo secundario (<em>Web Worker</em>).
+   * <strong>Aplicabilidad:</strong> Excelente para inspeccionar el árbol semántico completo de la edificación sin requerir infraestructura de conversión en servidor.</li>
+<li><strong>Pipeline de Pre-conversión en Servidor (IfcOpenShell a glTF/GLB):</strong>
+   * El archivo IFC se convierte en el servidor a formato binario <code>.glb</code> (comprimido con Draco o meshopt) y los metadatos se almacenan en una base de datos relacional (PostgreSQL).
+   * <strong>Aplicabilidad:</strong> Recomendado para gemelos digitales en producción, reduciendo el tamaño del archivo en más de un 80% y permitiendo carga instantánea en teléfonos y computadoras modestas.</li>
+<li><strong>Pipeline de Streaming con OGC 3D Tiles:</strong>
+   * Segmentación espacial jerárquica (HLOD) de las edificaciones y su contexto topográfico. El cliente solo descarga la geometría relevante para el campo visual actual de la cámara.
+   * <strong>Aplicabilidad:</strong> Indispensable para gemelos digitales a escala de campus universitario o ciudad inteligente.</li>
+</ol>
+<h3 id="63-mecanismo-de-vinculacion-binding-sensor-elemento-3d">6.3 Mecanismo de Vinculación (<em>Binding</em>) Sensor ➔ Elemento 3D</h3>
+<p>Para que un sensor físico modifique dinámicamente un objeto o recinto en el visor web, los artículos implementan el siguiente mecanismo:</p>
+<div class="diagram-box"><div class="diagram-header">Flujo de Sincronizacion Ciber-Fisica (Sensor a Modelo 3D)</div><ol class="seq-list"><li class="seq-note"><em>Note over Frontend: Carga la escena 3D.<br/>Cada elemento contiene su GlobalId IFC unico.</em></li><li><strong>Sensor</strong> ➔ <strong>Broker</strong>: Publica telemetria</li><li><strong>Broker</strong> ➔ <strong>Backend</strong>: Ingesta del dato y registro historico</li><li><strong>Backend</strong> ➔ <strong>Frontend</strong>: Envio por WebSockets</li><li class="seq-note"><em>Note over Frontend: 1. Busca el objeto por GlobalId en memoria<br/>2. Modifica el material visual (mapa de calor)<br/>3. Actualiza el panel informativo sobre el recinto</em></li></ol></div>
+
+<ol>
+<li><strong>Uso del <code>GlobalId</code> IFC:</strong> Cada objeto en el estándar IFC hereda de <code>IfcRoot</code> y posee un <code>GlobalId</code> alfanumérico único de 22 caracteres (p. ej. <code>2O2$U$point$guid</code>). Este identificador se conserva al exportar la geometría hacia Three.js.</li>
+<li><strong>Tabla de Mapeo Relacional:</strong>
+   Una base de datos registra la correspondencia entre los canales de telemetría y los elementos del modelo:
+   * <code>ID_Sensor</code> (físico) ➔ <code>Tópico MQTT</code> ➔ <code>IFC GlobalId</code> (modelo 3D) ➔ <code>Nombre de Espacio / Activo</code>.</li>
+<li><strong>Representación Gráfica Reactiva:</strong>
+   Al recibir actualizaciones vía WebSockets, el frontend localiza la malla asociada y altera el color del material (interpolando entre verde, amarillo y rojo) para representar mapas térmicos o estados de falla en tiempo real.</li>
+</ol>
+<hr />
+<h2 id="7-ontologias-y-enlazado-semantico-de-datos-linked-building-data">7. Ontologías y Enlazado Semántico de Datos (Linked Building Data)</h2>
+<p>Diversos artículos señalan que el esquema IFC resulta insuficiente para modelar la lógica operativa y las observaciones dinámicas de sensores. Como respuesta, la comunidad científica adopta el uso de ontologías semánticas basadas en estándares W3C (RDF/OWL):</p>
+<div class="diagram-box"><div class="diagram-header">Diagrama Tecnico</div><pre class="raw-diagram"><code>graph TD
+    subgraph "Topologia Espacial (W3C LBD)"
+        BOT["BOT (Building Topology Ontology)<br>bot:Site ➔ bot:Building ➔ bot:Storey ➔ bot:Space"]
+    end
+
+    subgraph "Sistemas Mecanicos y Puntos de Medicion"
+        BRICK["BRICK Schema<br>brick:HVAC_Zone, brick:Air_Handling_Unit, brick:Temperature_Sensor"]
+    end
+
+    subgraph "Observaciones y Actuacion IoT"
+        SOSA["SOSA / SSN (W3C)<br>sosa:Sensor, sosa:Observation, sosa:ObservableProperty"]
+    end
+
+    BOT -->|bot:containsZone| BRICK
+    BRICK -->|hasPoint| SOSA
+    BOT -.->|Vinculacion por URI y GlobalId| IFC["Modelo Geometrico IFC (ISO 16739)"]</code></pre></div>
+
+<ul>
+<li><strong>BRICK Schema:</strong> Diseñado específicamente para edificios inteligentes. Modela relaciones lógicas funcionales como <code>sensor_01 isPointOf unidad_climatizacion</code> y <code>unidad_climatizacion feedsAirTo Aula_101</code>.</li>
+<li><strong>BOT (Building Topology Ontology):</strong> Esquema conceptual minimalista del W3C que define sitios, edificios, niveles y recintos espaciales, sin la sobrecarga computacional de <code>ifcOWL</code>.</li>
+<li><strong>SOSA/SSN (Sensor, Observation, Sample, and Actuation):</strong> Marco ontológico universal del W3C para modelar formalmente la interacción entre dispositivos físicos, las propiedades observadas y los valores capturados en el tiempo.</li>
+</ul>
+<hr />
+<h2 id="8-arquitectura-de-referencia-modular-para-gemelos-digitales">8. Arquitectura de Referencia Modular para Gemelos Digitales</h2>
+<p>A partir de la síntesis de las mejores prácticas identificadas en la literatura científica, se consolida una arquitectura de referencia estructurada en cinco capas, orientada a la máxima interoperabilidad y soberanía de datos:</p>
+<div class="diagram-box"><div class="diagram-header">Diagrama Tecnico</div><ul class="graph-list"><li><strong> </strong> ➔ C2_A</li><li><strong> </strong> ➔ C2_A</li><li><strong> </strong> ➔ C2_B</li><li><strong> </strong> ➔ C2_A</li><li><strong> </strong> ➔ C2_C</li><li><strong> </strong> ➔ C2_C</li><li><strong> </strong> ➔ C3_A</li><li><strong> </strong> ➔ C4_A</li><li><strong> </strong> ➔ C4_B</li><li><strong> </strong> ➔ C4_C</li><li><strong> </strong> ➔ C5_B</li><li><strong> </strong> ➔ C5_C</li><li><strong> </strong> ➔ C5_A</li><li><strong> </strong> ➔ C5_A</li></ul></div>
+
+<hr />
+<h2 id="9-distribucion-metodologica-de-los-articulos-analizados">9. Distribución Metodológica de los Artículos Analizados</h2>
+<div class="diagram-box"><div class="diagram-header">Distribucion Metodologica del Corpus (n=65)</div><table class="data-table"><thead><tr><th>Tipo de Estudio</th><th>Cantidad de Articulos</th></tr></thead><tbody><tr><td>Revisiones Sistematicas de Literatura (SLR)</td><td class="num">28</td></tr><tr><td>Analisis Bibliometricos y Cienciometricos</td><td class="num">18</td></tr><tr><td>Propuestas de Frameworks y Arquitecturas</td><td class="num">9</td></tr><tr><td>Estudios de Caso y Pruebas de Concepto</td><td class="num">6</td></tr><tr><td>Metodologias Mixtas (Revision + Framework)</td><td class="num">4</td></tr></tbody></table></div>
+
+<div class="diagram-box"><div class="diagram-header">Nivel de Madurez Tecnologica vs. Impacto en la Operacion</div><table class="data-table"><thead><tr><th>Tecnologia</th><th>Madurez</th><th>Impacto</th><th>Recomendacion Estrategica</th></tr></thead><tbody><tr><td>Modelado BIM Parametrico</td><td class="num">0.85</td><td class="num">0.75</td><td><span class="badge badge-success">Adoptar Inmediatamente</span></td></tr><tr><td>IoT Telemetria MQTT</td><td class="num">0.80</td><td class="num">0.85</td><td><span class="badge badge-success">Adoptar Inmediatamente</span></td></tr><tr><td>Despliegue Web-IFC con WebAssembly</td><td class="num">0.65</td><td class="num">0.80</td><td><span class="badge badge-success">Adoptar Inmediatamente</span></td></tr><tr><td>Bases de Datos de Series Temporales</td><td class="num">0.85</td><td class="num">0.70</td><td><span class="badge badge-success">Adoptar Inmediatamente</span></td></tr><tr><td>Prediccion ML de Demanda Energetica</td><td class="num">0.45</td><td class="num">0.85</td><td><span class="badge badge-warning">Prioridad de Investigacion</span></td></tr><tr><td>Ontologias BRICK y BOT</td><td class="num">0.40</td><td class="num">0.75</td><td><span class="badge badge-warning">Prioridad de Investigacion</span></td></tr><tr><td>Control Ciber-Fisico Bidireccional</td><td class="num">0.25</td><td class="num">0.90</td><td><span class="badge badge-warning">Prioridad de Investigacion</span></td></tr><tr><td>Scan-to-BIM Automatizado</td><td class="num">0.35</td><td class="num">0.65</td><td><span class="badge badge-warning">Prioridad de Investigacion</span></td></tr><tr><td>Metaverso y Realidad Extendida</td><td class="num">0.30</td><td class="num">0.40</td><td><span class="badge badge-secondary">Monitoreo Pasivo</span></td></tr><tr><td>Blockchain para Trazabilidad</td><td class="num">0.20</td><td class="num">0.35</td><td><span class="badge badge-secondary">Monitoreo Pasivo</span></td></tr></tbody></table></div>
+
+<hr />
+<h2 id="10-conclusiones-y-respuestas-a-las-preguntas-guia">10. Conclusiones y Respuestas a las Preguntas Guía</h2>
+<h3 id="1-que-se-esta-haciendo-en-la-literatura-actual">1. ¿Qué se está haciendo en la literatura actual?</h3>
+<ul>
+<li><strong>Consolidación Teórica y Conceptual:</strong> La alta proporción de revisiones sistemáticas (~71%) refleja que el campo está definiendo sus estándares, taxonomías y protocolos de evaluación empírica.</li>
+<li><strong>Transición de BIM hacia Gemelos Digitales:</strong> BIM se concibe como la infraestructura de datos base (estática y paramétrica), sobre la cual el gemelo digital superpone telemetría temporal continua, modelos de comportamiento físico y algoritmos de optimización.</li>
+<li><strong>Casos de Uso Predominantes:</strong> Eficiencia energética y reducción de carbono en edificios comerciales y educativos; mantenimiento predictivo de climatización; y extensión hacia infraestructuras lineales (puentes y ferrocarriles) bajo la norma IFC 4.3.</li>
+</ul>
+<h3 id="2-que-plataformas-se-estan-utilizando">2. ¿Qué plataformas se están utilizando?</h3>
+<ul>
+<li>En el <strong>sector comercial</strong>, destacan <strong>Autodesk Tandem / APS</strong> para proyectos integrados en el ecosistema Revit, y <strong>Microsoft Azure Digital Twins</strong> para modelado lógico de grafos empresariales.</li>
+<li>En la <strong>investigación aplicada y proyectos con exigencia de soberanía de datos</strong>, predomina la integración de componentes abiertos: <strong>ThingsBoard</strong> para la capa de telemetría IoT y reglas operativas, acoplado con <strong>That Open Company (web-ifc)</strong> o <strong>Speckle</strong> para la gestión y visualización geométrica BIM.</li>
+</ul>
+<h3 id="3-como-se-comunican-los-componentes-y-el-iot">3. ¿Cómo se comunican los componentes y el IoT?</h3>
+<ul>
+<li><strong>MQTT</strong> es el protocolo de transporte preferente debido a su bajo consumo de recursos y estructura jerárquica de publicación y suscripción.</li>
+<li>Los sistemas de climatización e instalaciones preexistentes se integran mediante pasarelas de traducción de protocolos industriales como <strong>BACnet/IP</strong> y <strong>Modbus RTU</strong> hacia MQTT.</li>
+<li>La actualización de la interfaz de usuario en el navegador se realiza mediante <strong>WebSockets</strong> o <strong>Server-Sent Events (SSE)</strong>, logrando latencias de respuesta menores a 50 milisegundos.</li>
+</ul>
+<h3 id="4-como-desplegar-un-modelo-ifc-en-la-web">4. ¿Cómo desplegar un modelo IFC en la web?</h3>
+<ul>
+<li>Debido a que el estándar IFC es un formato paramétrico y estructurado en texto (STEP), no puede ser procesado directamente por tarjetas gráficas en navegadores.</li>
+<li>Se identifican dos flujos principales:</li>
+<li><strong>Renderizado WebAssembly en Cliente (<code>web-ifc</code> / Three.js):</strong> Permite cargar el archivo <code>.ifc</code> directamente en el navegador, preservando todas las propiedades semánticas y relaciones espaciales sin servidores de conversión externos.</li>
+<li><strong>Pre-conversión en Servidor (IfcOpenShell a glTF/GLB):</strong> Convierte el IFC a una malla binaria optimizada <code>.glb</code> y guarda los metadatos en bases de datos relacionales, permitiendo una carga ultrarrápida en cualquier dispositivo.</li>
+<li>La <strong>vinculación dinámica (<em>binding</em>)</strong> se resuelve unívocamente asociando el <strong><code>GlobalId</code> IFC</strong> de cada espacio o componente físico con el identificador del sensor en una tabla de base de datos, lo que permite modificar dinámicamente materiales (mapas de calor térmicos) y renderizar gráficas interactivas al seleccionar el elemento en el visor 3D.</li>
+</ul>
+</body>
+</html>

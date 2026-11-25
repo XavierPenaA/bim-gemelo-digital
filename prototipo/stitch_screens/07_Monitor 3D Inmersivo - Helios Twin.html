@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><title>Helios Twin - Gemelo Digital BIM + IoT</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-primary-fixed":"#2a1700","surface-container":"#191f2f","outline":"#a08e7a","tertiary-container":"#30c88f","primary-container":"#f59e0b","on-tertiary-fixed-variant":"#005236","background":"#0c1322","on-secondary":"#003640","on-secondary-fixed-variant":"#004e5c","secondary-fixed-dim":"#4cd7f6","tertiary-fixed-dim":"#4edea3","on-secondary-container":"#00424e","primary":"#ffc174","on-primary-fixed-variant":"#653e00","error":"#ffb4ab","surface-container-highest":"#2e3545","surface-variant":"#2e3545","surface-container-low":"#141b2b","surface":"#0c1322","on-surface-variant":"#d8c3ad","on-tertiary":"#003824","on-tertiary-container":"#004e34","tertiary":"#56e5a9","on-surface":"#dce2f7","on-tertiary-fixed":"#002113","inverse-surface":"#dce2f7","surface-container-lowest":"#070e1d","on-primary":"#472a00","on-error-container":"#ffdad6","secondary":"#4cd7f6","inverse-on-surface":"#293040","outline-variant":"#534434","on-error":"#690005","on-primary-container":"#613b00","surface-tint":"#ffb95f","surface-bright":"#323949","error-container":"#93000a","secondary-container":"#03b5d3","on-secondary-fixed":"#001f26","inverse-primary":"#855300","surface-container-high":"#232a3a","primary-fixed-dim":"#ffb95f","primary-fixed":"#ffddb8","tertiary-fixed":"#6ffbbe","secondary-fixed":"#acedff","surface-dim":"#0c1322","on-background":"#dce2f7"},"borderRadius":{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},"spacing":{"gutter-desktop":"1rem","space-lg":"1.25rem","space-xl":"2rem","space-xs":"0.25rem","space-sm":"0.5rem","margin":"0.75rem","margin-desktop":"1.5rem","space-md":"0.75rem","gutter":"0.75rem"},"fontFamily":{"headline-xl-mobile":["Geist"],"body-md":["Inter"],"headline-lg":["Geist"],"telemetry-md":["JetBrains Mono"],"label-ui":["Inter"],"telemetry-lg":["JetBrains Mono"],"headline-md":["Geist"],"body-sm":["Inter"],"headline-xl":["Geist"],"telemetry-display":["JetBrains Mono"],"body-lg":["Inter"],"label-code":["JetBrains Mono"]},"fontSize":{"headline-xl-mobile":["28px",{"lineHeight":"36px","letterSpacing":"-0.01em","fontWeight":"600"}],"body-md":["14px",{"lineHeight":"20px","letterSpacing":"0em","fontWeight":"400"}],"headline-lg":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"600"}],"telemetry-md":["13px",{"lineHeight":"18px","letterSpacing":"0em","fontWeight":"500"}],"label-ui":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}],"telemetry-lg":["18px",{"lineHeight":"24px","letterSpacing":"-0.02em","fontWeight":"600"}],"headline-md":["18px",{"lineHeight":"26px","letterSpacing":"-0.01em","fontWeight":"500"}],"body-sm":["12px",{"lineHeight":"16px","letterSpacing":"0.01em","fontWeight":"400"}],"headline-xl":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"600"}],"telemetry-display":["28px",{"lineHeight":"32px","letterSpacing":"-0.03em","fontWeight":"700"}],"body-lg":["16px",{"lineHeight":"24px","letterSpacing":"0em","fontWeight":"400"}],"label-code":["11px",{"lineHeight":"14px","letterSpacing":"0.05em","fontWeight":"500"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface antialiased selection:bg-primary selection:text-on-primary"><header class="fixed top-0 left-0 right-0 w-full z-50 bg-surface-container-lowest/90 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.4)]"><div class="h-16 w-full px-space-md flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-md min-w-0 shrink-0"><div class="flex items-center gap-space-sm"><img alt="Helios Twin Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1W151cfR9ORg6QiDjHVDwgrpSM5EpvBLZ-b_bCV8Gf2piGdf8luGf232-lVTR43UuHuQGTY7UQuu8K3N-sjkTk-DTlHiI0eg-KoH6_o9Mm_Du5i9K4Puk4jmyc_aafWzvUal9x_ePcinPdJIBvi0YiprcCqcLTrJOEqtIoCxAuj2NQqarueacKiB9F5iKf9bQp2rlnMWK51M-t1-LNPLe7bWH6yycw56P-pgZBX3ipLhTUW3QjPLVHuLPU"/><div class="flex flex-col justify-center leading-none"><span class="font-headline-md text-headline-md font-bold tracking-tight text-primary leading-tight">Helios Twin</span><span class="font-label-ui text-label-ui text-on-surface-variant truncate max-w-[210px]">Digital Twin &amp; Solar IoT Hub | Edificio Duplex TechPark</span></div></div><div class="hidden xl:flex items-center bg-surface-container-low px-space-sm py-1 rounded gap-1.5"><span class="material-symbols-outlined text-secondary text-[16px]">domain</span><span class="font-label-code text-label-code text-on-surface-variant">MODELO:</span><span class="font-telemetry-md text-telemetry-md text-secondary">sample_duplex.ifc</span><span class="material-symbols-outlined text-on-surface-variant text-[16px]">expand_more</span></div></div><div class="hidden lg:flex items-center justify-center gap-space-md shrink-0"><div class="flex items-center gap-2 bg-surface-container-low px-space-sm py-1 rounded"><span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-tertiary opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-tertiary"></span></span><span class="font-telemetry-md text-telemetry-md text-tertiary font-medium">WebSocket: Conectado (12ms) - 1 Hz Live</span></div><div class="flex items-center gap-1.5 font-telemetry-md text-telemetry-md text-on-surface-variant"><span class="material-symbols-outlined text-on-surface-variant text-[16px]">schedule</span><span>2026-10-02 14:30:15 UTC</span></div><div class="flex items-center bg-surface-container-lowest p-0.5 rounded"><button class="px-2 py-1 font-label-ui text-label-ui font-semibold uppercase rounded bg-primary-container text-on-primary-container shadow-sm">Tiempo Real</button><button class="px-2 py-1 font-label-ui text-label-ui uppercase text-on-surface-variant hover:text-on-surface transition-colors">Simulación Acelerada</button></div></div><div class="flex items-center gap-space-md shrink-0"><nav class="flex items-center gap-1" data-active-classes="bg-primary-container text-on-primary-container font-semibold rounded"><a aria-current="page" class="px-2.5 py-1.5 transition-all bg-primary-container text-on-primary-container font-semibold rounded" data-path="monitor-3d" href="#">Monitor 3D</a><a class="px-2.5 py-1.5 font-label-ui text-label-ui text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all" data-path="analitica-telemetria" href="#">Analítica &amp; Telemetría</a><a class="px-2.5 py-1.5 font-label-ui text-label-ui text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all" data-path="inventario-ifc-mapeo-iot" href="#">Inventario IFC &amp; Mapeo IoT</a><a class="px-2.5 py-1.5 font-label-ui text-label-ui text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all" data-path="historicos-alarmas" href="#">Históricos &amp; Alarmas</a></nav><div class="flex items-center gap-space-sm pl-space-xs"><button class="relative p-1.5 text-on-surface-variant hover:text-on-surface transition-colors rounded hover:bg-surface-container-high"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-1 right-1 flex h-2 w-2 rounded-full bg-tertiary-container ring-2 ring-surface-container-lowest" title="0 alarmas activas"></span></button><button class="p-1.5 text-on-surface-variant hover:text-on-surface transition-colors rounded hover:bg-surface-container-high"><span class="material-symbols-outlined text-[20px]">tune</span></button><div class="flex items-center gap-2 pl-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden 2xl:flex flex-col text-left leading-tight"><span class="font-label-ui text-label-ui text-on-surface font-semibold">Ing. de Planta</span><span class="font-label-code text-label-code text-tertiary">EN LÍNEA</span></div></div></div></div></div></header><main class="w-full pt-16 bg-surface min-h-[calc(100vh-28px)]"><div class="flex flex-col w-full relative h-[calc(100vh-68px)] overflow-hidden select-none">
+<!-- 3D Digital Twin Viewport (Underlying Spatial Simulation Canvas) -->
+<div class="absolute inset-0 w-full h-full bg-surface-container-lowest overflow-hidden">
+<!-- Photorealistic 3D Factory Floor & Rooftop Solar Facility -->
+<div class="w-full h-full bg-cover bg-center opacity-70 scale-105 transition-transform duration-1000 ease-out" data-alt="Digital twin 3D view inside a clean industrial manufacturing plant with precision CNC machines, robotic arm assembly lines, mint green epoxy floor, structural columns, and an integrated glass solar skylight showing rooftop photovoltaic arrays in dark mode high-tech ambiance" id="bim-canvas" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBLVYP_4EgojGCgwpArTR0-6tou8F614uPnCllA6lwHdHM07dcPkQJcxSTLhvu6J8-Q6q3AJcmLu5zEOyiLz5or0xRHZb2oY2F8VqgVV56-piLz1CgmAhRYEqSf2voYgQlMoXzL8-_Vy58HQ0bm5J9RmKM6W9cDQzEmq2vUw0KXeP4x8OlNrprJI0KbKeie-ymPQ2wZW5IyxU5INOVWErX2eEibpie6nkOMPtjlQwisV8Qu5h8yFxYD')"></div>
+<!-- Spatial coordinate hairline grid overlay -->
+<div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(76,215,246,0.06),transparent_70%)] pointer-events-none"></div>
+<div class="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:48px_48px] pointer-events-none"></div>
+<!-- Spatial Callout Marker 1: CNC Anayak Milling Machine (Warning/Yellow) -->
+<div class="absolute top-[48%] left-[45%] -translate-x-1/2 -translate-y-1/2 cursor-pointer group" onclick="selectBimAsset('CNC-MILL-04', 'Fresadora CNC 5 Ejes Anayak', 'IfcMechanicalFastener', 'Operativa con Deriva Térmica', 'warning', '309.8 K', '1,840 rpm', '38.4 °C')">
+<div class="relative flex items-center justify-center">
+<span class="animate-ping absolute h-8 w-8 rounded-full bg-primary-container opacity-40"></span>
+<div class="w-7 h-7 rounded-full bg-surface-container-lowest/90 backdrop-blur-md flex items-center justify-center shadow-lg transition-transform transform group-hover:scale-125">
+<div class="w-5 h-5 rounded-full bg-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-on-primary-container text-[12px] font-bold">build</span>
+</div>
+</div>
+</div>
+<div class="opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-full left-1/2 -translate-x-1/2 mb-2 bg-surface-container-lowest/95 backdrop-blur-md px-2 py-1 rounded shadow-xl whitespace-nowrap pointer-events-none">
+<p class="font-label-code text-label-code text-primary font-semibold">CNC-MILL-04 // ALERTA Tª</p>
+</div>
+</div>
+<!-- Spatial Callout Marker 2: Robotic Transfer Arm (Critical/Red) -->
+<div class="absolute top-[38%] left-[71%] -translate-x-1/2 -translate-y-1/2 cursor-pointer group" onclick="selectBimAsset('ROBOT-ARM-01', 'Brazo Robótico KUKA KR-16', 'IfcRoboticAssembly', 'Fallo de Enclavamiento Eje 3', 'error', '314.1 K', '0 rpm', '54.1 °C')">
+<div class="relative flex items-center justify-center">
+<span class="animate-ping absolute h-8 w-8 rounded-full bg-error opacity-60"></span>
+<div class="w-7 h-7 rounded-full bg-surface-container-lowest/90 backdrop-blur-md flex items-center justify-center shadow-lg transition-transform transform group-hover:scale-125">
+<div class="w-5 h-5 rounded-full bg-error flex items-center justify-center">
+<span class="material-symbols-outlined text-on-error text-[12px] font-bold">priority_high</span>
+</div>
+</div>
+</div>
+<div class="opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-full left-1/2 -translate-x-1/2 mb-2 bg-surface-container-lowest/95 backdrop-blur-md px-2 py-1 rounded shadow-xl whitespace-nowrap pointer-events-none">
+<p class="font-label-code text-label-code text-error font-semibold">ROBOT-ARM-01 // ALARMA CRÍTICA</p>
+</div>
+</div>
+<!-- Spatial Callout Marker 3: Solar Rooftop Micro-Inverter 03 (Green/OK) -->
+<div class="absolute top-[28%] left-[32%] -translate-x-1/2 -translate-y-1/2 cursor-pointer group" onclick="selectBimAsset('INV-SMA-03B', 'Inversor String SMA Sunny 25kW', 'IfcElectricConverter', 'Generación Óptima MPPT', 'ok', '298.2 K', 'N/A', '41.2 °C')">
+<div class="w-6 h-6 rounded-full bg-surface-container-lowest/90 backdrop-blur-md flex items-center justify-center shadow-lg transition-transform transform group-hover:scale-125">
+<div class="w-4 h-4 rounded-full bg-tertiary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-on-tertiary-container text-[10px]">build</span>
+</div>
+</div>
+<div class="opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-full left-1/2 -translate-x-1/2 mb-2 bg-surface-container-lowest/95 backdrop-blur-md px-2 py-1 rounded shadow-xl whitespace-nowrap pointer-events-none">
+<p class="font-label-code text-label-code text-tertiary font-semibold">INV-SMA-03B // 24.8 kW OK</p>
+</div>
+</div>
+<!-- Spatial Callout Marker 4: Conveyor Belt 02 (Green/OK) -->
+<div class="absolute top-[42%] left-[64%] -translate-x-1/2 -translate-y-1/2 cursor-pointer group" onclick="selectBimAsset('CONV-LINE-02', 'Cinta Transportadora Mod. Delta', 'IfcFlowSegment', 'Sincronizado con Celda 1', 'ok', '297.9 K', '1,420 rpm', '31.0 °C')">
+<div class="w-6 h-6 rounded-full bg-surface-container-lowest/90 backdrop-blur-md flex items-center justify-center shadow-lg transition-transform transform group-hover:scale-125">
+<div class="w-4 h-4 rounded-full bg-tertiary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-on-tertiary-container text-[10px]">build</span>
+</div>
+</div>
+<div class="opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-full left-1/2 -translate-x-1/2 mb-2 bg-surface-container-lowest/95 backdrop-blur-md px-2 py-1 rounded shadow-xl whitespace-nowrap pointer-events-none">
+<p class="font-label-code text-label-code text-tertiary font-semibold">CONV-LINE-02 // OPERATIVO</p>
+</div>
+</div>
+<!-- Spatial Callout Marker 5: Lathe Machine 01 (Green/OK) -->
+<div class="absolute top-[44%] left-[23%] -translate-x-1/2 -translate-y-1/2 cursor-pointer group" onclick="selectBimAsset('LATHE-OKUMA-01', 'Torno Paralelo de Precisión Okuma', 'IfcMechanicalFastener', 'En Reposo - Ciclo Preparado', 'ok', '296.5 K', '0 rpm', '26.8 °C')">
+<div class="w-6 h-6 rounded-full bg-surface-container-lowest/90 backdrop-blur-md flex items-center justify-center shadow-lg transition-transform transform group-hover:scale-125">
+<div class="w-4 h-4 rounded-full bg-tertiary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-on-tertiary-container text-[10px]">build</span>
+</div>
+</div>
+</div>
+<!-- Spatial Callout Marker 6: Assembly Trolley AGV (Green/OK) -->
+<div class="absolute top-[49%] left-[58%] -translate-x-1/2 -translate-y-1/2 cursor-pointer group" onclick="selectBimAsset('AGV-CART-08', 'Carro Autónomo Guiado AGV #8', 'IfcTransportElement', 'Trayectoria Sector 4 -&gt; Almacén', 'ok', '295.8 K', '480 rpm', '28.1 °C')">
+<div class="w-6 h-6 rounded-full bg-surface-container-lowest/90 backdrop-blur-md flex items-center justify-center shadow-lg transition-transform transform group-hover:scale-125">
+<div class="w-4 h-4 rounded-full bg-tertiary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-on-tertiary-container text-[10px]">build</span>
+</div>
+</div>
+</div>
+<!-- Spatial Callout Marker 7: Conveyor Outfeed (Green/OK) -->
+<div class="absolute top-[39%] left-[82%] -translate-x-1/2 -translate-y-1/2 cursor-pointer group" onclick="selectBimAsset('LINE-OUTFEED-A', 'Línea Evacuación Piezas Terminadas', 'IfcFlowSegment', 'Velocidad Constante 0.8 m/s', 'ok', '296.1 K', '1,100 rpm', '27.4 °C')">
+<div class="w-6 h-6 rounded-full bg-surface-container-lowest/90 backdrop-blur-md flex items-center justify-center shadow-lg transition-transform transform group-hover:scale-125">
+<div class="w-4 h-4 rounded-full bg-tertiary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-on-tertiary-container text-[10px]">build</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Top Floating HUD: Spatial Breadcrumb & Quick Filter Pill -->
+<div class="absolute top-4 left-0 right-0 flex justify-center items-center pointer-events-none z-20">
+<div class="pointer-events-auto flex items-center gap-2 bg-surface-container-lowest/85 backdrop-blur-md px-4 py-1.5 rounded-full shadow-lg">
+<span class="material-symbols-outlined text-secondary text-[16px]">location_on</span>
+<span class="font-telemetry-md text-telemetry-md text-secondary">Edificio Duplex</span>
+<span class="text-outline-variant font-label-code">/</span>
+<span class="font-telemetry-md text-telemetry-md text-on-surface-variant">Sector 4</span>
+<span class="text-outline-variant font-label-code">/</span>
+<span class="font-telemetry-md text-telemetry-md text-primary font-semibold">Nave Principal + Cubierta Fotovoltaica</span>
+<div class="ml-2 pl-2 bg-surface-container-high rounded-full px-2 py-0.5 flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary animate-pulse"></span>
+<span class="font-label-code text-label-code text-on-surface">3D LIVE</span>
+</div>
+</div>
+</div>
+<!-- Left Floating Dock: 3D Camera & Layer Controls Toolbar -->
+<aside class="absolute top-6 left-6 z-20 flex flex-col gap-3">
+<!-- Camera View Mode Controls -->
+<div class="flex flex-col bg-surface-container-lowest/90 backdrop-blur-md p-1 rounded-xl shadow-xl">
+<button class="p-2.5 rounded bg-primary text-on-primary transition-all flex items-center justify-center" id="cam-orbit" title="Cámara Libre / Orbitar 3D">
+<span class="material-symbols-outlined text-[20px]">view_in_ar</span>
+</button>
+<button class="p-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all flex items-center justify-center" id="cam-plan" title="Vista en Planta 2D (Top-down)">
+<span class="material-symbols-outlined text-[20px]">grid_view</span>
+</button>
+<button class="p-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all flex items-center justify-center" id="cam-front" title="Alzado Frontal">
+<span class="material-symbols-outlined text-[20px]">view_agenda</span>
+</button>
+<button class="p-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all flex items-center justify-center" id="cam-firstperson" title="Caminar en Planta (First Person)">
+<span class="material-symbols-outlined text-[20px]">directions_walk</span>
+</button>
+</div>
+<!-- Bim Layers & Display Modes -->
+<div class="flex flex-col bg-surface-container-lowest/90 backdrop-blur-md p-1 rounded-xl shadow-xl">
+<button class="p-2.5 rounded text-secondary hover:bg-surface-container-high transition-all flex items-center justify-center" id="btn-xray" title="Modo Rayos X (MEP Climatización + Tuberías)">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+</button>
+<button class="p-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all flex items-center justify-center" id="btn-wireframe" title="Alámbrico IFC / Malla Estructural">
+<span class="material-symbols-outlined text-[20px]">blur_linear</span>
+</button>
+<button class="p-2.5 rounded text-primary hover:bg-surface-container-high transition-all flex items-center justify-center" id="btn-heat" title="Capa de Radiación Solar &amp; Térmica">
+<span class="material-symbols-outlined text-[20px]">wb_sunny</span>
+</button>
+<button class="p-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all flex items-center justify-center" id="btn-reset" title="Restablecer Encuadre General">
+<span class="material-symbols-outlined text-[20px]">center_focus_strong</span>
+</button>
+</div>
+<!-- Active Sensor Count Quick Badge -->
+<div class="bg-surface-container-lowest/80 backdrop-blur-md px-3 py-2 rounded-lg flex items-center gap-2 shadow-lg">
+<span class="material-symbols-outlined text-secondary text-[16px]">sensors</span>
+<div class="flex flex-col">
+<span class="font-label-code text-label-code text-on-surface-variant">SENSORES IFC</span>
+<span class="font-telemetry-md text-telemetry-md text-on-surface font-bold">28 ACTIVOS</span>
+</div>
+</div>
+</aside>
+<!-- Right Floating Collapsible Drawer: Selected BIM Asset Inspection Tooltip -->
+<aside class="absolute top-6 right-6 z-20 w-80 bg-surface-container-lowest/95 backdrop-blur-xl rounded-xl shadow-2xl p-4 flex flex-col gap-3 transition-all duration-300" id="inspector-panel">
+<div class="flex items-center justify-between pb-2 bg-surface-container-low/40 rounded px-2">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="w-2 h-2 rounded-full bg-primary-container" id="inspect-status-dot"></span>
+<span class="font-label-code text-label-code text-primary uppercase font-bold truncate" id="inspect-id">CNC-MILL-04</span>
+</div>
+<button class="p-1 text-on-surface-variant hover:text-on-surface transition-colors" onclick="toggleInspector()">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<div class="flex flex-col">
+<h3 class="font-headline-md text-headline-md text-on-surface font-semibold" id="inspect-name">Fresadora CNC 5 Ejes Anayak</h3>
+<p class="font-label-code text-label-code text-on-surface-variant truncate" id="inspect-class">IfcMechanicalFastener // GUID: 3u7Xm_91fD4</p>
+</div>
+<div class="bg-surface-container-low p-2.5 rounded-lg flex flex-col gap-1.5">
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<span class="text-on-surface-variant">Estado Operativo:</span>
+<span class="font-label-code text-label-code text-primary font-semibold" id="inspect-status-text">Alerta Deriva Térmica</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<span class="text-on-surface-variant">Protocolo IoT:</span>
+<span class="font-label-code text-label-code text-secondary">OPC-UA / MQTT (100ms)</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<span class="text-on-surface-variant">Enlace BIM IFC:</span>
+<span class="font-label-code text-label-code text-tertiary">Mapeado 1:1</span>
+</div>
+</div>
+<!-- Live Telemetry Stream Micro Table -->
+<div class="grid grid-cols-2 gap-2">
+<div class="bg-surface-container-low p-2 rounded flex flex-col">
+<span class="font-label-code text-label-code text-on-surface-variant">TEMP PROCESO</span>
+<span class="font-telemetry-lg text-telemetry-lg text-primary font-bold" id="inspect-val-temp">309.8 K</span>
+<span class="font-body-sm text-body-sm text-outline-variant">+3.2 K vs nominal</span>
+</div>
+<div class="bg-surface-container-low p-2 rounded flex flex-col">
+<span class="font-label-code text-label-code text-on-surface-variant">VELOCIDAD GIRO</span>
+<span class="font-telemetry-lg text-telemetry-lg text-secondary font-bold" id="inspect-val-rpm">1,840 rpm</span>
+<span class="font-body-sm text-body-sm text-tertiary">92% régimen</span>
+</div>
+<div class="bg-surface-container-low p-2 rounded flex flex-col">
+<span class="font-label-code text-label-code text-on-surface-variant">TEMP AIRE AMBIENTE</span>
+<span class="font-telemetry-lg text-telemetry-lg text-on-surface font-bold" id="inspect-val-air">298.5 K</span>
+<span class="font-body-sm text-body-sm text-tertiary font-label-code">HVAC OK</span>
+</div>
+<div class="bg-surface-container-low p-2 rounded flex flex-col">
+<span class="font-label-code text-label-code text-on-surface-variant">CONSUMO / CARGA</span>
+<span class="font-telemetry-lg text-telemetry-lg text-primary font-bold">18.4 kW</span>
+<span class="font-body-sm text-body-sm text-secondary font-label-code">COS φ 0.94</span>
+</div>
+</div>
+<!-- Action Breaker / Telemetry Isolation -->
+<div class="flex items-center gap-2 pt-1">
+<button class="flex-1 py-1.5 bg-primary-container text-on-primary-container font-label-ui text-label-ui font-semibold rounded hover:bg-primary transition-all text-center">
+        Diagnóstico Completo
+      </button>
+<button class="p-1.5 bg-surface-container text-on-surface hover:text-secondary rounded transition-colors" title="Aislar Geometría BIM">
+<span class="material-symbols-outlined text-[18px]">filter_center_focus</span>
+</button>
+</div>
+</aside>
+<!-- Bottom Floating Glassmorphism Telemetry Cards (Directly inspired by Reference Layout) -->
+<div class="absolute bottom-6 left-6 right-6 z-20 grid grid-cols-1 md:grid-cols-3 gap-4 pointer-events-none">
+<!-- CARD 1: air_temperature (Interactive Range Telemetry) -->
+<div class="pointer-events-auto bg-surface-container-lowest/85 backdrop-blur-xl p-4 rounded-xl shadow-2xl flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<h4 class="font-headline-md text-headline-md text-on-surface font-semibold tracking-tight">air_temperature</h4>
+<span class="font-label-code text-label-code text-secondary bg-surface-container-low px-2 py-0.5 rounded">MODBUS-RTU</span>
+</div>
+<div class="flex flex-col gap-1 my-2">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-secondary"></span>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-medium">airTemperature_mean</span>
+<span class="font-telemetry-md text-telemetry-md text-on-surface ml-auto font-bold">299.8 K <span class="text-on-surface-variant font-normal">(26.6°C)</span></span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-primary"></span>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-medium">Max</span>
+<span class="font-telemetry-md text-telemetry-md text-primary ml-auto font-bold">304.5 K</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-tertiary"></span>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-medium">Min</span>
+<span class="font-telemetry-md text-telemetry-md text-tertiary ml-auto font-bold">295.3 K</span>
+</div>
+</div>
+<!-- Linear Range Visualizer Chart -->
+<div class="flex flex-col mt-1">
+<div class="flex items-center justify-between text-label-code font-label-code text-on-surface-variant pb-1">
+<span>Ranges</span>
+<span class="text-secondary">Δ 9.2 K</span>
+</div>
+<div class="relative w-full h-8 flex items-center">
+<!-- Background Axis Line -->
+<div class="w-full h-0.5 bg-surface-variant rounded"></div>
+<!-- Highlighted Range Segment (Pink/Magenta accent from reference) -->
+<div class="absolute left-[30%] right-[32%] h-1 bg-[#f472b6] rounded-full shadow-[0_0_8px_rgba(244,114,182,0.8)] flex items-center justify-between px-0.5">
+<span class="w-2 h-2 rounded-full bg-[#f472b6] ring-2 ring-surface-container-lowest"></span>
+<span class="material-symbols-outlined text-[12px] text-surface-container-lowest font-bold">arrow_forward</span>
+<span class="w-2 h-2 rounded-full bg-[#f472b6] ring-2 ring-surface-container-lowest"></span>
+</div>
+</div>
+<!-- Numerical Ticks Axis -->
+<div class="flex justify-between font-label-code text-label-code text-on-surface-variant pt-0.5">
+<span>290</span>
+<span>295</span>
+<span>300</span>
+<span>305</span>
+<span>310</span>
+</div>
+</div>
+</div>
+<!-- CARD 2: process_temperature (Machinery & Solar Inverter Heat Sync) -->
+<div class="pointer-events-auto bg-surface-container-lowest/85 backdrop-blur-xl p-4 rounded-xl shadow-2xl flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<h4 class="font-headline-md text-headline-md text-on-surface font-semibold tracking-tight">process_temperature</h4>
+<span class="font-label-code text-label-code text-primary bg-surface-container-low px-2 py-0.5 rounded">OPC-UA LIVE</span>
+</div>
+<div class="flex flex-col gap-1 my-2">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-secondary"></span>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-medium">processTemperature_mean</span>
+<span class="font-telemetry-md text-telemetry-md text-on-surface ml-auto font-bold">309.8 K <span class="text-on-surface-variant font-normal">(36.6°C)</span></span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-primary"></span>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-medium">Max (Umbral Crítico)</span>
+<span class="font-telemetry-md text-telemetry-md text-error ml-auto font-bold">314.0 K</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-tertiary"></span>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-medium">Min Nominal</span>
+<span class="font-telemetry-md text-telemetry-md text-tertiary ml-auto font-bold">306.0 K</span>
+</div>
+</div>
+<!-- Linear Range Visualizer Chart -->
+<div class="flex flex-col mt-1">
+<div class="flex items-center justify-between text-label-code font-label-code text-on-surface-variant pb-1">
+<span>Ranges</span>
+<span class="text-primary font-bold">309.8 K [Atención]</span>
+</div>
+<div class="relative w-full h-8 flex items-center">
+<!-- Background Axis Line -->
+<div class="w-full h-0.5 bg-surface-variant rounded"></div>
+<!-- Extended Process Range Across Axis -->
+<div class="absolute left-0 right-[4%] h-1 bg-[#f472b6] rounded-full shadow-[0_0_8px_rgba(244,114,182,0.8)] flex items-center justify-between px-0.5">
+<span class="w-2 h-2 rounded-full bg-[#f472b6] ring-2 ring-surface-container-lowest"></span>
+<span class="material-symbols-outlined text-[12px] text-surface-container-lowest font-bold">arrow_forward</span>
+<span class="w-2 h-2 rounded-full bg-[#f472b6] ring-2 ring-surface-container-lowest"></span>
+</div>
+</div>
+<!-- Numerical Ticks Axis -->
+<div class="flex justify-between font-label-code text-label-code text-on-surface-variant pt-0.5">
+<span>306</span>
+<span>308</span>
+<span>310</span>
+<span>312</span>
+<span>314</span>
+</div>
+</div>
+</div>
+<!-- CARD 3: rotationalSpeed & PV String Generation -->
+<div class="pointer-events-auto bg-surface-container-lowest/85 backdrop-blur-xl p-4 rounded-xl shadow-2xl flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<h4 class="font-headline-md text-headline-md text-on-surface font-semibold tracking-tight">rotationalSpeed</h4>
+<span class="font-label-code text-label-code text-tertiary bg-surface-container-low px-2 py-0.5 rounded">FOTOTACÓMETRO</span>
+</div>
+<div class="flex flex-col gap-1 my-2">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-secondary"></span>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-medium">rotationalSpeed_mean</span>
+<span class="font-telemetry-md text-telemetry-md text-on-surface ml-auto font-bold">1,840 rpm</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-primary"></span>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-medium">Max Operativo</span>
+<span class="font-telemetry-md text-telemetry-md text-primary ml-auto font-bold">2,860 rpm</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-tertiary"></span>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-medium">Min Límite</span>
+<span class="font-telemetry-md text-telemetry-md text-tertiary ml-auto font-bold">1,150 rpm</span>
+</div>
+</div>
+<!-- Linear Range Visualizer Chart -->
+<div class="flex flex-col mt-1">
+<div class="flex items-center justify-between text-label-code font-label-code text-on-surface-variant pb-1">
+<span>Ranges</span>
+<span class="text-secondary font-bold">Rango Estable</span>
+</div>
+<div class="relative w-full h-8 flex items-center">
+<!-- Background Axis Line -->
+<div class="w-full h-0.5 bg-surface-variant rounded"></div>
+<!-- Spanning Segment From Min To Max Operational Range -->
+<div class="absolute left-[38%] right-[5%] h-1 bg-[#f472b6] rounded-full shadow-[0_0_8px_rgba(244,114,182,0.8)] flex items-center justify-between px-0.5">
+<span class="w-2 h-2 rounded-full bg-[#f472b6] ring-2 ring-surface-container-lowest"></span>
+<span class="material-symbols-outlined text-[12px] text-surface-container-lowest font-bold">arrow_forward</span>
+<span class="w-2 h-2 rounded-full bg-[#f472b6] ring-2 ring-surface-container-lowest"></span>
+</div>
+</div>
+<!-- Numerical Ticks Axis -->
+<div class="flex justify-between font-label-code text-label-code text-on-surface-variant pt-0.5">
+<span>0</span>
+<span>750</span>
+<span>1500</span>
+<span>2250</span>
+<span>3000</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom-Right Floating Controls (BIM Tree & Quick Snapshot) -->
+<div class="absolute bottom-6 right-6 z-30 hidden xl:flex items-center gap-2">
+<button class="bg-surface-container-lowest/90 backdrop-blur-md hover:bg-surface-container px-3 py-1.5 rounded-lg flex items-center gap-1.5 shadow-lg text-on-surface transition-all" onclick="alert('Exportando modelo IFC coordinado con estados IoT actuales (.ifcZIP)...')">
+<span class="material-symbols-outlined text-secondary text-[16px]">file_download</span>
+<span class="font-label-ui text-label-ui">Exportar IFC+IoT</span>
+</button>
+</div>
+</div>
+<script>
+  function selectBimAsset(id, name, ifcClass, statusText, statusType, temp, rpm, air) {
+    const inspector = document.getElementById('inspector-panel');
+    inspector.classList.remove('opacity-0', 'translate-x-4');
+    
+    document.getElementById('inspect-id').innerText = id;
+    document.getElementById('inspect-name').innerText = name;
+    document.getElementById('inspect-class').innerText = ifcClass + ' // GUID S4-2026';
+    document.getElementById('inspect-status-text').innerText = statusText;
+    document.getElementById('inspect-val-temp').innerText = temp;
+    document.getElementById('inspect-val-rpm').innerText = rpm;
+    document.getElementById('inspect-val-air').innerText = air;
+
+    const dot = document.getElementById('inspect-status-dot');
+    if (statusType === 'ok') {
+      dot.className = 'w-2 h-2 rounded-full bg-tertiary-container';
+      document.getElementById('inspect-status-text').className = 'font-label-code text-label-code text-tertiary font-semibold';
+    } else if (statusType === 'warning') {
+      dot.className = 'w-2 h-2 rounded-full bg-primary-container';
+      document.getElementById('inspect-status-text').className = 'font-label-code text-label-code text-primary font-semibold';
+    } else {
+      dot.className = 'w-2 h-2 rounded-full bg-error';
+      document.getElementById('inspect-status-text').className = 'font-label-code text-label-code text-error font-semibold';
+    }
+  }
+
+  function toggleInspector() {
+    const panel = document.getElementById('inspector-panel');
+    panel.classList.toggle('hidden');
+  }
+
+  // Camera toolbar micro-interactions
+  const camButtons = ['cam-orbit', 'cam-plan', 'cam-front', 'cam-firstperson'];
+  camButtons.forEach(btnId => {
+    const btn = document.getElementById(btnId);
+    btn.addEventListener('click', () => {
+      camButtons.forEach(id => {
+        const b = document.getElementById(id);
+        b.className = 'p-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all flex items-center justify-center';
+      });
+      btn.className = 'p-2.5 rounded bg-primary text-on-primary transition-all flex items-center justify-center';
+    });
+  });
+
+  // Layer mode triggers with feedback
+  const xrayBtn = document.getElementById('btn-xray');
+  let xrayActive = false;
+  xrayBtn.addEventListener('click', () => {
+    xrayActive = !xrayActive;
+    xrayBtn.classList.toggle('bg-secondary');
+    xrayBtn.classList.toggle('text-on-secondary');
+    const canvas = document.getElementById('bim-canvas');
+    if (xrayActive) {
+      canvas.style.filter = 'hue-rotate(180deg) contrast(1.25) saturate(1.8)';
+    } else {
+      canvas.style.filter = 'none';
+    }
+  });
+
+  const wireBtn = document.getElementById('btn-wireframe');
+  let wireActive = false;
+  wireBtn.addEventListener('click', () => {
+    wireActive = !wireActive;
+    wireBtn.classList.toggle('bg-secondary');
+    wireBtn.classList.toggle('text-on-secondary');
+    const canvas = document.getElementById('bim-canvas');
+    if (wireActive) {
+      canvas.style.filter = 'invert(0.8) contrast(1.5)';
+    } else if (!xrayActive) {
+      canvas.style.filter = 'none';
+    }
+  });
+</script></main><footer class="w-full bg-surface-container-lowest py-1"><div class="w-full px-space-md flex items-center justify-between text-on-surface-variant font-label-code text-label-code"><span>HELIOS TWIN // v2.4.8-RELEASE-BIM-IOT</span><span class="flex items-center gap-space-md"><span>PARQUE TECNOLÓGICO SECTOR 4</span><span>ESTADO DE NODOS: 142/142 OK</span></span><span>© 2026 EDIFICIO DUPLEX TECHPARK</span></div></footer></body></html>
