@@ -5,7 +5,7 @@
 ---
 
 * **Código de Proyecto:** UCUENCA-BIM-IOT-DT-2026
-* **Versión del Documento:** 1.5.0 (ML Conformal Anti-Oscilación, BI Multivariable, Paleta `Ctrl+K` y Trazabilidad SDD-IA)
+* **Versión del Documento:** 1.6.0 (Ciclo Cerrado Lakehouse Silver + Hot SQL, Concept Drift MLOps y Scheduler Asíncrono)
 * **Metodología de Desarrollo:** Spec-Driven Development (SDD) & Open-BIM Standard
 * **Estándar de Documentación:** IEEE Std 1016-2009 / ISO/IEC/IEEE 42010
 * **Autores:** Xavier Peña, Raúl Ortiz-Gaona, Priscila Cedillo
@@ -28,6 +28,7 @@
 | **1.1.2** | 2026-11-06 | Xavier Peña et al. | **Visualización de Gemelo Predictivo con Machine Learning y Trazabilidad Formal SDD**: Integración del widget interactivo `WidgetPredictiveForecast` en el frontend, matrices IEEE Std 830 y curvas de pronóstico. |
 | **1.4.0** | 2026-11-25 | Xavier Peña et al. | **Saneamiento Políglota, Lakehouse Incremental y Motor ML Conformal**: SQLite WAL + PostgreSQL 16 en Docker, conversión `.ifc -> .frag` no bloqueante, Lakehouse Bronce particionado `year/month` por *watermark*, `XGBoost` / `RidgeCV` multi-dominio en hora local (UTC-5), Open-Meteo `past_days=14`, artefactos `.joblib`, intervalos conformales al 95%, auditoría *ground-truth* activa en `ml_forecast_evaluations` y anomalías contextuales `RESIDUAL_ANOMALY`. |
 | **1.5.0** | 2026-11-25 | Xavier Peña et al. | **Estabilización Conformal, Generador Multi-Métrica y Gobernanza SDD-IA**: Interpolación climática sub-horaria lineal en Open-Meteo UTC, retardos por segmentos contiguos y filtro inercial anti-oscilación (`N >= 64` para `XGBoost`), inferencia de unidad por variable (`metrics_detail`), BI separado por `(sensor_code, metric_key)`, constructor de tableros por plantillas, paleta `Ctrl+K`, figuras vectoriales en paleta azul e [Informe de Declaración de IA y Trazabilidad SDD](docs/INFORME_DECLARACION_IA_Y_TRAZABILIDAD_SDD.md). |
+| **1.6.0** | 2026-11-25 | Xavier Peña et al. | **Cierre SOTA Lakehouse-MLOps en Ciclo Cerrado**: Upsert idempotente en Capa Plata Parquet, hidratación híbrida (`LAKEHOUSE_SILVER+HOT_SQL`) en `sync_and_get_resampled_series`, detección automática de *Concept Drift* ($\text{RMSE}_{\text{vivo}} > 1.6\times \text{RMSE}_{\text{CV}}$ sobre evaluaciones posteriores al entrenamiento) y *scheduler* asíncrono periódico (`mlops_background_loop` + endpoints `/api/analytics/mlops-status` y `/api/analytics/mlops/run-cycle`). |
 
 > [!NOTE]
 > **Alcance de Seguridad en el Prototipo:** El esquema relacional incluye la tabla `users` con roles (`ADMIN`, `VIEWER`) preparada para futura integración con autenticación JWT/SSO institucional; la versión actual del prototipo opera en entorno de laboratorio/campus controlado sin muro de login obligatorio activo.
@@ -670,18 +671,18 @@ Centraliza y normaliza la entrada de cualquier sensor IoT sin acoplamiento a mag
 ### 5.8 Módulo 8: Motor Analítico Dual SOTA: Mantenimiento Preventivo y Forecasting Predictivo con Machine Learning
 Implementado en `prototipo/backend/analytics_engine.py`, `prototipo/backend/weather_service.py` y en el componente frontend `prototipo/frontend/src/components/Analitica.jsx` (`WidgetPredictiveForecast`).
 
-#### 1. Persistencia de Series de Tiempo y Remuestreo Regular (Continuous Downsampled Buckets):
-* **Resolución de la Inconsistencia de Escala Temporal ($\Delta t$):** Para eliminar el error conceptual de entrenar con ticks crudos de 2 segundos y proyectar a pasos de 1 hora, el motor implementa un remuestreo regular mediante Pandas en cubos temporales discretos (`15min` para control operacional y `1h` para demanda diaria).
-* **Capa de Agregados Continuos (`telemetry_aggregates`):** Precalcula métricas de resumen (`avg`, `min`, `max`, `std`, `count`) almacenadas en cubos indexados, reduciendo los tiempos de consulta analítica en más de un 98% frente al escaneo de millones de filas crudas.
+#### 1. Persistencia Híbrida de Series de Tiempo (Lakehouse Plata Parquet + Delta OLTP):
+* **Resolución de la Inconsistencia de Escala Temporal ($\Delta t$):** Para eliminar el error conceptual de entrenar con ticks crudos de 2 segundos y proyectar a pasos de 1 hora, el motor implementa remuestreo regular en cubos temporales discretos (`15min` para control operacional y `1h` para horizontes $>6\text{h}$).
+* **Hidratación Híbrida (`LAKEHOUSE_SILVER+HOT_SQL`):** `sync_and_get_resampled_series` sincroniza incrementalmente las lecturas calientes en `telemetry_aggregates` y las fusiona con el histórico columnar curado en Capa Plata Apache Parquet (`silver/sensor_code=.../aggregates_{cadence}.parquet`, ventana de hasta 180 días), priorizando el cubo caliente SQL (`keep="last"`) y preservando los cubos históricos en Parquet por *upsert*.
 
 #### 2. Vector de Características Físicas y Bioclimáticas ($X$):
 Alineado con el estado del arte en edificación inteligente (ASHRAE Guideline 14) y el Framework de la Facultad de Arquitectura:
-$$X = \Big[ \underbrace{y_{t-1}, y_{t-2}}_{\text{Inercia térmica inmediata}}, \ \underbrace{y_{t-24\text{h}}}_{\text{Estacionalidad diaria}}, \ \underbrace{\mu_{3\text{h}}, \sigma_{3\text{h}}, \Delta y}_{\text{Estadísticas móviles y velocidad}}, \ \underbrace{\sin\left(\frac{2\pi h}{24}\right), \cos\left(\frac{2\pi h}{24}\right)}_{\text{Ciclo circadiano}}, \ \underbrace{I_{\text{weekday}}, I_{\text{clases}}}_{\text{Horario UCuenca 07-19h}}, \ \underbrace{T_{\text{ext}}, G_{\text{solar}}, \Delta T_{\text{thermal}}}_{\text{Open-Meteo Cuenca}} \Big]$$
+$$X = \Big[ \underbrace{y_{t-1}, y_{t-2}}_{\text{Inercia por segmento}}, \ \underbrace{y_{t-1\text{h}}}_{\text{Retardo 1h}}, \ \underbrace{\mu_{3\text{h}}, \sigma_{3\text{h}}, \Delta y}_{\text{Estadísticas móviles y velocidad}}, \ \underbrace{\sin/\cos(2\pi h/24)}_{\text{Circadiano ($\ge 6$h)}}, \ \underbrace{I_{\text{clases}}}_{\text{Horario UCuenca}}, \ \underbrace{T_{\text{ext}}, G_{\text{solar}}, RH_{\text{ext}}, \Delta T}_{\text{Open-Meteo UTC interpolado}} \Big]$$
 
 #### 3. Modelado Predictivo Multi-Dominio (`XGBoost` & `RidgeCV`):
-* **Gradient Boosted Trees (`XGBoost`, $N \ge 24$):** `max_depth=3`, `learning_rate=0.07`, `reg_alpha=0.1`, `reg_lambda=1.0`, validado con `TimeSeriesSplit`.
-* **Fallback Adaptativo (`RidgeCV`, $6 \le N < 24$):** `Pipeline(StandardScaler, RidgeCV)` con selección automática de $\alpha \in \{0.1, 1, 5, 10, 25\}$.
-* **Cold-Start Acotado ($N < 6$):** Línea base estacional sujeta a cotas físicas por dominio (`THERMAL_COMFORT`, `ENERGY_SOLAR`, `OCCUPANCY_IAQ`, `GENERIC_MEP`).
+* **Gradient Boosted Trees (`XGBoost`, $N \ge 64$):** `n_estimators=70`, `max_depth=3`, `learning_rate=0.05`, `min_child_weight=4`, `reg_alpha=0.2`, `reg_lambda=2.5`, validado con `TimeSeriesSplit`.
+* **Fallback Adaptativo (`RidgeCV`, $6 \le N < 64$):** `Pipeline(StandardScaler, RidgeCV)` con validación secuencial *walk-forward* (*out-of-fold*) y selección automática de $\alpha \in \{0.5, 2.0, 5.0, 15.0, 40.0\}$.
+* **Cold-Start Acotado ($N < 6$):** Línea base estacional anclada a $t_0$ sujeta a cotas físicas por dominio (`THERMAL_COMFORT`, `ENERGY_SOLAR`, `OCCUPANCY_IAQ`, `GENERIC_MEP`).
 
 #### 4. Bandas de Incertidumbre Conformal al 95%:
 Calculadas mediante **Conformal Prediction** (Angelopoulos & Bates, 2023) usando el cuantil empírico $q_{0.95}$ de los residuos absolutos fuera de muestra propagado con amortiguamiento AR(1) ($\rho = 0.75$):
@@ -692,9 +693,10 @@ $$\text{IC}_{95\%}(t+h) = \hat{y}(t+h) \pm q_{0.95} \cdot \sqrt{\sum_{k=0}^{h-1}
   $$Z_{\text{residual}} = \frac{|y(t) - \hat{y}(t)|}{\sigma_{\text{res}}} \ge z_{\text{umbral}} \quad \Longrightarrow \quad \text{Alerta Contextual}$$
 * Se complementa con **Rolling Z-Score (`OUTLIER_SPIKE`)**, **Deriva OLS (`TREND_DRIFT`)** y **Mantenimiento Basado en Condición (`WEAR_ACCUMULATED`)**.
 
-#### 6. MLOps, Artefactos `.joblib` y Auditoría Ground-Truth:
-* Persistencia de artefactos en `ml_artifacts/` (TTL 30 min) y versionado `ACTIVE`/`ARCHIVED` en `ml_models_registry`.
-* Contraste automático de pronósticos vencidos contra lecturas reales en `ml_forecast_evaluations` (`GET /api/analytics/evaluations`).
+#### 6. MLOps en Ciclo Cerrado, Concept Drift y Scheduler Asíncrono:
+* Persistencia de artefactos `.joblib` (`MODEL_SCHEMA_VERSION = "1.6"`) con registro *Champion/Challenger* (`ACTIVE`/`ARCHIVED`) en `ml_models_registry`, trazabilidad de origen (`data_source`, `retrain_reason`) y linaje en `PREDICTIVE` API.
+* **Triple disparador automático de reentrenamiento:** (1) expiración TTL de 30 min (`TTL_EXPIRED`), (2) crecimiento de muestras $> 15\%$ (`DATA_GROWTH_15PCT`) y (3) **Concept Drift supervisado** (`CONCEPT_DRIFT`, $\text{RMSE}_{\text{vivo}} > 1.6 \times \text{RMSE}_{\text{CV}}$ sobre $\ge 4$ evaluaciones *ground-truth* posteriores al entrenamiento).
+* **Worker Autónomo (`mlops_background_loop`):** Sincroniza periódicamente Bronce/Plata en Apache Parquet, actualiza *Feature Store* Oro, evalúa `ml_forecast_evaluations` y dispara reentrenamientos no bloqueantes vía `asyncio.to_thread` (`/api/analytics/mlops-status`, `/api/analytics/mlops/run-cycle`).
 
 
 ---

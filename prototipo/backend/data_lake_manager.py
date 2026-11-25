@@ -198,7 +198,18 @@ def export_aggregates_to_silver(db, sensor_code: Optional[str] = None, cadence: 
         os.makedirs(silver_dest_dir, exist_ok=True)
         parquet_file = os.path.join(silver_dest_dir, f"aggregates_{cadence}.parquet")
 
-        clean_grp = group.drop_duplicates(subset=["bucket_start"], keep="last").sort_values("bucket_start")
+        clean_grp = group.copy()
+        clean_grp["bucket_start"] = pd.to_datetime(clean_grp["bucket_start"])
+        if os.path.exists(parquet_file):
+            try:
+                existing_df = pd.read_parquet(parquet_file)
+                if not existing_df.empty:
+                    existing_df["bucket_start"] = pd.to_datetime(existing_df["bucket_start"])
+                    clean_grp = pd.concat([existing_df, clean_grp], ignore_index=True)
+            except Exception as read_err:
+                print(f"[DATA LAKE] Nota fusionando Capa Plata ({s_code}/{m_key}): {read_err}")
+
+        clean_grp = clean_grp.drop_duplicates(subset=["bucket_start"], keep="last").sort_values("bucket_start").reset_index(drop=True)
         table = pa.Table.from_pandas(clean_grp, preserve_index=False)
         pq.write_table(table, parquet_file, compression="snappy")
 
@@ -289,7 +300,11 @@ def load_from_lake(
         return None
 
     try:
-        return pd.read_parquet(path)
+        df = pd.read_parquet(path)
+        if layer == "SILVER" and "bucket_start" in df.columns:
+            df["bucket_start"] = pd.to_datetime(df["bucket_start"])
+            df = df.sort_values("bucket_start").reset_index(drop=True)
+        return df
     except Exception as e:
         print(f"[DATA LAKE] Error leyendo Parquet ({path}): {e}")
         return None

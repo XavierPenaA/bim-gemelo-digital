@@ -541,6 +541,21 @@ export async function backfillTelemetryAggregates(cadence = "15min") {
   return res.json();
 }
 
+export async function fetchMlopsStatus() {
+  const res = await fetch(`${API_BASE}/analytics/mlops-status`);
+  if (!res.ok) throw new Error("Error consultando estado MLOps");
+  return res.json();
+}
+
+export async function runMlopsCycle(cadence = "15min", forceRetrain = false) {
+  const params = new URLSearchParams({ cadence, force_retrain: String(forceRetrain) });
+  const res = await fetch(`${API_BASE}/analytics/mlops/run-cycle?${params.toString()}`, {
+    method: 'POST'
+  });
+  if (!res.ok) throw new Error("Error ejecutando ciclo MLOps y sincronización Lakehouse");
+  return res.json();
+}
+
 
 
 

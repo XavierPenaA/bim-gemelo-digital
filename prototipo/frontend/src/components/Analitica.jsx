@@ -1915,6 +1915,24 @@ function WidgetPredictiveForecast({ widget, sensors, onEdit, onRemove }) {
                   Clima Cuenca (UTC-5)
                 </span>
               )}
+              {forecast?.data_lineage?.source && (
+                <span className="text-[10px] px-2 py-0.5 rounded-md bg-blue-50 text-uc-blue font-mono border border-blue-200">
+                  {forecast.data_lineage.source === 'LAKEHOUSE_SILVER+HOT_SQL'
+                    ? 'Lakehouse Parquet + SQL'
+                    : forecast.data_lineage.source === 'LAKEHOUSE_SILVER_ONLY'
+                    ? 'Lakehouse Parquet'
+                    : 'SQL Delta'}
+                </span>
+              )}
+              {forecast?.retrain_reason && (
+                <span className="text-[10px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-mono border border-slate-200">
+                  {forecast.retrain_reason === 'CONCEPT_DRIFT'
+                    ? 'Reentrenado por Concept Drift'
+                    : forecast.retrain_reason === 'CACHE_HIT'
+                    ? 'Caché .joblib vigente'
+                    : forecast.retrain_reason}
+                </span>
+              )}
             </h3>
             <span className="text-[11px] text-text-muted font-mono block mt-0.5">
               {MODEL_LABELS[modelUsed] || modelUsed}
@@ -2180,11 +2198,21 @@ function WidgetPredictiveForecast({ widget, sensors, onEdit, onRemove }) {
                 <span className="w-4 h-3 bg-blue-950/10 rounded inline-block border border-blue-900/20" /> Banda Conformal 95%
               </span>
             </div>
-            {forecast?.evaluation_summary?.evaluated_count > 0 && (
-              <span className="font-mono text-[10px] text-emerald-700 font-semibold">
-                Auditoría Ground-Truth ({forecast.evaluation_summary.evaluated_count} pts): MAE {forecast.evaluation_summary.live_mae} {unit}
-              </span>
-            )}
+            <div className="flex items-center gap-3 flex-wrap">
+              {forecast?.data_lineage?.source && (
+                <span className="font-mono text-[10px] text-slate-600 bg-surface-alt px-2 py-0.5 rounded border border-border">
+                  {forecast.data_lineage.source === 'LAKEHOUSE_SILVER+HOT_SQL'
+                    ? `Lakehouse Silver (${forecast.data_lineage.silver_buckets}) + SQL (${forecast.data_lineage.hot_buckets})`
+                    : `${forecast.data_lineage.source} (${forecast.data_lineage.total_buckets ?? histPoints.length})`}
+                  {forecast?.retrain_reason ? ` · ${forecast.retrain_reason}` : ''}
+                </span>
+              )}
+              {forecast?.evaluation_summary?.evaluated_count > 0 && (
+                <span className="font-mono text-[10px] text-emerald-700 font-semibold">
+                  Auditoría Ground-Truth ({forecast.evaluation_summary.evaluated_count} pts): MAE {forecast.evaluation_summary.live_mae} {unit}
+                </span>
+              )}
+            </div>
           </div>
 
           {forecast?.feature_importances && Object.keys(forecast.feature_importances).length > 0 && (

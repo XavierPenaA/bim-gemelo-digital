@@ -13,7 +13,7 @@ Las revistas científicas indexadas (**IEEE**, **Elsevier**, **MDPI**) y los com
 
 Este informe documenta dos aspectos clave para defensa ante revisores y comités académicos:
 1. **Cómo se gobernó el desarrollo mediante *Spec-Driven Development (SDD)* en lugar de *vibe coding*:** cada módulo implementado deriva de especificaciones formales, contratos de datos (`Pydantic` / `SQLAlchemy`), restricciones físicas y pruebas automatizadas deterministas ([test_system_verification.py](../prototipo/backend/tests/test_system_verification.py)).
-2. **Protocolo de *Prompting* Técnico Estructurado (SDD-01 a SDD-07):** catálogo reproducible de las instrucciones técnicas orientadas por arquitectura, ecuaciones y criterios de aceptación que permiten reconstruir y auditar cada subsistema hasta la versión `v1.5.0`.
+2. **Protocolo de *Prompting* Técnico Estructurado (SDD-01 a SDD-07):** catálogo reproducible de las instrucciones técnicas orientadas por arquitectura, ecuaciones y criterios de aceptación que permiten reconstruir y auditar cada subsistema hasta la versión `v1.6.0`.
 
 ---
 
@@ -74,11 +74,11 @@ Cada bloque documenta la estructura técnica exacta de especificación $\rightar
   > *"En `unified_ingestion.py`, separa estrictamente magnitudes numéricas continuas, estados booleanos (`*_status`, `main_state`, `servo_open`) y metadatos descartables; corrige el emparejamiento erróneo cuando `topic_or_path` es `None` en REST Push; y evita persistir claves `value` redundantes. En `/api/analytics/sensors` y `/api/analytics/history/{sensor_code}`, prioriza métricas continuas sobre banderas booleanas, añade `metrics_detail` con conteo y unidad física inferida por variable (evitando heredar `°C` del nodo padre para `humidity`, `co2`, `lux` o `occupancy`), e incorpora remuestreo opcional (`1m`, `5m`, `15m`, `1h`)."*
 * **Verificación Exigida:** Prueba aislada verifica `stored_metrics_count == 2` (`temperature`, `humidity`) excluyendo metadatos, y `GET /api/analytics/history/DHT11-AULA?metric_key=humidity` retorna `unit == "%"`.
 
-### Protocolo SDD-04 · Data Lakehouse Medallón Incremental en Apache Parquet Snappy
-* **Artefactos SDD:** `data_lake_manager.py`, `DataLakehouseView.jsx`
+### Protocolo SDD-04 · Data Lakehouse Medallón Incremental e Hidratación Híbrida Parquet Plata
+* **Artefactos SDD:** `data_lake_manager.py`, `analytics_engine.py`, `DataLakehouseView.jsx`
 * **Prompt Técnico de Especificación:**
-  > *"Implementa en `data_lake_manager.py` exportación incremental por marca de agua (`id > last_exported_id` persistido en `_metadata.json`) hacia Capa Bronce Apache Parquet con compresión Snappy particionada por `sensor_code={id}/year={YYYY}/month={MM}/part.parquet`. Actualiza Capa Plata (`15min`/`1h`) por upsert sin truncar datos recientes y calcula la tasa de compresión columnar real sobre bytes de row groups sin comprimir frente al tamaño operacional en SQLite."*
-* **Verificación Exigida:** Segunda ejecución consecutiva exporta `0` registros antiguos (idempotencia); `get_lake_summary()` reporta ahorro real (`0.406 MB` Bronce vs `9.14 MB` SQLite = `-95.6%`).
+  > *"Implementa en `data_lake_manager.py` exportación incremental por marca de agua (`id > last_exported_id` persistido en `_metadata.json`) hacia Capa Bronce Apache Parquet con compresión Snappy particionada por `sensor_code={id}/year={YYYY}/month={MM}/part.parquet`. Asegura upsert idempotente en Capa Plata (`15min`/`1h`) conservando cubos antiguos tras podas OLTP, conecta `load_from_lake('SILVER', ...)` en `sync_and_get_resampled_series` para hidratar el entrenamiento de manera híbrida (`LAKEHOUSE_SILVER+HOT_SQL`) y mide la compresión columnar real sobre row groups."*
+* **Verificación Exigida:** Segunda ejecución consecutiva exporta `0` registros antiguos (idempotencia); tras podar `telemetry_records`/`telemetry_aggregates`, el entrenamiento sigue alcanzando `XGBOOST_WEATHER_AWARE_SOTA` gracias a la fusión con Capa Plata Parquet.
 
 ### Protocolo SDD-05 · Motor Predictivo Anti-Oscilación, Clima Interpolado y Conformal IC 95%
 * **Artefactos SDD:** `weather_service.py`, `analytics_engine.py`
@@ -86,11 +86,11 @@ Cada bloque documenta la estructura técnica exacta de especificación $\rightar
   > *"Elimina el train-serve skew consultando Open-Meteo en UTC con `past_days=14&forecast_days=3` e interpola linealmente minuto a minuto entre `t_floor` y `t_next` para suprimir escalones horarios en pasos de 15 min. En `analytics_engine.py` (schema `v1.5`), restringe los retardos (`lag_1`, `lag_2`, `rolling_3h`) a segmentos temporalmente contiguos sin cruzar huecos multi-día, condiciona armónicos diarios a $\ge 6$ horas distintas y semanales a $\ge 7$ días distintos, y parametriza el selector adaptativo: Cold-Start anclado a $t_0$ ($N<6$), `StandardScaler+RidgeCV` walk-forward ($6 \le N < 64$) y `XGBRegressor` regularizado con `TimeSeriesSplit` ($N \ge 64$). Aplica filtro inercial de primer orden en rollout multi-paso y propaga el cuantil conformal $q_{0.95}$ con factor AR(1) ($\rho=0.75$)."*
 * **Verificación Exigida:** Interpolación `:30` acotada entre `:00` y `+1:00`, ausencia de ciclos límite en `DHT11-AULA::temperature` y activación de `XGBOOST_WEATHER_AWARE_SOTA` con 72 cubos sintéticos.
 
-### Protocolo SDD-06 · Auditoría Ground-Truth, Anomalías Contextuales, BI Multivariable y UX
-* **Artefactos SDD:** `analytics_engine.py` (`evaluate_past_forecasts_against_truth`, `detect_sensor_preventive_anomalies`), `main.py` (`query_bi_history`), `Analitica.jsx`, `HistoricosBI.jsx`, `CommandPalette.jsx`
+### Protocolo SDD-06 · Ciclo Cerrado MLOps (*Concept Drift*), Auditoría *Ground-Truth* y BI Multivariable
+* **Artefactos SDD:** `analytics_engine.py` (`_detect_concept_drift`, `run_mlops_maintenance_cycle`, `evaluate_past_forecasts_against_truth`), `main.py` (`mlops_background_loop`, `/api/analytics/mlops-status`), `Analitica.jsx`, `DataLakehouseView.jsx`, `CommandPalette.jsx`
 * **Prompt Técnico de Especificación:**
-  > *"Implementa evaluación continua contra verdad-terreno en `ml_forecast_evaluations` y detección contextual `RESIDUAL_ANOMALY` evaluando siempre la última lectura observada incluso tras huecos temporales. Separa las series de `POST /api/analytics/bi-query` por `(sensor_code, metric_key)` mediante `metric_keys`. En frontend, rediseña el generador de tableros para cubrir todas las variables continuas de `metrics_detail`, corrige ticks redondeados Y/X sin solapamientos ni valores `R² = -1` engañosos, e incorpora paleta de navegación rápida `Ctrl+K`."*
-* **Verificación Exigida:** Detección verificada de `RESIDUAL_ANOMALY` ante inyección de pico `+38 °C`, separación `DHT11-AULA · temperature` / `DHT11-AULA · humidity` en BI, y `vite build` sin errores.
+  > *"Implementa evaluación continua contra verdad-terreno en `ml_forecast_evaluations` y detección supervisada de Concept Drift (`live_rmse > 1.6 * baseline_rmse` con >=4 evaluaciones post-entrenamiento) para anticipar el reentrenamiento antes del TTL de 30 min. Añade un worker autónomo (`mlops_background_loop` vía `asyncio.to_thread`) que sincronice Parquet, evalúe verdad-terreno y reentrene pares activos exponiendo `/api/analytics/mlops-status`. Separa `POST /api/analytics/bi-query` por `(sensor_code, metric_key)` y muestra el linaje Lakehouse Silver+SQL y motivo de reentrenamiento en UI."*
+* **Verificación Exigida:** Detección verificada de `RESIDUAL_ANOMALY` ante `+38 °C`, reentrenamiento automático `CONCEPT_DRIFT` antes del TTL en la suite, `run_mlops_maintenance_cycle` con `status == "success"` y `vite build` sin errores.
 
 ### Protocolo SDD-07 · Contenerización Reproducible, Seguridad TLS y Alineación Científica del Paper
 * **Artefactos SDD:** `docker-compose.yml`, `prototipo/backend/Dockerfile`, `mqtt_client.py`, `paper_gemelo_digital_ucuenca.tex`, `docs/figuras/generate_paper_figures.py`

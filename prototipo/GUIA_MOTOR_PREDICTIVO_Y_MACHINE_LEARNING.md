@@ -1,11 +1,11 @@
 # Guía Técnica y Metodológica del Motor Predictivo, Preventivo y Machine Learning
-## Gemelo Digital BIM + IoT — Universidad de Cuenca (Spec v1.5.0)
+## Gemelo Digital BIM + IoT — Universidad de Cuenca (Spec v1.6.0)
 
 ---
 
 ## 1. Arquitectura Analítica del Gemelo Digital
 
-Siguiendo el marco de madurez de **Grieves & Vickers (2017)**, **Sepasgozar (2021)**, la norma **ISO 23247** y la metodología institucional de **Ortiz-Gaona & Cedillo (2025)**, el sistema opera en **tres niveles predictivo-prescriptivos** acoplados a un módulo de diagnóstico preventivo:
+Siguiendo el marco de madurez de **Grieves & Vickers (2017)**, **Sepasgozar (2021)**, la norma **ISO 23247** y la metodología institucional de **Ortiz-Gaona & Cedillo (2025)**, el sistema opera en **tres niveles predictivo-prescriptivos** acoplados a un módulo de diagnóstico preventivo y a un ciclo cerrado **Lakehouse + MLOps**:
 
 ```mermaid
 flowchart TD
@@ -18,10 +18,11 @@ flowchart TD
         RK -->|"PREDICTED_HORIZON cruza umbral"| DL1["Comando Downlink MQTT Inmediato"]
     end
 
-    subgraph Nivel2["NIVEL 2: ML Multi-Dominio + Conformal Prediction (+6h a +24h)"]
-        AGG[("TelemetryAggregate 15min / 1h")] --> AE["analytics_engine.py"]
+    subgraph Nivel2["NIVEL 2: Lakehouse Híbrido + ML Conformal (+6h a +24h)"]
+        SLV[("Capa Plata Parquet (Hasta 180d)")] --> AE["analytics_engine.py"]
+        AGG[("Delta SQL TelemetryAggregate")] --> AE
         OM["Open-Meteo UTC Interpolado (past_days=14 + forecast_days=3)"] --> AE
-        AE -->|"XGBoost (N>=64) / RidgeCV (6<=N<64) / Cold-Start"| ART["Artefacto .joblib (v1.5) + MLModelRegistry"]
+        AE -->|"XGBoost (N>=64) / RidgeCV (6<=N<64) / Cold-Start"| ART["Artefacto .joblib (v1.6) + MLModelRegistry"]
         ART -->|"Rollout con Amortiguamiento Inercial + Conformal IC 95%"| FC["TelemetryForecast + Evaluaciones Ground-Truth"]
     end
 
@@ -29,6 +30,11 @@ flowchart TD
         FC --> CMP{"Cotejo contra rule_automations"}
         CMP -->|"Cruce proyectado"| REC["Acciones Prescriptivas + Explicabilidad"]
         REC --> UIX["WidgetPredictiveForecast (Analitica.jsx)"]
+    end
+
+    subgraph MLOps["CICLO AUTÓNOMO MLOPS (mlops_background_loop)"]
+        FC -->|"Error > 1.6x RMSE CV"| CD["Concept Drift -> Reentreno"]
+        CD --> AE
     end
 
     subgraph Preventivo["MÓDULO PREVENTIVO: Salud de Activos"]
@@ -48,11 +54,13 @@ flowchart TD
 
 ---
 
-## 3. Nivel 2: Machine Learning Multi-Dominio y Calibración Conformal (`analytics_engine.py`)
+## 3. Nivel 2: Lakehouse Híbrido, Machine Learning Multi-Dominio y Calibración Conformal (`analytics_engine.py`)
 
-### 3.1 Remuestreo Uniforme Incremental (`sync_and_get_resampled_series`)
-* Las lecturas crudas de frecuencia variable se agregan por *upsert* continuo en `telemetry_aggregates` (`15min` para horizontes $\le 6\text{h}$, `1h` para horizontes $> 6\text{h}$).
-* Si un sensor intermitente posee menos de 30 cubos en 14 días, la ventana de búsqueda se amplía automáticamente a 90 días.
+### 3.1 Hidratación Híbrida Lakehouse Plata + Delta OLTP (`sync_and_get_resampled_series`)
+* Las lecturas crudas recientes en SQL (`telemetry_records`) se agregan incrementalmente en cubos uniformes (`telemetry_aggregates`, `15min` para horizontes $\le 6\text{h}$ y `1h` para horizontes $> 6\text{h}$).
+* Simultáneamente, el motor carga la historia columnar profunda de **Capa Plata Parquet** (`load_from_lake("SILVER", ...)`, hasta 180 días) mediante `_load_silver_lake_series` y la fusiona con el delta SQL caliente priorizando los cubos más recientes (`keep="last"`), registrando la trazabilidad en `data_lineage` (`LAKEHOUSE_SILVER+HOT_SQL`, `LAKEHOUSE_SILVER_ONLY`, o `HOT_SQL_ONLY`).
+* Si un sensor intermitente posee menos de 30 cubos en la ventana inicial, la búsqueda en SQL se amplía automáticamente a 90 días.
+* La sincronización hacia Capa Plata (`export_aggregates_to_silver`) opera por *upsert* idempotente preservando cubos antiguos tras cualquier poda OLTP.
 
 ### 3.2 Dominios Físicos, Segmentos Contiguos y Hora Local UCuenca (UTC-5)
 Cada par `(sensor_code, metric_key)` se clasifica mediante `infer_metric_domain` en uno de cuatro dominios:
@@ -78,9 +86,12 @@ Durante la inferencia multi-paso, las variables térmicas y de confort aplican a
 Las bandas de confianza al 95% utilizan **Conformal Prediction** (Angelopoulos & Bates, 2023): a partir del cuantil empírico $q_{0.95}$ de los residuos absolutos fuera de muestra $|y_i - \hat{y}_i|$, la amplitud se propaga al paso $h$ con amortiguamiento AR(1) ($\rho = 0.75$):
 $$\text{IC}_{95\%}(t+h) = \hat{y}(t+h) \pm q_{0.95} \cdot \sqrt{\sum_{k=0}^{h-1} \rho^{2k}}$$
 
-### 3.5 Gobernanza MLOps y Verificación Ground-Truth
-* Los artefactos `.joblib` en `ml_artifacts/` validan `MODEL_SCHEMA_VERSION = "1.5"`, TTL de 30 min y política *Champion/Challenger* (`ACTIVE` / `ARCHIVED`) en `ml_models_registry`.
-* Cada consulta actualiza `ml_forecast_evaluations` comparando pronósticos vencidos contra el cubo real observado.
+### 3.5 Gobernanza MLOps en Ciclo Cerrado, Concept Drift y Verificación Ground-Truth
+* **Política triple de reentrenamiento en `get_or_train_forecaster` (`MODEL_SCHEMA_VERSION = "1.6"`):**
+  1. **Expiración temporal (`TTL_EXPIRED`):** cada **30 minutos** (`MODEL_CACHE_TTL_SECONDS = 1800`) el artefacto `.joblib` activo se renueva si existen nuevas consultas o ciclos.
+  2. **Crecimiento muestral (`DATA_GROWTH_15PCT`):** si los cubos válidos crecen $> 15\%$ respecto al entrenamiento previo, se invalida la caché para aprovechar nueva densidad muestral (p. ej., escalar de `RidgeCV` a `XGBoost` al alcanzar $N \ge 64$).
+  3. **Detección de *Concept Drift* (`CONCEPT_DRIFT`, Gama et al., 2014):** `_detect_concept_drift` audita las evaluaciones *ground-truth* posteriores a `trained_at` (`>= 4` muestras) y dispara reentrenamiento inmediato antes del TTL si $\text{RMSE}_{\text{vivo}} > 1.6 \times \text{RMSE}_{\text{CV}}$.
+* **Scheduler Autónomo (`mlops_background_loop`):** ejecuta periódicamente `run_mlops_maintenance_cycle` en un hilo trabajador (`asyncio.to_thread`), sincronizando Bronce/Plata en Parquet, auditando `ml_forecast_evaluations`, refrescando el *Feature Store* Oro y promoviendo modelos *Champion/Challenger* (`ACTIVE` / `ARCHIVED`) en `ml_models_registry` (`/api/analytics/mlops-status`, `/api/analytics/mlops/run-cycle`).
 
 ---
 
@@ -98,6 +109,7 @@ $$\text{IC}_{95\%}(t+h) = \hat{y}(t+h) \pm q_{0.95} \cdot \sqrt{\sum_{k=0}^{h-1}
 ## 5. Referencias Bibliográficas Clave
 
 * R. Ortiz-Gaona & P. Cedillo (2025). *Framework para implementar un Gemelo Digital en la Facultad de Arquitectura*. Universidad de Cuenca.
+* J. Gama, I. Žliobaitė, A. Bifet, M. Pechenizkiy, & A. Bouchachia (2014). "A survey on concept drift adaptation." *ACM Computing Surveys*, 46(4), art. 44.
 * T. Chen & C. Guestrin (2016). "XGBoost: A scalable tree boosting system." *ACM SIGKDD*, pp. 785–794.
 * A. E. Hoerl & R. W. Kennard (1970). "Ridge regression: Biased estimation for nonorthogonal problems." *Technometrics*, 12(1), 55–67.
 * A. N. Angelopoulos & S. Bates (2023). "Conformal prediction: A gentle introduction." *Foundations and Trends in Machine Learning*, 16(4), 494–591.

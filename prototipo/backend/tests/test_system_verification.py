@@ -179,19 +179,75 @@ def test_isolated_ingestion_lakehouse_ml_and_anomalies():
             bronze_files = sync1["layers"]["bronze"]["files"]
             assert any("year=" in f and "month=" in f for f in bronze_files), f"Expected year/month partitioning: {bronze_files}"
 
-        # Forecast XGBoost + caching check
+        # Materialize Silver Parquet aggregates BEFORE pruning SQLite so old buckets survive ONLY in Parquet Silver
+        with TestSession() as db:
+            analytics_engine.backfill_all_telemetry_aggregates(db, cadence="15min")
+            silver_sync = data_lake_manager.run_full_lake_sync(db)
+            assert silver_sync["silver_15m_sync"]["total_buckets"] >= 72
+
+        # Forecast XGBoost + caching + Hybrid Silver Parquet + Concept Drift + MLOps cycle check
+        # Purge older SQL TelemetryAggregate & TelemetryRecord buckets so old history ONLY lives in Silver Parquet!
+        cutoff_hot_dt = base_dt + timedelta(minutes=15 * 60)
+        with TestSession() as db:
+            db.query(db_models.TelemetryAggregate).filter(
+                db_models.TelemetryAggregate.sensor_code == "TEST-THERM",
+                db_models.TelemetryAggregate.metric_key == "temperature",
+                db_models.TelemetryAggregate.bucket_start < cutoff_hot_dt,
+            ).delete(synchronize_session=False)
+            db.query(db_models.TelemetryRecord).filter(
+                db_models.TelemetryRecord.sensor_code == "TEST-THERM",
+                db_models.TelemetryRecord.metric_key == "temperature",
+                db_models.TelemetryRecord.timestamp < cutoff_hot_dt,
+            ).delete(synchronize_session=False)
+            db.commit()
+
+            hybrid_df = analytics_engine.sync_and_get_resampled_series(
+                db, "TEST-THERM", "temperature", cadence="15min", lookback_days=90, hydrate_from_lake=True
+            )
+            assert hybrid_df.attrs["data_lineage"]["source"] == "LAKEHOUSE_SILVER+HOT_SQL", hybrid_df.attrs
+            assert len(hybrid_df) >= 72, f"Expected >=72 merged Silver+Hot buckets, got {len(hybrid_df)}"
+
         fc1 = analytics_engine.generate_sensor_forecast("TEST-THERM", "temperature", horizon_hours=6, force_retrain=True)
         assert fc1["model_used"] == "XGBOOST_WEATHER_AWARE_SOTA"
+        assert fc1["data_lineage"]["source"] == "LAKEHOUSE_SILVER+HOT_SQL"
+        assert fc1["retrain_reason"] == "FORCED"
         assert fc1["evaluation_summary"]["evaluated_count"] >= 1, "Expected ground-truth evaluation to run"
 
         fc2 = analytics_engine.generate_sensor_forecast("TEST-THERM", "temperature", horizon_hours=6, force_retrain=False)
         assert fc2["model_used"] == "XGBOOST_WEATHER_AWARE_SOTA"
+        assert fc2["retrain_reason"] == "CACHE_HIT"
 
         with TestSession() as db:
             active_cnt = db.query(db_models.MLModelRegistry).filter_by(
                 sensor_code="TEST-THERM", metric_key="temperature", status="ACTIVE"
             ).count()
             assert active_cnt == 1, f"Expected 1 ACTIVE model due to artifact cache, got {active_cnt}"
+
+            # Inject high-error post-training evaluations to trigger Concept Drift retraining before TTL expires
+            future_eval_ts = database.utc_now_naive() + timedelta(seconds=2)
+            drift_evals = [
+                db_models.MLForecastEvaluation(
+                    sensor_code="TEST-THERM",
+                    metric_key="temperature",
+                    target_timestamp=base_dt + timedelta(minutes=15 * (50 + k)),
+                    predicted_value=20.0,
+                    actual_value=26.5,
+                    error_abs=6.5,
+                    error_sq=42.25,
+                    evaluated_at=future_eval_ts,
+                )
+                for k in range(5)
+            ]
+            db.bulk_save_objects(drift_evals)
+            db.commit()
+
+        fc_drift = analytics_engine.generate_sensor_forecast("TEST-THERM", "temperature", horizon_hours=6, force_retrain=False)
+        assert fc_drift["retrain_reason"] == "CONCEPT_DRIFT", f"Expected CONCEPT_DRIFT retrain, got {fc_drift['retrain_reason']}"
+
+        with TestSession() as db:
+            cycle_res = analytics_engine.run_mlops_maintenance_cycle(db_session=db, cadence="15min")
+            assert cycle_res["status"] == "success"
+            assert cycle_res["pairs_evaluated"] >= 2
 
         # Solar domain check (must stay in thousands of Watts, never pulled to ~20C)
         fc_solar = analytics_engine.generate_sensor_forecast("TEST-SOLAR", "total_power_w", horizon_hours=6, force_retrain=True)
@@ -268,6 +324,12 @@ def test_fastapi_endpoints():
     r_eval = client.get("/api/analytics/evaluations")
     assert r_eval.status_code == 200
     assert "summary" in r_eval.json()
+
+    r_mlops = client.get("/api/analytics/mlops-status")
+    assert r_mlops.status_code == 200
+    mlops_json = r_mlops.json()
+    assert mlops_json["policy"]["lakehouse_hybrid_enabled"] is True
+    assert mlops_json["policy"]["concept_drift_rmse_ratio"] == 1.6
     print("[PASS] test_fastapi_endpoints")
 
 

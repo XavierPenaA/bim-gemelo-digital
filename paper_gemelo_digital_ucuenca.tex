@@ -43,7 +43,7 @@ Las instituciones de educaci\'on superior gestionan complejos edilicios heterog\
 
 En la pr\'actica, quienes buscan construir un Gemelo Digital abierto enfrentan la ausencia de un procedimiento reproducible que resuelva cuatro problemas acoplados: (1) saturaci\'on de memoria en navegadores al parsear archivos STEP $>100$~MB~\cite{tang2019}; (2) degradaci\'on de bases transaccionales al mezclar telemetr\'ia continua, estados booleanos y unidades heterog\'eneas~\cite{huang2023}; (3) inestabilidad y oscilaci\'on en modelos predictivos alimentados con datos intermitentes, clima por escalones horarios y cotas sin calibraci\'on~\cite{dewilde2023, hosamo2023}; y (4) desconexi\'on entre los activos f\'isicos en aula y su entidad virtual 3D.
 
-Siguiendo la ciencia del dise\~no (\textit{Design Science Research}, DSR) de Hevner et al.~\cite{hevner2004} y Peffers et al.~\cite{peffers2007}, y partiendo del marco conceptual de Ortiz-Gaona y Cedillo~\cite{ortiz2025}, este trabajo presenta: (i) una **metodolog\'ia constructiva de seis fases** orientada al ``c\'omo hacer'' t\'ecnico de un Gemelo Digital Open-BIM; y (ii) su **validaci\'on aplicada mediante un caso de estudio** en la Facultad de Arquitectura y Urbanismo de la Universidad de Cuenca.
+Siguiendo la ciencia del dise\~no (\textit{Design Science Research}, DSR) de Hevner et al.~\cite{hevner2004} y Peffers et al.~\cite{peffers2007}, y partiendo del marco conceptual de Ortiz-Gaona y Cedillo~\cite{ortiz2025}, este trabajo presenta: (i) una \textbf{metodolog\'ia constructiva de seis fases} orientada al ``c\'omo hacer'' t\'ecnico de un Gemelo Digital Open-BIM; y (ii) su \textbf{validaci\'on aplicada mediante un caso de estudio} en la Facultad de Arquitectura y Urbanismo de la Universidad de Cuenca.
 
 \section{Marco Te\'orico y Trabajos Relacionados}
 Grieves y Vickers~\cite{grieves2017} definieron el enlace bidireccional del Gemelo Digital. Sepasgozar~\cite{sepasgozar2021} y Deng et al.~\cite{deng2021} delimitan la transici\'on desde modelos est\'aticos hacia gemelos aut\'onomos, mientras Huang et al.~\cite{huang2023} revisan la fusi\'on BIM-IoT. Normas como ISO~19650-1~\cite{iso19650} e ISO~23247-1~\cite{iso23247} establecen principios organizacionales y arquitecturas de referencia, sin descender al detalle algor\'itmico de persistencia y aprendizaje autom\'atico sobre capturas reales ruidosas.
@@ -72,9 +72,9 @@ La metodolog\'ia prescribe seis fases constructivas distribuidas en una arquitec
 F1. Open-BIM WebGL & Extracci\'on jer\'arquica (\texttt{IfcSpace}) y transpilaci\'on \textit{non-blocking} a \texttt{.frag}. & \'Arbol espacial JSON y binario \texttt{.frag} instanciado. \\
 F2. Trazabilidad QR & Enlace activo/sensor al \texttt{GlobalId} y planillas QR (\texttt{?asset=GUID}). & Cat\'alogo \texttt{bim\_assets} + reversi\'on \textit{Time-Travel}. \\
 F3. Ingesta Can\'onica & Separar magnitudes continuas vs.\ booleanos; unidad propia por variable. & Flujo \texttt{/ws/telemetry} + cat\'alogo \texttt{metrics\_detail}. \\
-F4. Lakehouse Medall\'on & OLTP \texttt{WAL}/PostgreSQL~16 + exportaci\'on incremental por \textit{watermark} a Parquet. & Capas Bronce (partici\'on fecha), Plata (\texttt{15m}/\texttt{1h}) y Oro. \\
-F5. Motor Predictivo & Clima UTC interpolado, retardos por segmentos contiguos, $\mathcal{M}(N)$ y Conformal 95\%. & Pron\'osticos acotados sin oscilaci\'on + \texttt{.joblib}. \\
-F6. Lazo Prescriptivo & Evaluaci\'on \textit{ground-truth}, 4 detectores preventivos y reglas MQTT \textit{downlink}. & M\'etricas \texttt{live\_mae} y acciones prescriptivas. \\
+F4. Lakehouse Medall\'on & OLTP \texttt{WAL}/PostgreSQL~16 + \textit{watermark} Bronce y \textit{upsert} idempotente en Plata (\texttt{15m}/\texttt{1h}). & Particiones Parquet Bronce, Plata (hasta 180~d) y Oro. \\
+F5. Motor Predictivo & Hidrataci\'on h\'ibrida Plata Parquet + delta SQL, clima UTC interpolado, segmentos contiguos, $\mathcal{M}(N)$ y Conformal 95\%. & Pron\'osticos sin oscilaci\'on, \texttt{data\_lineage} y \texttt{.joblib}. \\
+F6. Lazo MLOps y Prescriptivo & Scheduler aut\'onomo (\textit{TTL 30m}, $+15\%$ datos o \textit{Concept Drift} $>1.6\times\text{RMSE}$~\cite{gama2014}), 4 detectores y MQTT. & M\'etricas \texttt{live\_mae}, acciones y \textit{Champion/Challenger}. \\
 \bottomrule
 \end{tabular}%
 }
@@ -90,7 +90,7 @@ Para prevenir inestabilidades recurrentes al modelar telemetr\'ia edilicia real,
 \label{fig:ml_pipeline}
 \end{figure*}
 \begin{enumerate}
-    \item \textbf{Interpolaci\'on clim\'atica sub-horaria en UTC:} Los datos externos horarios (Open-Meteo, \texttt{past\_days=14\&forecast\_days=3})~\cite{weather} se interpolan linealmente entre las horas $t_{\lfloor h \rfloor}$ y $t_{\lfloor h \rfloor + 1}$ con peso $w = \text{min}/60$, evitando saltos escalonados cada cambio de hora.
+    \item \textbf{Interpolaci\'on clim\'atica sub-horaria en UTC:} Los datos externos horarios (Open-Meteo, \texttt{past\_days=14\&forecast\_days=3})~\cite{openmeteo} se interpolan linealmente entre las horas $t_{\lfloor h \rfloor}$ y $t_{\lfloor h \rfloor + 1}$ con peso $w = \text{min}/60$, evitando saltos escalonados cada cambio de hora.
     \item \textbf{Retardos restringidos a segmentos contiguos:} Los retardos $y_{t-1}, y_{t-2}$ y medias m\'oviles de 3~h se calculan \'unicamente dentro de segmentos continuos ($\Delta t_{\text{obs}} \le 2.5\,\Delta t$, o $\le 6$~h en capturas intermitentes), prohibiendo propagar diferencias a trav\'es de huecos multi-d\'ia. Los arm\'onicos diurnos exigen $\ge 6$ horas distintas y los semanales $\ge 7$ d\'ias distintos.
     \item \textbf{Selecci\'on adaptativa $\mathcal{M}(N)$ e incertidumbre Conformal AR(1):}
 \end{enumerate}
@@ -106,6 +106,7 @@ Durante la proyecci\'on recursiva en dominios con inercia (\texttt{THERMAL\_COMF
 \begin{equation}
 \text{IC}_{95\%}(t+h) = \hat{y}(t+h) \pm q_{0.95}\sqrt{\sum_{k=0}^{h-1} \rho^{2k}}, \quad \rho = 0.75
 \end{equation}
+Asimismo, la fase de entrenamiento consume de forma h\'ibrida el hist\'orico columnar en Capa Plata Apache Parquet fusionado con el delta caliente OLTP, gobernado por un \textit{scheduler} as\'incrono que reentrena ante expiraci\'on TTL (30~min), crecimiento muestral $>15\%$ o \textit{Concept Drift} supervisado ($\text{RMSE}_{\text{vivo}} > 1.6\times\text{RMSE}_{\text{CV}}$ sobre $\ge 4$ evaluaciones \textit{ground-truth} recientes)~\cite{gama2014}.
 
 \section{Caso de Estudio: Facultad de Arquitectura — Universidad de Cuenca}
 Siguiendo los lineamientos de Runeson y H\"ost~\cite{runeson2009} y Piattini et al.~\cite{piattini2014}, la metodolog\'ia se instanci\'o en el edificio principal de la Facultad de Arquitectura y Urbanismo (Cuenca, Ecuador, \texttt{UTC-5}) con Python~3.12 (FastAPI, SQLAlchemy, PyArrow, Scikit-Learn, XGBoost), React~19, That Open Engine y despliegue reproducible mediante Docker Compose (PostgreSQL~16 + EMQX).
@@ -157,7 +158,7 @@ Se propuso una metodolog\'ia constructiva abierta en seis fases para implementar
 \section*{Declaraci\'on de Uso de IA Generativa}
 Durante el desarrollo del software bajo la metodolog\'ia \textit{Spec-Driven Development} (SDD, IEEE~Std~1016-2009) y la preparaci\'on editorial de este manuscrito, los autores utilizaron asistencia de modelos de lenguaje acotada a contratos formales de datos y verificaci\'on automatizada. Todas las decisiones arquitect\'onicas, la formulaci\'on matem\'atica del motor conformal, la evaluaci\'on experimental y las afirmaciones cient\'ificas fueron dise\~nadas y validadas \'integramente por los autores humanos.
 
-\begin{thebibliography}{22}
+\begin{thebibliography}{24}
 \bibitem{lu2020} Q.~Lu et al., ``Digital Twin-driven smart campus management: A case study of West Cambridge campus,'' \emph{IEEE Access}, vol.~8, pp. 151828--151841, 2020.
 \bibitem{boje2020} C.~Boje, A.~Guerriero, S.~Kubicki, y Y.~Rezgui, ``Towards a semantic Construction Digital Twin: Directions for future research,'' \emph{Automation in Construction}, vol.~114, p. 103179, 2020.
 \bibitem{iso16739} \emph{ISO 16739-1:2024: Industry Foundation Classes (IFC) --- Part 1: Data schema}, ISO, Ginebra, 2024.
@@ -180,6 +181,8 @@ Durante el desarrollo del software bajo la metodolog\'ia \textit{Spec-Driven Dev
 \bibitem{hoerl1970ridge} A.~E. Hoerl y R.~W. Kennard, ``Ridge regression: Biased estimation for nonorthogonal problems,'' \emph{Technometrics}, vol.~12, no.~1, pp. 55--67, 1970.
 \bibitem{angelopoulos2023} A.~N. Angelopoulos y S.~Bates, ``Conformal prediction: A gentle introduction,'' \emph{Foundations and Trends in Machine Learning}, vol.~16, no.~4, pp. 494--591, 2023.
 \bibitem{piattini2014} M.~Piattini, F.~Garc\'ia, M.~Genero, y F.~Ruiz, \emph{M\'etodos de Investigaci\'on en Ingenier\'ia del Software}, Editorial Ra-Ma, Madrid, 2014.
+\bibitem{openmeteo} P.~Zippenfenig, ``Open-Meteo.com Weather API,'' Zenodo, 2023. Disponible: \url{https://open-meteo.com}.
+\bibitem{gama2014} J.~Gama, I.~\v{Z}liobait\.{e}, A.~Bifet, M.~Pechenizkiy, y A.~Bouchachia, ``A survey on concept drift adaptation,'' \emph{ACM Computing Surveys}, vol.~46, no.~4, art.~44, pp. 1--37, 2014.
 \end{thebibliography}
 
 \end{document}

@@ -181,6 +181,23 @@ async def telemetry_background_loop():
         await asyncio.sleep(2.0)
 
 
+async def mlops_background_loop():
+    """
+    Worker autónomo que cierra el ciclo Data Lakehouse + MLOps sin bloquear FastAPI:
+    sincroniza Parquet (Bronce/Plata/Oro), audita verdad-terreno y reentrena modelos
+    cuando expira el TTL, crecen >15% los datos o aparece Concept Drift.
+    """
+    interval_sec = max(120, int(os.getenv("MLOPS_SYNC_INTERVAL_SECONDS", "1800")))
+    await asyncio.sleep(30)
+    while True:
+        try:
+            from analytics_engine import run_mlops_maintenance_cycle
+            await asyncio.to_thread(run_mlops_maintenance_cycle)
+        except Exception as e:
+            print(f"[MLOPS BACKGROUND] Nota en ciclo automático: {e}")
+        await asyncio.sleep(interval_sec)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Iniciar MQTT principal
@@ -207,12 +224,17 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         print("Error registrando tópicos iniciales:", e)
 
-    # Iniciar loop de telemetría de fondo
+    # Iniciar loop de telemetría de fondo y ciclo automático MLOps/Lakehouse
     bg_task = asyncio.create_task(telemetry_background_loop())
+    mlops_task = None
+    if os.getenv("DISABLE_BACKGROUND_MLOPS", "0") != "1":
+        mlops_task = asyncio.create_task(mlops_background_loop())
     
     yield
     
     bg_task.cancel()
+    if mlops_task:
+        mlops_task.cancel()
     mqtt_client.stop()
 
 
@@ -515,6 +537,28 @@ def trigger_datalake_sync_endpoint(db: Session = Depends(get_db)):
     """
     from data_lake_manager import run_full_lake_sync
     return run_full_lake_sync(db)
+
+
+@app.get("/api/analytics/mlops-status")
+def get_mlops_status_endpoint(db: Session = Depends(get_db)):
+    """
+    Retorna el estado del scheduler automático MLOps, políticas de Concept Drift y conteo de evaluaciones.
+    """
+    from analytics_engine import get_mlops_status
+    return get_mlops_status(db)
+
+
+@app.post("/api/analytics/mlops/run-cycle")
+def run_mlops_cycle_endpoint(
+    cadence: str = "15min",
+    force_retrain: bool = False,
+    db: Session = Depends(get_db),
+):
+    """
+    Dispara bajo demanda un ciclo completo Lakehouse (Bronce/Plata/Oro) + evaluación ground-truth + reentrenamiento.
+    """
+    from analytics_engine import run_mlops_maintenance_cycle
+    return run_mlops_maintenance_cycle(db_session=db, cadence=cadence, force_retrain=force_retrain)
 
 
 

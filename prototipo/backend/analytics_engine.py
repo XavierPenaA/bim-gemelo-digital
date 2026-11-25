@@ -1,24 +1,26 @@
 """
-Motor Analítico Predictivo, Preventivo y Prescriptivo SOTA (Spec v1.4.0)
+Motor Analítico Predictivo, Preventivo y Prescriptivo SOTA (Spec v1.6.0)
 Gemelo Digital BIM + IoT - Universidad de Cuenca
 
 Características científicas implementadas:
-1. Remuestreo uniforme incremental sin caché congelada (Upsert en `telemetry_aggregates`).
+1. Pipeline Híbrido Lakehouse + OLTP (Capa Plata Apache Parquet + Delta SQL `telemetry_aggregates`).
 2. Ingeniería de características dependiente del dominio físico:
    - THERMAL_COMFORT | ENERGY_SOLAR | OCCUPANCY_IAQ | GENERIC_MEP
    - Ventanas móviles escaladas a la cadencia real (3h = 12 pasos a 15min, 3 pasos a 1h)
    - Calendario lectivo local de la Universidad de Cuenca (UTC-5, 07:00-19:00)
-   - Covariables meteorológicas reales históricas + futuras (Open-Meteo `past_days=14`)
-3. Caching de modelos entrenados en `.joblib` + MLOps Champion/Challenger (`ml_models_registry`).
+   - Covariables meteorológicas reales históricas + futuras interpoladas (Open-Meteo `past_days=14`)
+3. Caching de modelos en `.joblib` + MLOps Champion/Challenger (`ml_models_registry`) con triple
+   disparador automático: TTL 30 min, crecimiento muestral >15% o Concept Drift (>1.6x RMSE).
 4. Validación cruzada temporal (`TimeSeriesSplit` para XGBoost, `RidgeCV` para muestras limitadas)
    e intervalos de incertidumbre calibrados mediante Split/OOF Conformal Prediction al 95%.
-5. Verificación automática contra verdad-terreno (`ml_forecast_evaluations`).
+5. Auditoría continua contra verdad-terreno (`ml_forecast_evaluations`) y ciclo MLOps automático.
 6. Detección de anomalías contextuales por residuos del modelo (`RESIDUAL_ANOMALY`),
    picos Z-Score (`OUTLIER_SPIKE`), deriva OLS (`TREND_DRIFT`) y desgaste CBM (`WEAR_ACCUMULATED`).
 """
 
 import math
 import os
+import time
 from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -49,7 +51,28 @@ BACKEND_DIR = os.path.dirname(os.path.abspath(__file__))
 ARTIFACTS_DIR = os.path.join(BACKEND_DIR, "ml_artifacts")
 os.makedirs(ARTIFACTS_DIR, exist_ok=True)
 MODEL_CACHE_TTL_SECONDS = 1800  # 30 minutos
-MODEL_SCHEMA_VERSION = "1.5"
+MODEL_SCHEMA_VERSION = "1.6"
+CONCEPT_DRIFT_RATIO = 1.6  # Reentrenamiento anticipado si RMSE en vivo > 1.6x RMSE de validación
+CONCEPT_DRIFT_MIN_EVALS = 4
+
+_mlops_state: Dict[str, Any] = {
+    "scheduler_enabled": True,
+    "scheduler_interval_seconds": int(os.getenv("MLOPS_SYNC_INTERVAL_SECONDS", "1800")),
+    "cycles_completed": 0,
+    "last_cycle_at": None,
+    "last_cycle_duration_seconds": None,
+    "last_bronze_new_rows": 0,
+    "last_silver_buckets": 0,
+    "last_pairs_evaluated": 0,
+    "last_retrained_models": [],
+    "drift_retrains_total": 0,
+    "last_error": None,
+}
+
+
+def _is_boolean_metric_key(metric_key: str) -> bool:
+    mk = (metric_key or "").lower()
+    return mk.endswith("_status") or mk in ("main_state", "servo_open", "room_empty")
 
 
 def get_sensor_profile(sensor: Optional[Sensor]) -> Dict[str, Any]:
@@ -113,201 +136,261 @@ def _artifact_filepath(sensor_code: str, metric_key: str, cadence: str) -> str:
 # 1. REMUESTREO TEMPORAL INCREMENTAL (Upsert sin caché congelada)
 # =====================================================================
 
+def _load_silver_lake_series(
+    sensor_code: str,
+    metric_key: str,
+    cadence: str = "15min",
+) -> pd.DataFrame:
+    """Carga histórico curado desde la Capa Plata Apache Parquet si existe."""
+    try:
+        from data_lake_manager import load_from_lake
+        silver_df = load_from_lake("SILVER", sensor_code, metric_key, cadence=cadence)
+        if silver_df is None or silver_df.empty or "bucket_start" not in silver_df.columns:
+            return pd.DataFrame(columns=["value", "min", "max", "std", "count"])
+
+        cold_df = pd.DataFrame({
+            "timestamp": pd.to_datetime(silver_df["bucket_start"]),
+            "value": pd.to_numeric(silver_df["avg_value"], errors="coerce"),
+            "min": pd.to_numeric(silver_df["min_value"], errors="coerce"),
+            "max": pd.to_numeric(silver_df["max_value"], errors="coerce"),
+            "std": pd.to_numeric(silver_df.get("std_value", 0.0), errors="coerce").fillna(0.0),
+            "count": pd.to_numeric(silver_df.get("sample_count", 1), errors="coerce").fillna(1).astype(int),
+        }).dropna(subset=["timestamp", "value"])
+        cold_df.set_index("timestamp", inplace=True)
+        cold_df.sort_index(inplace=True)
+        cold_df = cold_df[~cold_df.index.duplicated(keep="last")]
+        return cold_df
+    except Exception as lake_err:
+        print(f"[LAKEHOUSE LOADER] Nota leyendo Capa Plata ({sensor_code}/{metric_key}): {lake_err}")
+        return pd.DataFrame(columns=["value", "min", "max", "std", "count"])
+
+
 def sync_and_get_resampled_series(
     db,
     sensor_code: str,
     metric_key: str = "value",
     cadence: str = "15min",
-    lookback_days: int = 14,
+    lookback_days: int = 90,
+    hydrate_from_lake: bool = True,
 ) -> pd.DataFrame:
     """
-    Obtiene una serie temporal en cuadrícula regular (15min o 1h).
-    Compara la última telemetría cruda contra la tabla `telemetry_aggregates`; si hay
-    datos más recientes o faltan cubos, remuestrea la ventana faltante y hace upsert.
+    Obtiene una serie temporal híbrida en cuadrícula regular (15min o 1h):
+    1. Sincroniza por upsert el delta reciente desde `telemetry_records` hacia `telemetry_aggregates`.
+    2. Cuando `hydrate_from_lake=True`, fusiona el histórico profundo de Capa Plata Parquet
+       con los cubos calientes de SQL (`keep='last'` prioriza lo más fresco), registrando el
+       linaje en `df.attrs['data_lineage']`.
     """
     now = utc_now_naive()
     since_dt = now - timedelta(days=lookback_days)
     pandas_rule = "15min" if cadence in ("15min", "15m") else "1h"
     bucket_td = timedelta(minutes=15 if pandas_rule == "15min" else 60)
 
-    # Último timestamp crudo registrado
+    # Último timestamp crudo registrado en OLTP
     latest_raw = (
         db.query(TelemetryRecord.timestamp)
         .filter(TelemetryRecord.sensor_code == sensor_code, TelemetryRecord.metric_key == metric_key)
         .order_by(TelemetryRecord.timestamp.desc())
         .first()
     )
-    if not latest_raw:
-        return pd.DataFrame(columns=["value", "min", "max", "std", "count"])
 
-    max_raw_ts = latest_raw[0]
-    # Si todos los datos son más viejos que lookback_days, desplazar la ventana al final histórico real
-    effective_since = since_dt
-    if max_raw_ts < since_dt:
-        effective_since = max_raw_ts - timedelta(days=lookback_days)
+    hot_df = pd.DataFrame(columns=["value", "min", "max", "std", "count"])
+    if latest_raw:
+        max_raw_ts = latest_raw[0]
+        # Si todos los datos son más viejos que lookback_days, desplazar la ventana al final histórico real
+        effective_since = since_dt
+        if max_raw_ts < since_dt:
+            effective_since = max_raw_ts - timedelta(days=lookback_days)
 
-    existing_aggs = (
-        db.query(TelemetryAggregate)
-        .filter(
-            TelemetryAggregate.sensor_code == sensor_code,
-            TelemetryAggregate.metric_key == metric_key,
-            TelemetryAggregate.bucket_interval == cadence,
-            TelemetryAggregate.bucket_start >= effective_since,
-        )
-        .order_by(TelemetryAggregate.bucket_start.asc())
-        .all()
-    )
-
-    # Si hay pocos cubos en la ventana por defecto (ej. sensores intermitentes de laboratorio), ampliar a 90 días
-    if len(existing_aggs) < 30 and lookback_days < 90:
-        extended_since = max_raw_ts - timedelta(days=90)
-        extended_aggs = (
+        existing_aggs = (
             db.query(TelemetryAggregate)
             .filter(
                 TelemetryAggregate.sensor_code == sensor_code,
                 TelemetryAggregate.metric_key == metric_key,
                 TelemetryAggregate.bucket_interval == cadence,
-                TelemetryAggregate.bucket_start >= extended_since,
+                TelemetryAggregate.bucket_start >= effective_since,
             )
             .order_by(TelemetryAggregate.bucket_start.asc())
             .all()
         )
-        if len(extended_aggs) > len(existing_aggs):
-            existing_aggs = extended_aggs
-            effective_since = extended_since
-    # Si ya tenemos >= 6 cubos y ningún dato crudo es posterior al último cubo cerrado, retornar rápido
-    needs_sync = True
-    sync_from = effective_since
-    if len(existing_aggs) >= 6:
-        last_bucket = existing_aggs[-1].bucket_start
-        if max_raw_ts < last_bucket + timedelta(seconds=5):
-            # Revisar si la muestra en el último cubo ya está actualizada
-            cnt_in_last = (
-                db.query(TelemetryRecord.id)
-                .filter(
-                    TelemetryRecord.sensor_code == sensor_code,
-                    TelemetryRecord.metric_key == metric_key,
-                    TelemetryRecord.timestamp >= last_bucket,
-                )
-                .count()
-            )
-            if cnt_in_last <= existing_aggs[-1].sample_count:
-                needs_sync = False
-        if needs_sync:
-            sync_from = last_bucket - bucket_td
 
-    if needs_sync:
-        raw_records = (
-            db.query(TelemetryRecord.timestamp, TelemetryRecord.value)
-            .filter(
-                TelemetryRecord.sensor_code == sensor_code,
-                TelemetryRecord.metric_key == metric_key,
-                TelemetryRecord.timestamp >= sync_from,
-            )
-            .order_by(TelemetryRecord.timestamp.asc())
-            .all()
-        )
-        if not raw_records and not existing_aggs:
-            raw_records = (
-                db.query(TelemetryRecord.timestamp, TelemetryRecord.value)
-                .filter(TelemetryRecord.sensor_code == sensor_code, TelemetryRecord.metric_key == metric_key)
-                .order_by(TelemetryRecord.timestamp.desc())
-                .limit(1000)
-                .all()
-            )
-            raw_records.reverse()
-
-        if raw_records:
-            raw_df = pd.DataFrame(raw_records, columns=["timestamp", "value"])
-            raw_df["timestamp"] = pd.to_datetime(raw_df["timestamp"])
-            raw_df["value"] = raw_df["value"].astype(float)
-            raw_df.set_index("timestamp", inplace=True)
-            raw_df.sort_index(inplace=True)
-
-            resampled_part = (
-                raw_df["value"]
-                .resample(pandas_rule)
-                .agg(value="mean", min="min", max="max", std="std", count="count")
-                .dropna(subset=["value"])
-            )
-            resampled_part["std"] = resampled_part["std"].fillna(0.0)
-
-            if len(resampled_part) > 0:
-                bucket_ts_list = [ts.to_pydatetime() for ts in resampled_part.index]
-                existing_map = {
-                    a.bucket_start: a
-                    for a in db.query(TelemetryAggregate)
-                    .filter(
-                        TelemetryAggregate.sensor_code == sensor_code,
-                        TelemetryAggregate.metric_key == metric_key,
-                        TelemetryAggregate.bucket_interval == cadence,
-                        TelemetryAggregate.bucket_start.in_(bucket_ts_list),
-                    )
-                    .all()
-                }
-
-                to_insert = []
-                for ts, row in resampled_part.iterrows():
-                    ts_dt = ts.to_pydatetime()
-                    if ts_dt in existing_map:
-                        obj = existing_map[ts_dt]
-                        obj.avg_value = float(row["value"])
-                        obj.min_value = float(row["min"])
-                        obj.max_value = float(row["max"])
-                        obj.std_value = float(row["std"])
-                        obj.sample_count = int(row["count"])
-                    else:
-                        to_insert.append(
-                            TelemetryAggregate(
-                                sensor_code=sensor_code,
-                                metric_key=metric_key,
-                                bucket_interval=cadence,
-                                bucket_start=ts_dt,
-                                avg_value=float(row["value"]),
-                                min_value=float(row["min"]),
-                                max_value=float(row["max"]),
-                                std_value=float(row["std"]),
-                                sample_count=int(row["count"]),
-                            )
-                        )
-                try:
-                    if to_insert:
-                        db.bulk_save_objects(to_insert)
-                    db.commit()
-                except Exception as e:
-                    db.rollback()
-                    print(f"[ANALYTICS ENGINE] Nota upsert agregados: {e}")
-
-            # Releer serie unificada desde TelemetryAggregate
-            existing_aggs = (
+        # Si hay pocos cubos en la ventana solicitada, ampliar a 90 días
+        if len(existing_aggs) < 30 and lookback_days < 90:
+            extended_since = max_raw_ts - timedelta(days=90)
+            extended_aggs = (
                 db.query(TelemetryAggregate)
                 .filter(
                     TelemetryAggregate.sensor_code == sensor_code,
                     TelemetryAggregate.metric_key == metric_key,
                     TelemetryAggregate.bucket_interval == cadence,
-                    TelemetryAggregate.bucket_start >= effective_since,
+                    TelemetryAggregate.bucket_start >= extended_since,
                 )
                 .order_by(TelemetryAggregate.bucket_start.asc())
                 .all()
             )
-            if not existing_aggs and len(resampled_part) > 0:
-                return resampled_part
+            if len(extended_aggs) > len(existing_aggs):
+                existing_aggs = extended_aggs
+                effective_since = extended_since
 
-    if not existing_aggs:
-        return pd.DataFrame(columns=["value", "min", "max", "std", "count"])
+        # Si ya tenemos >= 6 cubos y ningún dato crudo es posterior al último cubo cerrado, retornar rápido
+        needs_sync = True
+        sync_from = effective_since
+        if len(existing_aggs) >= 6:
+            last_bucket = existing_aggs[-1].bucket_start
+            if max_raw_ts < last_bucket + timedelta(seconds=5):
+                cnt_in_last = (
+                    db.query(TelemetryRecord.id)
+                    .filter(
+                        TelemetryRecord.sensor_code == sensor_code,
+                        TelemetryRecord.metric_key == metric_key,
+                        TelemetryRecord.timestamp >= last_bucket,
+                    )
+                    .count()
+                )
+                if cnt_in_last <= existing_aggs[-1].sample_count:
+                    needs_sync = False
+            if needs_sync:
+                sync_from = last_bucket - bucket_td
 
-    df = pd.DataFrame([{
-        "timestamp": a.bucket_start,
-        "value": float(a.avg_value),
-        "min": float(a.min_value),
-        "max": float(a.max_value),
-        "std": float(a.std_value or 0.0),
-        "count": int(a.sample_count),
-    } for a in existing_aggs])
-    df["timestamp"] = pd.to_datetime(df["timestamp"])
-    df.set_index("timestamp", inplace=True)
-    df.sort_index(inplace=True)
-    return df
+        resampled_part = pd.DataFrame(columns=["value", "min", "max", "std", "count"])
+        if needs_sync:
+            raw_records = (
+                db.query(TelemetryRecord.timestamp, TelemetryRecord.value)
+                .filter(
+                    TelemetryRecord.sensor_code == sensor_code,
+                    TelemetryRecord.metric_key == metric_key,
+                    TelemetryRecord.timestamp >= sync_from,
+                )
+                .order_by(TelemetryRecord.timestamp.asc())
+                .all()
+            )
+            if not raw_records and not existing_aggs:
+                raw_records = (
+                    db.query(TelemetryRecord.timestamp, TelemetryRecord.value)
+                    .filter(TelemetryRecord.sensor_code == sensor_code, TelemetryRecord.metric_key == metric_key)
+                    .order_by(TelemetryRecord.timestamp.desc())
+                    .limit(1000)
+                    .all()
+                )
+                raw_records.reverse()
+
+            if raw_records:
+                raw_df = pd.DataFrame(raw_records, columns=["timestamp", "value"])
+                raw_df["timestamp"] = pd.to_datetime(raw_df["timestamp"])
+                raw_df["value"] = raw_df["value"].astype(float)
+                raw_df.set_index("timestamp", inplace=True)
+                raw_df.sort_index(inplace=True)
+
+                resampled_part = (
+                    raw_df["value"]
+                    .resample(pandas_rule)
+                    .agg(value="mean", min="min", max="max", std="std", count="count")
+                    .dropna(subset=["value"])
+                )
+                resampled_part["std"] = resampled_part["std"].fillna(0.0)
+
+                if len(resampled_part) > 0:
+                    bucket_ts_list = [ts.to_pydatetime() for ts in resampled_part.index]
+                    existing_map = {
+                        a.bucket_start: a
+                        for a in db.query(TelemetryAggregate)
+                        .filter(
+                            TelemetryAggregate.sensor_code == sensor_code,
+                            TelemetryAggregate.metric_key == metric_key,
+                            TelemetryAggregate.bucket_interval == cadence,
+                            TelemetryAggregate.bucket_start.in_(bucket_ts_list),
+                        )
+                        .all()
+                    }
+
+                    to_insert = []
+                    for ts, row in resampled_part.iterrows():
+                        ts_dt = ts.to_pydatetime()
+                        if ts_dt in existing_map:
+                            obj = existing_map[ts_dt]
+                            obj.avg_value = float(row["value"])
+                            obj.min_value = float(row["min"])
+                            obj.max_value = float(row["max"])
+                            obj.std_value = float(row["std"])
+                            obj.sample_count = int(row["count"])
+                        else:
+                            to_insert.append(
+                                TelemetryAggregate(
+                                    sensor_code=sensor_code,
+                                    metric_key=metric_key,
+                                    bucket_interval=cadence,
+                                    bucket_start=ts_dt,
+                                    avg_value=float(row["value"]),
+                                    min_value=float(row["min"]),
+                                    max_value=float(row["max"]),
+                                    std_value=float(row["std"]),
+                                    sample_count=int(row["count"]),
+                                )
+                            )
+                    try:
+                        if to_insert:
+                            db.bulk_save_objects(to_insert)
+                        db.commit()
+                    except Exception as e:
+                        db.rollback()
+                        print(f"[ANALYTICS ENGINE] Nota upsert agregados: {e}")
+
+                existing_aggs = (
+                    db.query(TelemetryAggregate)
+                    .filter(
+                        TelemetryAggregate.sensor_code == sensor_code,
+                        TelemetryAggregate.metric_key == metric_key,
+                        TelemetryAggregate.bucket_interval == cadence,
+                        TelemetryAggregate.bucket_start >= effective_since,
+                    )
+                    .order_by(TelemetryAggregate.bucket_start.asc())
+                    .all()
+                )
+
+        if existing_aggs:
+            hot_df = pd.DataFrame([{
+                "timestamp": a.bucket_start,
+                "value": float(a.avg_value),
+                "min": float(a.min_value),
+                "max": float(a.max_value),
+                "std": float(a.std_value or 0.0),
+                "count": int(a.sample_count),
+            } for a in existing_aggs])
+            hot_df["timestamp"] = pd.to_datetime(hot_df["timestamp"])
+            hot_df.set_index("timestamp", inplace=True)
+            hot_df.sort_index(inplace=True)
+        elif len(resampled_part) > 0:
+            hot_df = resampled_part
+
+    cold_df = _load_silver_lake_series(sensor_code, metric_key, cadence=cadence) if hydrate_from_lake else pd.DataFrame(columns=["value", "min", "max", "std", "count"])
+    silver_buckets = len(cold_df)
+    hot_buckets = len(hot_df)
+
+    if silver_buckets > 0 and hot_buckets > 0:
+        merged = pd.concat([cold_df, hot_df])
+        merged = merged[~merged.index.duplicated(keep="last")].sort_index()
+        lineage_source = "LAKEHOUSE_SILVER+HOT_SQL"
+    elif silver_buckets > 0:
+        merged = cold_df
+        lineage_source = "LAKEHOUSE_SILVER_ONLY"
+    elif hot_buckets > 0:
+        merged = hot_df
+        lineage_source = "HOT_SQL_ONLY"
+    else:
+        merged = pd.DataFrame(columns=["value", "min", "max", "std", "count"])
+        lineage_source = "EMPTY"
+
+    if len(merged) > 0:
+        silver_horizon_days = max(lookback_days, 180)
+        cutoff = merged.index[-1] - timedelta(days=silver_horizon_days)
+        merged = merged[merged.index >= cutoff]
+
+    merged.attrs["data_lineage"] = {
+        "source": lineage_source,
+        "silver_buckets": int(silver_buckets),
+        "hot_buckets": int(hot_buckets),
+        "total_buckets": int(len(merged)),
+    }
+    return merged
 
 
 # =====================================================================
@@ -652,6 +735,39 @@ def train_and_validate_forecaster(
     return None, "COLD_START_SEASONAL_NAIVE", metrics, max(0.25, min_floor), max(0.5, min_floor * 1.96), {}
 
 
+def _detect_concept_drift(
+    db,
+    sensor_code: str,
+    metric_key: str,
+    reg: MLModelRegistry,
+) -> Dict[str, Any]:
+    """
+    Evalúa degradación real en producción (*Concept Drift*) comparando el RMSE de las
+    evaluaciones ground-truth posteriores al entrenamiento contra el RMSE de validación.
+    """
+    q = db.query(MLForecastEvaluation).filter(
+        MLForecastEvaluation.sensor_code == sensor_code,
+        MLForecastEvaluation.metric_key == metric_key,
+    )
+    if reg.trained_at is not None:
+        q = q.filter(MLForecastEvaluation.evaluated_at >= reg.trained_at)
+
+    recent = q.order_by(MLForecastEvaluation.evaluated_at.desc()).limit(24).all()
+    if len(recent) < CONCEPT_DRIFT_MIN_EVALS:
+        return {"drift_detected": False, "eval_count": len(recent)}
+
+    live_rmse = math.sqrt(sum(e.error_sq for e in recent) / len(recent))
+    baseline_rmse = max(0.25, float((reg.metrics or {}).get("rmse") or 0.5))
+    drift_ratio = live_rmse / baseline_rmse
+    return {
+        "drift_detected": drift_ratio > CONCEPT_DRIFT_RATIO,
+        "eval_count": len(recent),
+        "live_rmse": round(live_rmse, 3),
+        "baseline_rmse": round(baseline_rmse, 3),
+        "drift_ratio": round(drift_ratio, 2),
+    }
+
+
 def get_or_train_forecaster(
     db,
     sensor_code: str,
@@ -664,13 +780,15 @@ def get_or_train_forecaster(
     domain_type: str,
     use_weather: bool,
     force_retrain: bool = False,
-) -> Tuple[Any, str, Dict[str, Any], float, float, Dict[str, float], List[str]]:
+    data_lineage: Optional[Dict[str, Any]] = None,
+) -> Tuple[Any, str, Dict[str, Any], float, float, Dict[str, float], List[str], str]:
     """
-    Recupera un artefacto .joblib vigente (TTL 30m y crecimiento muestral <15%) o
-    entrena uno nuevo archivando el campeón anterior en `ml_models_registry`.
+    Recupera un artefacto .joblib vigente (TTL 30m, crecimiento muestral <=15% y sin
+    Concept Drift) o entrena uno nuevo archivando el campeón anterior en `ml_models_registry`.
     """
     now = utc_now_naive()
     n_samples = len(y)
+    retrain_reason = "FORCED" if force_retrain else "INITIAL_TRAIN"
 
     if not force_retrain:
         active_regs = (
@@ -690,15 +808,32 @@ def get_or_train_forecaster(
                 or bool(hp.get("use_weather")) != bool(use_weather)
                 or hp.get("schema_version") != MODEL_SCHEMA_VERSION
             ):
+                retrain_reason = "SCHEMA_OR_CONFIG_CHANGE"
                 continue
+
+            drift_info = _detect_concept_drift(db, sensor_code, metric_key, reg)
+            if drift_info.get("drift_detected"):
+                retrain_reason = "CONCEPT_DRIFT"
+                _mlops_state["drift_retrains_total"] = int(_mlops_state.get("drift_retrains_total", 0)) + 1
+                break
+
             age_sec = (now - reg.trained_at).total_seconds() if reg.trained_at else MODEL_CACHE_TTL_SECONDS + 1
             prev_n = reg.sample_count or 0
             growth_ok = (prev_n == 0 and n_samples < 6) or (prev_n > 0 and n_samples <= prev_n * 1.15)
             art_path = reg.artifact_path
-            if age_sec < MODEL_CACHE_TTL_SECONDS and growth_ok and art_path and os.path.exists(art_path):
+
+            if not growth_ok:
+                retrain_reason = "DATA_GROWTH_15PCT"
+                break
+            if age_sec >= MODEL_CACHE_TTL_SECONDS:
+                retrain_reason = "TTL_EXPIRED"
+                break
+
+            if art_path and os.path.exists(art_path):
                 try:
                     bundle = joblib.load(art_path)
                     if bundle.get("schema_version") != MODEL_SCHEMA_VERSION:
+                        retrain_reason = "SCHEMA_OR_CONFIG_CHANGE"
                         continue
                     return (
                         bundle["model"],
@@ -708,9 +843,11 @@ def get_or_train_forecaster(
                         bundle["q_95"],
                         bundle.get("feature_importances", {}),
                         bundle.get("feature_names", feature_names),
+                        "CACHE_HIT",
                     )
                 except Exception as load_err:
                     print(f"[MLOPS] Error cargando artefacto {art_path}: {load_err}")
+                    retrain_reason = "ARTIFACT_CORRUPT"
 
     model, model_type, metrics, sigma_res, q_95, feat_imp = train_and_validate_forecaster(X, y, feature_names)
     art_path = _artifact_filepath(sensor_code, metric_key, cadence)
@@ -728,6 +865,7 @@ def get_or_train_forecaster(
                     "feature_importances": feat_imp,
                     "feature_names": feature_names,
                     "domain_type": domain_type,
+                    "retrain_reason": retrain_reason,
                 },
                 art_path,
             )
@@ -762,6 +900,8 @@ def get_or_train_forecaster(
                 "use_weather": use_weather,
                 "domain": domain_type,
                 "schema_version": MODEL_SCHEMA_VERSION,
+                "retrain_reason": retrain_reason,
+                "data_source": (data_lineage or {}).get("source", "HOT_SQL_ONLY"),
             },
             features_list=feature_names,
             metrics=metrics,
@@ -778,7 +918,7 @@ def get_or_train_forecaster(
         db.rollback()
         print(f"[MLOPS] Error registrando modelo en BD: {reg_err}")
 
-    return model, model_type, metrics, sigma_res, q_95, feat_imp, feature_names
+    return model, model_type, metrics, sigma_res, q_95, feat_imp, feature_names, retrain_reason
 
 
 # =====================================================================
@@ -926,7 +1066,16 @@ def generate_sensor_forecast(
             sensor_code=sensor_code,
             metric_key=metric_key,
             cadence=cadence,
-            lookback_days=14,
+            lookback_days=90,
+            hydrate_from_lake=True,
+        )
+        data_lineage = getattr(
+            resampled_df,
+            "attrs",
+            {},
+        ).get(
+            "data_lineage",
+            {"source": "HOT_SQL_ONLY", "silver_buckets": 0, "hot_buckets": len(resampled_df), "total_buckets": len(resampled_df)},
         )
 
         X, y, feature_names = build_feature_matrix(
@@ -948,7 +1097,15 @@ def generate_sensor_forecast(
             except Exception as e:
                 print(f"[ANALYTICS ENGINE] Nota guardando en Capa Oro Data Lake: {e}")
 
-        model, model_type, metrics, sigma_res, q_95, feat_imp, active_features = get_or_train_forecaster(
+        eval_summary = evaluate_past_forecasts_against_truth(
+            db=db,
+            sensor_code=sensor_code,
+            metric_key=metric_key,
+            resampled_df=resampled_df,
+            step_minutes=step_minutes,
+        )
+
+        model, model_type, metrics, sigma_res, q_95, feat_imp, active_features, retrain_reason = get_or_train_forecaster(
             db=db,
             sensor_code=sensor_code,
             metric_key=metric_key,
@@ -960,14 +1117,7 @@ def generate_sensor_forecast(
             domain_type=domain_type,
             use_weather=use_weather,
             force_retrain=force_retrain,
-        )
-
-        eval_summary = evaluate_past_forecasts_against_truth(
-            db=db,
-            sensor_code=sensor_code,
-            metric_key=metric_key,
-            resampled_df=resampled_df,
-            step_minutes=step_minutes,
+            data_lineage=data_lineage,
         )
 
         # Determinar ancla inicial coherente con el dominio físico
@@ -1157,6 +1307,8 @@ def generate_sensor_forecast(
             "domain_type": domain_type,
             "weather_correlation_active": use_weather,
             "anchor_timestamp": now.isoformat() + "Z",
+            "retrain_reason": retrain_reason,
+            "data_lineage": data_lineage,
             "training_sample_count": metrics.get("training_samples", 0),
             "metrics": metrics,
             "feature_importances": feat_imp,
@@ -1431,3 +1583,174 @@ def backfill_all_telemetry_aggregates(db, cadence: str = "15min") -> Dict[str, A
         "total_buckets_indexed": total_buckets_created,
         "processed": sensors_processed,
     }
+
+
+# =====================================================================
+# 8. CICLO CERRADO MLOPS EN SEGUNDO PLANO (LAKEHOUSE + DRIFT)
+# =====================================================================
+
+def run_mlops_maintenance_cycle(
+    db_session=None,
+    cadence: str = "15min",
+    force_retrain: bool = False,
+) -> Dict[str, Any]:
+    """
+    Ejecuta un ciclo completo de mantenimiento MLOps en segundo plano:
+    1. Sincronización incremental Lakehouse Medallón (SQL -> Bronce & Plata Parquet).
+    2. Hidratación híbrida (Plata Parquet + SQL delta) de todas las series continuas activas.
+    3. Auditoría ground-truth (`evaluate_past_forecasts_against_truth`).
+    4. Refresco de Feature Store en Capa Oro y reentrenamiento proactivo por TTL (30m),
+       crecimiento de datos (>15%) o Concept Drift (>1.6x RMSE).
+    """
+    import time as _time
+    t0 = _time.time()
+    owns_session = db_session is None
+    db = db_session if db_session is not None else SessionLocal()
+
+    retrained_models: List[Dict[str, Any]] = []
+    evaluated_pairs = 0
+    bronze_new = 0
+    silver_buckets = 0
+
+    try:
+        from data_lake_manager import export_feature_store_to_gold, run_full_lake_sync
+
+        lake_res = run_full_lake_sync(db)
+        bronze_new = int((lake_res.get("bronze_sync") or {}).get("total_records", 0))
+        silver_buckets = int((lake_res.get("layers", {}).get("silver") or {}).get("total_rows", 0))
+
+        disabled_codes = {
+            s.sensor_code
+            for s in db.query(Sensor).all()
+            if (s.status or "ACTIVO").upper() in ("DESHABILITADO", "INACTIVO", "OFFLINE")
+        }
+        sensors_map = {s.sensor_code: s for s in db.query(Sensor).all()}
+
+        raw_pairs = db.query(TelemetryRecord.sensor_code, TelemetryRecord.metric_key).distinct().all()
+        agg_pairs = db.query(TelemetryAggregate.sensor_code, TelemetryAggregate.metric_key).distinct().all()
+        candidate_pairs = sorted(set(raw_pairs) | set(agg_pairs))
+        step_minutes = 15 if cadence in ("15min", "15m") else 60
+
+        for sensor_code, metric_key in candidate_pairs:
+            if sensor_code in disabled_codes or _is_boolean_metric_key(metric_key):
+                continue
+
+            sensor = sensors_map.get(sensor_code)
+            profile = get_sensor_profile(sensor)
+            domain_type = infer_metric_domain(metric_key, sensor.type if sensor else "")
+            if profile.get("correlate_weather") is not None:
+                use_weather = bool(profile["correlate_weather"])
+            else:
+                use_weather = domain_type in ("THERMAL_COMFORT", "ENERGY_SOLAR", "OCCUPANCY_IAQ")
+
+            resampled_df = sync_and_get_resampled_series(
+                db=db,
+                sensor_code=sensor_code,
+                metric_key=metric_key,
+                cadence=cadence,
+                lookback_days=90,
+                hydrate_from_lake=True,
+            )
+            if len(resampled_df) == 0:
+                continue
+
+            evaluated_pairs += 1
+            data_lineage = getattr(resampled_df, "attrs", {}).get("data_lineage")
+            evaluate_past_forecasts_against_truth(
+                db=db,
+                sensor_code=sensor_code,
+                metric_key=metric_key,
+                resampled_df=resampled_df,
+                step_minutes=step_minutes,
+            )
+
+            X, y, feature_names = build_feature_matrix(
+                resampled_df,
+                domain_type=domain_type,
+                metric_key=metric_key,
+                cadence=cadence,
+                use_weather=use_weather,
+            )
+            if len(X) > 0:
+                try:
+                    gold_df = X.copy()
+                    gold_df["target_value"] = y
+                    export_feature_store_to_gold(sensor_code, metric_key, gold_df, cadence=cadence)
+                except Exception:
+                    pass
+
+            _m, m_type, _met, _sig, _q, _imp, _feats, reason = get_or_train_forecaster(
+                db=db,
+                sensor_code=sensor_code,
+                metric_key=metric_key,
+                cadence=cadence,
+                resampled_df=resampled_df,
+                X=X,
+                y=y,
+                feature_names=feature_names,
+                domain_type=domain_type,
+                use_weather=use_weather,
+                force_retrain=force_retrain,
+                data_lineage=data_lineage,
+            )
+            if reason != "CACHE_HIT":
+                retrained_models.append({
+                    "sensor_code": sensor_code,
+                    "metric_key": metric_key,
+                    "model_type": m_type,
+                    "reason": reason,
+                    "source": (data_lineage or {}).get("source", "HOT_SQL_ONLY"),
+                })
+
+        elapsed = round(_time.time() - t0, 3)
+        _mlops_state["cycles_completed"] = int(_mlops_state.get("cycles_completed", 0)) + 1
+        _mlops_state["last_cycle_at"] = utc_now_naive().isoformat() + "Z"
+        _mlops_state["last_cycle_duration_seconds"] = elapsed
+        _mlops_state["last_bronze_new_rows"] = bronze_new
+        _mlops_state["last_silver_buckets"] = silver_buckets
+        _mlops_state["last_pairs_evaluated"] = evaluated_pairs
+        _mlops_state["last_retrained_models"] = retrained_models
+        _mlops_state["last_error"] = None
+
+        return {
+            "status": "success",
+            "cycle_duration_seconds": elapsed,
+            "bronze_new_rows": bronze_new,
+            "silver_total_buckets": silver_buckets,
+            "pairs_evaluated": evaluated_pairs,
+            "retrained_count": len(retrained_models),
+            "retrained_models": retrained_models,
+            "executed_at": _mlops_state["last_cycle_at"],
+        }
+    except Exception as exc:
+        _mlops_state["last_error"] = str(exc)
+        print(f"[MLOPS SCHEDULER] Error en ciclo MLOps: {exc}")
+        return {"status": "error", "detail": str(exc)}
+    finally:
+        if owns_session:
+            db.close()
+
+
+def get_mlops_status(db_session=None) -> Dict[str, Any]:
+    """Retorna el estado observable del scheduler MLOps y las políticas activas."""
+    owns_session = db_session is None
+    db = db_session if db_session is not None else SessionLocal()
+    try:
+        active_models_count = db.query(MLModelRegistry).filter(MLModelRegistry.status == "ACTIVE").count()
+        total_evals_count = db.query(MLForecastEvaluation).count()
+        return {
+            **_mlops_state,
+            "policy": {
+                "cache_ttl_seconds": MODEL_CACHE_TTL_SECONDS,
+                "data_growth_threshold_pct": 15,
+                "concept_drift_rmse_ratio": CONCEPT_DRIFT_RATIO,
+                "concept_drift_min_evals": CONCEPT_DRIFT_MIN_EVALS,
+                "lakehouse_hybrid_enabled": True,
+                "schema_version": MODEL_SCHEMA_VERSION,
+            },
+            "active_models_count": active_models_count,
+            "ground_truth_evaluations_count": total_evals_count,
+        }
+    finally:
+        if owns_session:
+            db.close()

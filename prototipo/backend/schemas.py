@@ -106,6 +106,8 @@ class PredictiveForecastResponse(BaseModel):
     domain_type: Optional[str] = None
     weather_correlation_active: bool = False
     anchor_timestamp: Optional[str] = None
+    retrain_reason: Optional[str] = None
+    data_lineage: Optional[Dict[str, Any]] = None
     training_sample_count: Optional[int] = None
     metrics: Optional[Dict[str, Any]] = None
     feature_importances: Optional[Dict[str, float]] = None
@@ -113,6 +115,8 @@ class PredictiveForecastResponse(BaseModel):
     forecast_points: List[ForecastPoint] = []
     exogenous_summary: Optional[Dict[str, Any]] = None
     suggested_actions: Optional[List[Dict[str, Any]]] = None
+    retrain_reason: Optional[str] = None
+    data_lineage: Optional[Dict[str, Any]] = None
 
 
 class PreventiveAnomalyItem(BaseModel):
