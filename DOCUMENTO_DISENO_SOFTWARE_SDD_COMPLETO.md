@@ -5,7 +5,7 @@
 ---
 
 * **Código de Proyecto:** UCUENCA-BIM-IOT-DT-2026
-* **Versión del Documento:** 1.4.0 (Persistencia Políglota WAL/PostgreSQL 16, Lakehouse Incremental, ML Conformal Multi-Dominio)
+* **Versión del Documento:** 1.5.0 (ML Conformal Anti-Oscilación, BI Multivariable, Paleta `Ctrl+K` y Trazabilidad SDD-IA)
 * **Metodología de Desarrollo:** Spec-Driven Development (SDD) & Open-BIM Standard
 * **Estándar de Documentación:** IEEE Std 1016-2009 / ISO/IEC/IEEE 42010
 * **Autores:** Xavier Peña, Raúl Ortiz-Gaona, Priscila Cedillo
@@ -27,6 +27,7 @@
 | **1.1.1** | 2026-11-06 | Xavier Peña et al. | **Unificación de Dispositivos Multi-Variable y Motor de Reglas en Lenguaje Natural**: Consolidación definitiva del modelo de datos de dispositivos y UX para usuarios no técnicos. |
 | **1.1.2** | 2026-11-06 | Xavier Peña et al. | **Visualización de Gemelo Predictivo con Machine Learning y Trazabilidad Formal SDD**: Integración del widget interactivo `WidgetPredictiveForecast` en el frontend, matrices IEEE Std 830 y curvas de pronóstico. |
 | **1.4.0** | 2026-11-25 | Xavier Peña et al. | **Saneamiento Políglota, Lakehouse Incremental y Motor ML Conformal**: SQLite WAL + PostgreSQL 16 en Docker, conversión `.ifc -> .frag` no bloqueante, Lakehouse Bronce particionado `year/month` por *watermark*, `XGBoost` / `RidgeCV` multi-dominio en hora local (UTC-5), Open-Meteo `past_days=14`, artefactos `.joblib`, intervalos conformales al 95%, auditoría *ground-truth* activa en `ml_forecast_evaluations` y anomalías contextuales `RESIDUAL_ANOMALY`. |
+| **1.5.0** | 2026-11-25 | Xavier Peña et al. | **Estabilización Conformal, Generador Multi-Métrica y Gobernanza SDD-IA**: Interpolación climática sub-horaria lineal en Open-Meteo UTC, retardos por segmentos contiguos y filtro inercial anti-oscilación (`N >= 64` para `XGBoost`), inferencia de unidad por variable (`metrics_detail`), BI separado por `(sensor_code, metric_key)`, constructor de tableros por plantillas, paleta `Ctrl+K`, figuras vectoriales en paleta azul e [Informe de Declaración de IA y Trazabilidad SDD](docs/INFORME_DECLARACION_IA_Y_TRAZABILIDAD_SDD.md). |
 
 > [!NOTE]
 > **Alcance de Seguridad en el Prototipo:** El esquema relacional incluye la tabla `users` con roles (`ADMIN`, `VIEWER`) preparada para futura integración con autenticación JWT/SSO institucional; la versión actual del prototipo opera en entorno de laboratorio/campus controlado sin muro de login obligatorio activo.

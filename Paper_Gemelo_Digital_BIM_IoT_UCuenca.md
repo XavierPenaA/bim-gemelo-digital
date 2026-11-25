@@ -120,6 +120,12 @@ Como trabajo futuro inmediato se plantea: (1) mantener captura continua ininterr
 
 ---
 
+## Declaración de Uso de Inteligencia Artificial Generativa
+
+Durante el desarrollo del prototipo bajo la metodología *Spec-Driven Development* (SDD, `IEEE Std 1016-2009`) y la edición de este manuscrito, los autores emplearon herramientas de IA generativa como soporte de codificación y verificación documental siguiendo contratos explícitos de datos y pruebas automatizadas ([Informe de Trazabilidad SDD](docs/INFORME_DECLARACION_IA_Y_TRAZABILIDAD_SDD.md)). Las decisiones arquitectónicas, el diseño metodológico de seis fases, la formulación conformal, los experimentos y todas las conclusiones científicas pertenecen y han sido verificadas íntegramente por los autores humanos.
+
+---
+
 ## Referencias
 
 * **[1]** Q. Lu, A. K. Parlikad, P. Woodall, G. Don Ranasinghe, X. Xie, Z. Liang, E. Konstantinou, J. Heaton, y J. Schooling, "Digital Twin-driven smart campus management: A case study of West Cambridge campus," *IEEE Access*, vol. 8, pp. 151828–151841, 2020, doi: `10.1109/ACCESS.2020.3017449`.

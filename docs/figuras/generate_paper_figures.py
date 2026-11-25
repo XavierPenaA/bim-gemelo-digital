@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 Generador reproducible de figuras científicas (PDF vectorial + PNG 300 DPI)
-y logotipo horizontal para el Paper IEEE / Markdown / Presentaciones del
-Gemelo Digital Open-BIM + IoT — Universidad de Cuenca.
+y logotipo horizontal en paleta académica monocromática Azul + Gris Pizarra
+para el Paper IEEE / Markdown / Presentaciones — Universidad de Cuenca.
 """
 
 import os
@@ -22,21 +22,20 @@ os.makedirs(OUT_DIR, exist_ok=True)
 if BACKEND_DIR not in sys.path:
     sys.path.insert(0, BACKEND_DIR)
 
-# Paleta institucional UCuenca + acentos sobrios para publicación IEEE
-NAVY = "#001781"
-NAVY_LIGHT = "#EFF4FF"
-RED = "#D2070F"
-SKY = "#0284C7"
-SKY_PALE = "#E0F2FE"
-EMERALD = "#059669"
-EMERALD_PALE = "#ECFDF5"
-AMBER = "#D97706"
-AMBER_PALE = "#FFFBEB"
+# Paleta sobria monocromática en gama Azul UCuenca + Grises Pizarra
+NAVY = "#001781"        # Azul institucional profundo
+ROYAL = "#1E40AF"       # Azul cobalto oscuro
+COBALT = "#1D4ED8"      # Azul medio
+STEEL = "#0284C7"       # Azul acero / cerúleo
+ICE = "#EFF6FF"         # Tinte azul muy suave
+SKY_PALE = "#E0F2FE"    # Tinte celeste tenue
 SLATE_900 = "#0F172A"
 SLATE_700 = "#334155"
 SLATE_500 = "#64748B"
+SLATE_LIGHT = "#94A3B8"
+SLATE_PALE = "#F1F5F9"
+SLATE_BG = "#F8FAFC"
 BORDER = "#CBD5E1"
-BG_SOFT = "#F8FAFC"
 
 plt.rcParams.update({
     "font.family": "DejaVu Sans",
@@ -55,7 +54,7 @@ def save_both(fig, stem: str, dpi: int = 300):
     print(f"[OK] Generado {stem}.pdf y {stem}.png")
 
 
-def draw_box(ax, x, y, w, h, title, body, fc="#FFFFFF", ec=NAVY, title_color=NAVY, title_size=8.8, body_size=7.2, lw=1.3):
+def draw_box(ax, x, y, w, h, title, body, fc="#FFFFFF", ec=NAVY, title_color=NAVY, title_size=8.8, body_size=7.2, lw=1.25):
     box = FancyBboxPatch(
         (x, y), w, h,
         boxstyle="round,pad=0.015,rounding_size=0.06",
@@ -69,7 +68,7 @@ def draw_box(ax, x, y, w, h, title, body, fc="#FFFFFF", ec=NAVY, title_color=NAV
                 fontsize=body_size, color=SLATE_700, linespacing=1.28, zorder=3)
 
 
-def draw_arrow(ax, x1, y1, x2, y2, label="", color=SLATE_500, lw=1.3, label_offset=(0.0, 0.0)):
+def draw_arrow(ax, x1, y1, x2, y2, label="", color=SLATE_500, lw=1.25, label_offset=(0.0, 0.0)):
     arr = FancyArrowPatch(
         (x1, y1), (x2, y2),
         arrowstyle="-|>,head_length=5.5,head_width=3.2",
@@ -78,7 +77,7 @@ def draw_arrow(ax, x1, y1, x2, y2, label="", color=SLATE_500, lw=1.3, label_offs
     ax.add_patch(arr)
     if label:
         mx, my = (x1 + x2) / 2 + label_offset[0], (y1 + y2) / 2 + label_offset[1]
-        ax.text(mx, my, label, ha="center", va="center", fontsize=7.3,
+        ax.text(mx, my, label, ha="center", va="center", fontsize=7.2,
                 color=SLATE_700, fontweight="bold",
                 bbox=dict(boxstyle="round,pad=0.18", facecolor="#FFFFFF", edgecolor=BORDER, linewidth=0.6),
                 zorder=5)
@@ -90,12 +89,10 @@ def build_brand_logo_png():
     ax.set_ylim(0, 1.55)
     ax.axis("off")
 
-    # Escudo
     badge = FancyBboxPatch((0.12, 0.14), 1.26, 1.26, boxstyle="round,pad=0.02,rounding_size=0.22",
                            facecolor=NAVY, edgecolor="#FFFFFF", linewidth=1.2)
     ax.add_patch(badge)
 
-    # Cubo BIM isométrico dentro del escudo
     top_f = Polygon([[0.75, 1.18], [1.14, 0.96], [0.75, 0.74], [0.36, 0.96]],
                     closed=True, facecolor="#FFFFFF", edgecolor="#FFFFFF", lw=1.1, zorder=3)
     left_f = Polygon([[0.36, 0.96], [0.75, 0.74], [0.75, 0.34], [0.36, 0.56]],
@@ -106,16 +103,15 @@ def build_brand_logo_png():
     ax.add_patch(left_f)
     ax.add_patch(right_f)
     ax.plot([0.36, 0.75, 1.14], [0.76, 0.54, 0.76], color=NAVY, alpha=0.45, lw=1.1, zorder=4)
-    ax.add_patch(Circle((0.75, 0.96), 0.068, facecolor=SKY, edgecolor="#FFFFFF", lw=1.2, zorder=5))
-    ax.add_patch(Circle((0.75, 1.18), 0.052, facecolor=RED, edgecolor="#FFFFFF", lw=1.0, zorder=5))
+    ax.add_patch(Circle((0.75, 0.96), 0.068, facecolor=STEEL, edgecolor="#FFFFFF", lw=1.2, zorder=5))
+    ax.add_patch(Circle((0.75, 1.18), 0.052, facecolor=COBALT, edgecolor="#FFFFFF", lw=1.0, zorder=5))
 
-    # Tipografía sin solapes (single line spacing seguro)
     ax.text(1.58, 0.96, "Gemelo Digital", fontsize=19, fontweight="bold", color=SLATE_900, va="center")
     ax.text(4.52, 0.96, "·  UCuenca", fontsize=19, fontweight="bold", color=NAVY, va="center")
     ax.text(1.60, 0.54, "OPEN-BIM (.FRAG)  ·  LAKEHOUSE PARQUET  ·  PREDICCIÓN CONFORMAL",
             fontsize=8.6, fontweight="bold", color=SLATE_500, va="center")
     ax.add_patch(FancyBboxPatch((1.60, 0.27), 0.90, 0.055, boxstyle="round,pad=0,rounding_size=0.02",
-                                facecolor=RED, edgecolor="none"))
+                                facecolor=STEEL, edgecolor="none"))
     ax.add_patch(FancyBboxPatch((2.58, 0.27), 4.90, 0.055, boxstyle="round,pad=0,rounding_size=0.02",
                                 facecolor=NAVY, alpha=0.18, edgecolor="none"))
 
@@ -131,62 +127,56 @@ def build_fig1_architecture():
     ax.set_ylim(0, 7.2)
     ax.axis("off")
 
-    # Bandas de fondo por capa (con pasillo lateral derecho x=10.0..11.2 para QR y WebSocket)
+    # Bandas sobrias en gradiente azul-pizarra
     layers = [
-        (0.25, 5.55, 9.75, 1.38, SKY_PALE, SKY, "CAPA 4 · CLIENTE WEB OPEN-BIM & ANALÍTICA (React 19 + That Open Engine) [F1, F2, F6]"),
-        (0.25, 3.68, 9.75, 1.50, NAVY_LIGHT, NAVY, "CAPA 3 · PERSISTENCIA POLÍGLOTA, LAKEHOUSE MEDALLÓN & MOTOR ML CONFORMAL [F4, F5]"),
-        (0.25, 1.92, 9.75, 1.38, EMERALD_PALE, EMERALD, "CAPA 2 · INGESTA CANÓNICA MULTIPROTOCOLO & REGLAS EN CALIENTE [F3, F6]"),
-        (0.25, 0.22, 9.75, 1.34, AMBER_PALE, AMBER, "CAPA 1 · BORDE FÍSICO IOT, INVENTARIO EN SITIO & TELEMETRÍA [F2]"),
+        (0.25, 5.55, 9.75, 1.38, SKY_PALE, STEEL, "CAPA 4 · CLIENTE WEB OPEN-BIM & ANALÍTICA (React 19 + That Open Engine) [F1, F2, F6]"),
+        (0.25, 3.68, 9.75, 1.50, ICE, NAVY, "CAPA 3 · PERSISTENCIA POLÍGLOTA, LAKEHOUSE MEDALLÓN & MOTOR ML CONFORMAL [F4, F5]"),
+        (0.25, 1.92, 9.75, 1.38, SLATE_PALE, ROYAL, "CAPA 2 · INGESTA CANÓNICA MULTIPROTOCOLO & REGLAS EN CALIENTE [F3, F6]"),
+        (0.25, 0.22, 9.75, 1.34, SLATE_BG, SLATE_700, "CAPA 1 · BORDE FÍSICO IOT, INVENTARIO EN SITIO & TELEMETRÍA [F2]"),
     ]
     for lx, ly, lw, lh, bfc, bec, ltitle in layers:
         band = FancyBboxPatch((lx, ly), lw, lh, boxstyle="round,pad=0.02,rounding_size=0.08",
-                              facecolor=bfc, edgecolor=bec, linewidth=1.1, alpha=0.65, zorder=1)
+                              facecolor=bfc, edgecolor=bec, linewidth=1.1, alpha=0.82, zorder=1)
         ax.add_patch(band)
         ax.text(lx + 0.16, ly + lh - 0.16, ltitle, ha="left", va="center",
                 fontsize=8.2, fontweight="bold", color=bec, zorder=2)
 
-    # Capa 4 bloques
-    draw_box(ax, 0.48, 5.66, 2.90, 0.90, "Visor WebGL 3D (.frag)", "InstancedMesh (-82% peso)\nCortes por piso · Gizmo BLIR", ec=SKY, title_color=SKY)
-    draw_box(ax, 3.65, 5.66, 3.00, 0.90, "Tablero Dinámico & BI", "Generador multi-métrica · Ctrl+K\nCurvas Conformal · Exportación CSV", ec=SKY, title_color=SKY)
-    draw_box(ax, 6.92, 5.66, 2.86, 0.90, "Trazabilidad QR & Admin", "Planillas QR por aula (?asset=GUID)\nTime-Travel · Descubrimiento IoT", ec=SKY, title_color=SKY)
+    draw_box(ax, 0.48, 5.66, 2.90, 0.90, "Visor WebGL 3D (.frag)", "InstancedMesh (-82% peso)\nCortes por piso · Gizmo BLIR", ec=STEEL, title_color=NAVY)
+    draw_box(ax, 3.65, 5.66, 3.00, 0.90, "Tablero Dinámico & BI", "Generador multi-métrica · Ctrl+K\nCurvas Conformal · Exportación CSV", ec=STEEL, title_color=NAVY)
+    draw_box(ax, 6.92, 5.66, 2.86, 0.90, "Trazabilidad QR & Admin", "Planillas QR por aula (?asset=GUID)\nTime-Travel · Descubrimiento IoT", ec=STEEL, title_color=NAVY)
 
-    # Capa 3 bloques
     draw_box(ax, 0.48, 3.80, 2.90, 1.02, "OLTP Relacional", "SQLite WAL / PostgreSQL 16\nÍndices compuestos + UNIQUE\nCatálogo IFC + bim_assets + rules", ec=NAVY, title_color=NAVY)
     draw_box(ax, 3.65, 3.80, 3.00, 1.02, "Lakehouse Parquet Medallón", "Bronce incremental (watermark)\nPlata uniforme (15m/1h upsert)\nOro Feature Store (-95.6% disco)", ec=NAVY, title_color=NAVY)
     draw_box(ax, 6.92, 3.80, 2.86, 1.02, "Motor ML & Conformal IC 95%", "Open-Meteo UTC interpolado\nCold-Start / RidgeCV / XGBoost\nEvaluación Ground-Truth + .joblib", ec=NAVY, title_color=NAVY)
 
-    # Capa 2 bloques
-    draw_box(ax, 0.48, 2.04, 4.45, 0.90, "Normalizador Canónico (unified_ingestion.py)", "Clasifica magnitudes continuas vs. estados booleanos\nInfiere unidad individual por variable · Evita duplicados", ec=EMERALD, title_color=EMERALD)
-    draw_box(ax, 5.20, 2.04, 4.58, 0.90, "Evaluador IF-THEN & Bus Tiempo Real", "Reglas reactivas + pendiente cinética OLS\nDifusión WebSocket /ws/telemetry · Downlink MQTT", ec=EMERALD, title_color=EMERALD)
+    draw_box(ax, 0.48, 2.04, 4.45, 0.90, "Normalizador Canónico (unified_ingestion.py)", "Clasifica magnitudes continuas vs. estados booleanos\nInfiere unidad individual por variable · Evita duplicados", ec=ROYAL, title_color=ROYAL)
+    draw_box(ax, 5.20, 2.04, 4.58, 0.90, "Evaluador IF-THEN & Bus Tiempo Real", "Reglas reactivas + pendiente cinética OLS\nDifusión WebSocket /ws/telemetry · Downlink MQTT", ec=ROYAL, title_color=ROYAL)
 
-    # Capa 1 bloques
-    draw_box(ax, 0.48, 0.33, 2.90, 0.88, "Nodos Aula (RPi 5 + Sim)", "DHT11 + YOLOv8n + CO2 + Lux\nServo ventana + Luminarias", ec=AMBER, title_color=AMBER)
-    draw_box(ax, 3.65, 0.33, 3.00, 0.88, "Inversor Solar & MEP", "GROWATT-FACULTAD (W)\nBomba PUMP-01 (ThingsBoard)", ec=AMBER, title_color=AMBER)
-    draw_box(ax, 6.92, 0.33, 2.86, 0.88, "Activos Físicos & QR Sitio", "Mobiliario etiquetado en aulas\nEscaneo móvil + GlobalId IFC", ec=AMBER, title_color=AMBER)
+    draw_box(ax, 0.48, 0.33, 2.90, 0.88, "Nodos Aula (RPi 5 + Sim)", "DHT11 + YOLOv8n + CO2 + Lux\nServo ventana + Luminarias", ec=SLATE_500, title_color=SLATE_900)
+    draw_box(ax, 3.65, 0.33, 3.00, 0.88, "Inversor Solar & MEP", "GROWATT-FACULTAD (W)\nBomba PUMP-01 (ThingsBoard)", ec=SLATE_500, title_color=SLATE_900)
+    draw_box(ax, 6.92, 0.33, 2.86, 0.88, "Activos Físicos & QR Sitio", "Mobiliario etiquetado en aulas\nEscaneo móvil + GlobalId IFC", ec=SLATE_500, title_color=SLATE_900)
 
-    # Flechas verticales limpias sin cruzar texto
-    draw_arrow(ax, 1.93, 1.21, 1.93, 2.04, "MQTT / REST", color=AMBER)
-    draw_arrow(ax, 5.15, 1.21, 4.05, 2.04, "HTTP Poll", color=AMBER)
-    draw_arrow(ax, 7.60, 2.04, 7.60, 1.21, "Downlink CMD", color=RED, label_offset=(0.72, 0.0))
+    draw_arrow(ax, 1.93, 1.21, 1.93, 2.04, "MQTT / REST", color=ROYAL)
+    draw_arrow(ax, 5.15, 1.21, 4.05, 2.04, "HTTP Poll", color=ROYAL)
+    draw_arrow(ax, 7.60, 2.04, 7.60, 1.21, "Downlink CMD", color=NAVY, label_offset=(0.72, 0.0))
 
-    draw_arrow(ax, 1.93, 2.94, 1.93, 3.80, "Upsert OLTP", color=EMERALD)
+    draw_arrow(ax, 1.93, 2.94, 1.93, 3.80, "Upsert OLTP", color=ROYAL)
     draw_arrow(ax, 3.38, 4.31, 3.65, 4.31, "", color=NAVY)
     draw_arrow(ax, 6.65, 4.31, 6.92, 4.31, "", color=NAVY)
 
     draw_arrow(ax, 5.15, 4.82, 5.15, 5.66, "REST JSON / Evaluaciones", color=NAVY)
 
-    # Canal lateral derecho limpio para WebSocket 1Hz y ruta QR (?asset=GUID)
-    ax.plot([9.78, 10.42, 10.42], [2.49, 2.49, 6.10], color=EMERALD, lw=1.4, zorder=3)
-    draw_arrow(ax, 10.42, 6.10, 9.78, 6.10, "", color=EMERALD)
+    ax.plot([9.78, 10.42, 10.42], [2.49, 2.49, 6.10], color=STEEL, lw=1.4, zorder=3)
+    draw_arrow(ax, 10.42, 6.10, 9.78, 6.10, "", color=STEEL)
     ax.text(10.42, 4.35, "WebSocket\n/ws/telemetry\n(1 Hz)", ha="center", va="center", fontsize=7.2,
-            color=EMERALD, fontweight="bold",
-            bbox=dict(boxstyle="round,pad=0.22", facecolor="#FFFFFF", edgecolor=EMERALD, linewidth=0.8), zorder=5)
+            color=STEEL, fontweight="bold",
+            bbox=dict(boxstyle="round,pad=0.22", facecolor="#FFFFFF", edgecolor=STEEL, linewidth=0.8), zorder=5)
 
-    ax.plot([9.78, 11.02, 11.02], [0.77, 0.77, 6.40], color=RED, lw=1.4, linestyle="--", zorder=3)
-    draw_arrow(ax, 11.02, 6.40, 9.78, 6.40, "", color=RED)
+    ax.plot([9.78, 11.02, 11.02], [0.77, 0.77, 6.40], color=NAVY, lw=1.4, linestyle="--", zorder=3)
+    draw_arrow(ax, 11.02, 6.40, 9.78, 6.40, "", color=NAVY)
     ax.text(11.02, 3.10, "QR Móvil\n?asset=\nGlobalId", ha="center", va="center", fontsize=7.2,
-            color=RED, fontweight="bold",
-            bbox=dict(boxstyle="round,pad=0.22", facecolor="#FFFFFF", edgecolor=RED, linewidth=0.8), zorder=5)
+            color=NAVY, fontweight="bold",
+            bbox=dict(boxstyle="round,pad=0.22", facecolor="#FFFFFF", edgecolor=NAVY, linewidth=0.8), zorder=5)
 
     save_both(fig, "fig1_metodologia_arquitectura")
 
@@ -200,34 +190,31 @@ def build_fig2_ml_pipeline():
     ax.text(5.7, 5.52, "Protocolo Predictivo Adaptativo, Anti-Oscilación y Calibración Conformal (Fases 5 y 6)",
             ha="center", va="center", fontsize=11.2, fontweight="bold", color=NAVY)
 
-    # Etapa 1: Preprocesamiento físico
     draw_box(ax, 0.25, 3.12, 3.25, 1.98,
              "1. Cubos Regulares & Segmentos",
              "Upsert continuo en telemetry_aggregates\nΔt = 15min (≤6h) ó 1h (>6h)\nLags agrupados por continuidad temporal\n(gap ≤ 2.5·Δt; cero saltos multi-día)\nArmónicos horarios solo si ≥6h únicas",
-             fc=NAVY_LIGHT, ec=NAVY, title_color=NAVY)
+             fc=ICE, ec=NAVY, title_color=NAVY)
 
     draw_box(ax, 0.25, 0.72, 3.25, 1.95,
              "2. Clima UTC & 4 Dominios Físicos",
              "Open-Meteo past_days=14 + forecast=3\nInterpolación lineal minuto a minuto\nTHERMAL · ENERGY_SOLAR\nOCCUPANCY_IAQ · GENERIC_MEP\nHora solar local Cuenca (UTC-5)",
-             fc=SKY_PALE, ec=SKY, title_color=SKY)
+             fc=SKY_PALE, ec=STEEL, title_color=ROYAL)
 
-    # Etapa 2: Selector adaptativo M(N)
     draw_box(ax, 4.05, 3.72, 3.20, 1.38,
              "3a. Régimen N < 6 Cubos",
              "COLD_START_SEASONAL_NAIVE\nCurva circadiana anclada a Δ=0 en t₀\nCotas físicas obligatorias por dominio",
-             fc=AMBER_PALE, ec=AMBER, title_color=AMBER)
+             fc=SLATE_BG, ec=SLATE_500, title_color=SLATE_700)
 
     draw_box(ax, 4.05, 2.22, 3.20, 1.32,
              "3b. Régimen 6 ≤ N < 64 Cubos",
              "Pipeline(StandardScaler, RidgeCV)\nPenalización L₂ automática α∈[0.5..40]\nValidación secuencial Walk-Forward",
-             fc=EMERALD_PALE, ec=EMERALD, title_color=EMERALD)
+             fc=ICE, ec=STEEL, title_color=STEEL)
 
     draw_box(ax, 4.05, 0.72, 3.20, 1.32,
              "3c. Régimen N ≥ 64 Cubos",
              "XGBRegressor Regularizado (depth=3)\nValidación temporal TimeSeriesSplit\nImportancia normalizada por variables",
-             fc=NAVY_LIGHT, ec=NAVY, title_color=NAVY)
+             fc=SKY_PALE, ec=NAVY, title_color=NAVY)
 
-    # Etapa 3: Rollout, Conformal & MLOps
     draw_box(ax, 7.85, 3.05, 3.30, 2.05,
              "4. Rollout & Conformal IC 95%",
              "Filtro inercial 1er orden + amortiguación\nvelocidad (0.55) en proyección recursiva\nCuantil q₀.₉₅ de residuos OOF reales\nBanda AR(1): ± q₀.₉₅ · √Σ ρ²ᵏ (ρ=0.75)\nAcotado clamp_to_physical_bounds()",
@@ -236,18 +223,17 @@ def build_fig2_ml_pipeline():
     draw_box(ax, 7.85, 0.72, 3.30, 1.98,
              "5. Lazo Prescriptivo & MLOps",
              "Cotejo contra rule_automations (MQTT)\nVerificación Ground-Truth (live_mae)\n4 Detectores: RESIDUAL_ANOMALY,\nOUTLIER_SPIKE, TREND_DRIFT, CBM\nCaché .joblib v1.5 (TTL 30m)",
-             fc="#FEF2F2", ec=RED, title_color=RED)
+             fc=SLATE_PALE, ec=ROYAL, title_color=ROYAL)
 
-    # Flechas limpias
-    draw_arrow(ax, 1.87, 2.67, 1.87, 3.12, "")
-    draw_arrow(ax, 3.50, 4.41, 4.05, 4.41, "")
-    draw_arrow(ax, 3.50, 3.95, 4.05, 2.88, "Selector M(N)", label_offset=(0.0, 0.15))
-    draw_arrow(ax, 3.50, 1.70, 4.05, 1.38, "")
+    draw_arrow(ax, 1.87, 2.67, 1.87, 3.12, "", color=ROYAL)
+    draw_arrow(ax, 3.50, 4.41, 4.05, 4.41, "", color=ROYAL)
+    draw_arrow(ax, 3.50, 3.95, 4.05, 2.88, "Selector M(N)", color=ROYAL, label_offset=(0.0, 0.15))
+    draw_arrow(ax, 3.50, 1.70, 4.05, 1.38, "", color=ROYAL)
 
-    draw_arrow(ax, 7.25, 4.41, 7.85, 4.41, "")
-    draw_arrow(ax, 7.25, 2.88, 7.85, 3.95, "X*, q₉₅", label_offset=(0.0, 0.14))
-    draw_arrow(ax, 7.25, 1.38, 7.85, 3.45, "")
-    draw_arrow(ax, 9.50, 3.05, 9.50, 2.70, "IC 95%")
+    draw_arrow(ax, 7.25, 4.41, 7.85, 4.41, "", color=NAVY)
+    draw_arrow(ax, 7.25, 2.88, 7.85, 3.95, "X*, q₉₅", color=NAVY, label_offset=(0.0, 0.14))
+    draw_arrow(ax, 7.25, 1.38, 7.85, 3.45, "", color=NAVY)
+    draw_arrow(ax, 9.50, 3.05, 9.50, 2.70, "IC 95%", color=NAVY)
 
     ax.text(5.7, 0.24, "Nota: Cada artefacto entrenado versiona schema_version='1.5' en ml_models_registry (política Champion/Challenger).",
             ha="center", va="center", fontsize=8.0, color=SLATE_500, style="italic")
@@ -261,13 +247,11 @@ def build_fig3_forecast_plot():
     pts = fc["forecast_points"]
     feat_imp = fc.get("feature_importances", {})
 
-    # Serie real estabilizada (desde analytics_engine)
     steps_t = [i * 0.25 for i in range(1, len(pts) + 1)]
     y_pred = np.array([p["predicted"] for p in pts])
     y_lo = np.array([p["ci_lower"] for p in pts])
     y_hi = np.array([p["ci_upper"] for p in pts])
 
-    # Patrón ilustrativo fiel del ciclo límite previo reportado antes de v1.5 (para explicar el problema vs solución)
     y_anchor = y_pred[0]
     y_prev_cycle = np.array([
         y_anchor + 0.28 * math.sin(2 * math.pi * (i % 4) / 4.0) + 0.015 * i
@@ -277,11 +261,10 @@ def build_fig3_forecast_plot():
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.2, 4.1), facecolor="#FFFFFF",
                                    gridspec_kw={"width_ratios": [1.55, 1.0], "wspace": 0.28})
 
-    # Panel A: Curva estabilizada vs ciclo límite previo + Conformal IC 95%
-    ax1.fill_between(steps_t, y_lo, y_hi, color=NAVY, alpha=0.12, label="Banda Conformal IC 95% (AR(1), ρ=0.75)")
-    ax1.plot(steps_t, y_lo, "--", color="#94A3B8", lw=0.9)
-    ax1.plot(steps_t, y_hi, "--", color="#94A3B8", lw=0.9)
-    ax1.plot(steps_t, y_prev_cycle, ":", color=RED, lw=1.6, marker="x", markersize=3.5,
+    ax1.fill_between(steps_t, y_lo, y_hi, color=COBALT, alpha=0.11, label="Banda Conformal IC 95% (AR(1), ρ=0.75)")
+    ax1.plot(steps_t, y_lo, "--", color=SLATE_LIGHT, lw=0.9)
+    ax1.plot(steps_t, y_hi, "--", color=SLATE_LIGHT, lw=0.9)
+    ax1.plot(steps_t, y_prev_cycle, ":", color=SLATE_500, lw=1.6, marker="x", markersize=3.5,
              label="Comportamiento previo sin segmentación (ciclo límite)")
     ax1.plot(steps_t, y_pred, "-", color=NAVY, lw=2.3, marker="o", markersize=3.8,
              label="Trayectoria estabilizada v1.5 (RidgeCV contiguo + inercia)")
@@ -291,16 +274,16 @@ def build_fig3_forecast_plot():
     ax1.set_ylabel("Temperatura interior (°C)", fontsize=8.5, color=SLATE_700)
     ax1.set_xticks([1, 2, 3, 4, 5, 6])
     ax1.set_xticklabels(["+1h", "+2h", "+3h", "+4h", "+5h", "+6h"])
-    ax1.grid(axis="y", linestyle="--", alpha=0.4, color=BORDER)
+    ax1.grid(axis="y", linestyle="--", alpha=0.45, color=BORDER)
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
     ax1.legend(loc="upper left", fontsize=7.3, frameon=True, facecolor="#FFFFFF", edgecolor=BORDER)
 
-    # Panel B: Importancia / pesos normalizados reales
     top_items = list(feat_imp.items())[:6]
     labels = [k for k, _ in reversed(top_items)]
     vals = [v * 100.0 for _, v in reversed(top_items)]
-    colors = [NAVY if "lag" in l or "rolling" in l else (SKY if any(w in l for w in ("outdoor", "solar", "thermal")) else EMERALD) for l in labels]
+    blue_ramp = [SLATE_500, STEEL, COBALT, ROYAL, ROYAL, NAVY]
+    colors = blue_ramp[-len(labels):]
 
     bars = ax2.barh(labels, vals, color=colors, height=0.58, edgecolor="none")
     for b, v in zip(bars, vals):
@@ -310,7 +293,7 @@ def build_fig3_forecast_plot():
     ax2.set_title("(b) Contribución normalizada de variables", fontsize=9.8, fontweight="bold", color=SLATE_900, pad=8)
     ax2.set_xlabel("Peso relativo en el modelo (%)", fontsize=8.5, color=SLATE_700)
     ax2.set_xlim(0, max(vals) * 1.28 if vals else 30)
-    ax2.grid(axis="x", linestyle="--", alpha=0.4, color=BORDER)
+    ax2.grid(axis="x", linestyle="--", alpha=0.45, color=BORDER)
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
 
@@ -322,11 +305,11 @@ def build_fig4_benchmarks():
 
     # Panel A: Compresión BIM
     ax = axes[0]
-    b1 = ax.bar(["IFC STEP\nOriginal", "Fragments\n(.frag WebGL)"], [102.2, 18.4], color=[SLATE_500, SKY], width=0.52)
+    b1 = ax.bar(["IFC STEP\nOriginal", "Fragments\n(.frag WebGL)"], [102.2, 18.4], color=[SLATE_LIGHT, NAVY], width=0.52)
     ax.set_title("(a) Compresión BIM 3D", fontsize=9.3, fontweight="bold", color=SLATE_900, pad=8)
     ax.set_ylabel("Tamaño (MB)", fontsize=8.3, color=SLATE_700)
     ax.set_ylim(0, 122)
-    ax.grid(axis="y", linestyle="--", alpha=0.4, color=BORDER)
+    ax.grid(axis="y", linestyle="--", alpha=0.45, color=BORDER)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
     for rect, lbl in zip(b1, ["102.2 MB", "18.4 MB\n(-82.0%)"]):
@@ -335,11 +318,11 @@ def build_fig4_benchmarks():
 
     # Panel B: Almacenamiento Lakehouse vs SQLite
     ax = axes[1]
-    b2 = ax.bar(["SQLite\nOLTP", "Lakehouse\nTotal", "Parquet\nBronce"], [9.14, 0.662, 0.406], color=[SLATE_500, EMERALD, NAVY], width=0.52)
+    b2 = ax.bar(["SQLite\nOLTP", "Lakehouse\nTotal", "Parquet\nBronce"], [9.14, 0.662, 0.406], color=[SLATE_LIGHT, STEEL, NAVY], width=0.52)
     ax.set_title("(b) Huella de 46,385 filas", fontsize=9.3, fontweight="bold", color=SLATE_900, pad=8)
     ax.set_ylabel("Espacio en disco (MB)", fontsize=8.3, color=SLATE_700)
     ax.set_ylim(0, 11.2)
-    ax.grid(axis="y", linestyle="--", alpha=0.4, color=BORDER)
+    ax.grid(axis="y", linestyle="--", alpha=0.45, color=BORDER)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
     for rect, lbl in zip(b2, ["9.14 MB", "0.662 MB", "0.406 MB\n(-95.6%)"]):
@@ -348,11 +331,11 @@ def build_fig4_benchmarks():
 
     # Panel C: Latencia MLOps
     ax = axes[2]
-    b3 = ax.bar(["Entreno +\nCV Completo", "Inferencia\n.joblib Caché"], [1299, 115], color=[AMBER, EMERALD], width=0.52)
+    b3 = ax.bar(["Entreno +\nCV Completo", "Inferencia\n.joblib Caché"], [1299, 115], color=[SLATE_LIGHT, COBALT], width=0.52)
     ax.set_title("(c) Latencia Endpoint ML", fontsize=9.3, fontweight="bold", color=SLATE_900, pad=8)
     ax.set_ylabel("Tiempo de respuesta (ms)", fontsize=8.3, color=SLATE_700)
     ax.set_ylim(0, 1550)
-    ax.grid(axis="y", linestyle="--", alpha=0.4, color=BORDER)
+    ax.grid(axis="y", linestyle="--", alpha=0.45, color=BORDER)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
     for rect, lbl in zip(b3, ["1,299 ms", "~115 ms\n(-91.1%)"]):
@@ -368,4 +351,4 @@ if __name__ == "__main__":
     build_fig2_ml_pipeline()
     build_fig3_forecast_plot()
     build_fig4_benchmarks()
-    print("\nALL FIGURES GENERATED CLEANLY.")
+    print("\nALL MONOCHROMATIC BLUE FIGURES GENERATED CLEANLY.")

@@ -95,9 +95,9 @@ export async function createBinding(modelId, sensorId, ifcGlobalId, coordinates 
   const res = await fetch(`${API_BASE}/admin/bindings`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ 
-      model_id: modelId, 
-      sensor_id: sensorId, 
+    body: JSON.stringify({
+      model_id: modelId,
+      sensor_id: sensorId,
       ifc_global_id: ifcGlobalId,
       coordinates: coordinates
     })
@@ -222,7 +222,7 @@ export async function fetchNetworkInfo() {
   try {
     const res = await fetch(`${API_BASE}/system/network-info`);
     if (res.ok) return await res.json();
-  } catch (e) {}
+  } catch (e) { }
   return { local_ip: 'localhost', phone_url: window.location.origin };
 }
 

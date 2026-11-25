@@ -23,5 +23,5 @@
   <line x1="32" y1="33" x2="32" y2="50" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="1.2"/>
   <circle cx="32" cy="24" r="3.4" fill="#0284C7" stroke="#FFFFFF" stroke-width="1.4"/>
   <path d="M44 14 A 9 9 0 0 1 51 21" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round"/>
-  <circle cx="32" cy="15" r="2.6" fill="#D2070F" stroke="#FFFFFF" stroke-width="1.1"/>
+  <circle cx="32" cy="15" r="2.6" fill="#1D4ED8" stroke="#FFFFFF" stroke-width="1.1"/>
 </svg>

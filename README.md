@@ -65,6 +65,7 @@ npm --prefix prototipo\frontend run build
 
 - `Paper_Gemelo_Digital_BIM_IoT_UCuenca.md` / `paper_gemelo_digital_ucuenca.tex` / `paper_gemelo_digital_ucuenca.pdf`: Artículo científico IEEE.
 - `DOCUMENTO_DISENO_SOFTWARE_SDD_COMPLETO.md`: Especificación de Diseño de Software (SDD).
+- `docs/INFORME_DECLARACION_IA_Y_TRAZABILIDAD_SDD.md`: Declaración editorial de uso de IA generativa y protocolo de prompts técnicos bajo SDD.
 - `MANUAL_SISTEMA_COMPLETO_BIM_IOT.md`: Manual técnico y de operación.
 - `prototipo/GUIA_MOTOR_PREDICTIVO_Y_MACHINE_LEARNING.md`: Guía matemática del motor ML y Conformal Prediction.
 
