@@ -14,6 +14,7 @@ Simula el comportamiento exacto y físico de un nodo en la edificación:
 import os
 import time
 import json
+import math
 import random
 import threading
 import sys
@@ -36,6 +37,8 @@ state = {
     "temperature": 22.0,
     "humidity": 55.0,
     "occupancy": 3,
+    "co2": 460.0,
+    "lux": 340.0,
     "light_1_status": True,
     "light_2_status": False,
     "light_3_status": False,
@@ -69,6 +72,8 @@ def publish_telemetry():
             "temperature": round(state["temperature"], 2),
             "humidity": round(state["humidity"], 1),
             "occupancy": state["occupancy"],
+            "co2": round(state["co2"], 0),
+            "lux": round(state["lux"], 0),
             "room_empty": (state["occupancy"] == 0),
             "light_1_status": state["light_1_status"],
             "light_2_status": state["light_2_status"],
@@ -220,6 +225,16 @@ def simulation_loop():
             # 5. Dinámica de humedad relativa correlacionada
             hum_noise = random.uniform(-0.1, 0.1)
             state["humidity"] = max(45.0, min(75.0, state["humidity"] - (dT * 0.5) + hum_noise))
+
+            # 5b. Dinámica física de CO2 (ppm) e Iluminancia (lux)
+            lights_on = int(state["light_1_status"]) + int(state["light_2_status"]) + int(state["light_3_status"])
+            co2_target = max(400.0, 415.0 + state["occupancy"] * 58.0 - vent_factor * 140.0)
+            state["co2"] = max(390.0, min(1800.0, state["co2"] + 0.04 * (co2_target - state["co2"]) + random.uniform(-1.5, 1.5)))
+
+            local_h = (time.localtime().tm_hour + time.localtime().tm_min / 60.0)
+            daylight_lux = max(40.0, 260.0 * math.sin((local_h - 6.0) * math.pi / 12.0)) if 6.0 <= local_h <= 18.0 else 35.0
+            lux_target = daylight_lux + lights_on * 85.0
+            state["lux"] = max(20.0, min(1200.0, state["lux"] + 0.12 * (lux_target - state["lux"]) + random.uniform(-2.0, 2.0)))
 
             # 6. Variación esporádica de ocupación cada 15 ciclos (~30s)
             if counter % 15 == 0:

@@ -325,10 +325,11 @@ export async function fetchAnalyticsSensors() {
   return res.json();
 }
 
-export async function fetchAnalyticsHistory(sensorCode, metricKey = null, timeRange = '24h') {
+export async function fetchAnalyticsHistory(sensorCode, metricKey = null, timeRange = '24h', resample = null) {
   const params = new URLSearchParams();
   if (metricKey) params.append('metric_key', metricKey);
   if (timeRange) params.append('time_range', timeRange);
+  if (resample) params.append('resample', resample);
   const url = `${API_BASE}/analytics/history/${encodeURIComponent(sensorCode)}?${params.toString()}`;
   const res = await fetch(url);
   if (!res.ok) {

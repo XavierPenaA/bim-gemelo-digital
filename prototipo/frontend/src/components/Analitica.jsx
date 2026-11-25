@@ -5,25 +5,73 @@ import {
 } from '../services/api';
 import { normalizeCommands } from '../utils/commandHelper';
 import { 
-  BarChart2, TrendingUp, RefreshCw, Calendar, Download, 
-  Trash2, Plus, Clock, Activity, Thermometer, Wind, Users, Zap,
-  Gauge, LayoutGrid, CheckCircle2, AlertTriangle, Lightbulb, Bell, 
-  Sliders, Eye, SlidersHorizontal, Settings2, Power, Layers,
-  Sparkles, Wand2, HelpCircle, Edit3, X, Check, Brain, Shield, Target
+  BarChart2, TrendingUp, RefreshCw, ChevronDown, ChevronUp,
+  Trash2, Plus, Gauge, LayoutGrid, CheckCircle2, AlertTriangle,
+  Bell, Sliders, Settings2, Power, Layers,
+  Sparkles, Wand2, Edit3, X, Check, Brain, Shield, Target
 } from 'lucide-react';
 
-export default function Analitica() {
+// Utilidad de escalas limpias y redondeadas (regla de diseño de dashboards)
+function computeNiceTicks(rawMin, rawMax, targetCount = 5) {
+  let min = Number.isFinite(rawMin) ? rawMin : 0;
+  let max = Number.isFinite(rawMax) ? rawMax : 10;
+  if (Math.abs(max - min) < 1e-6) {
+    const pad = Math.max(1, Math.abs(min) * 0.1 || 1);
+    min -= pad;
+    max += pad;
+  }
+  const span = max - min;
+  const roughStep = span / Math.max(2, targetCount - 1);
+  const mag = Math.pow(10, Math.floor(Math.log10(roughStep)));
+  const norm = roughStep / mag;
+  let stepFrac = 1;
+  if (norm > 5) stepFrac = 10;
+  else if (norm > 2.5) stepFrac = 5;
+  else if (norm > 1.2) stepFrac = 2;
+  const step = stepFrac * mag;
+  const niceMin = Math.floor(min / step) * step;
+  const niceMax = Math.ceil(max / step) * step;
+  const ticks = [];
+  for (let v = niceMin; v <= niceMax + step * 0.001; v += step) {
+    ticks.push(Number(v.toFixed(step < 1 ? 1 : 0)));
+  }
+  return { niceMin, niceMax, ticks };
+}
+
+function formatLocalHHMM(isoStr) {
+  if (!isoStr) return '--:--';
+  const clean = isoStr.endsWith('Z') || isoStr.includes('+') ? isoStr : `${isoStr}Z`;
+  const d = new Date(clean);
+  if (isNaN(d.getTime())) return isoStr.substring(11, 16) || '--:--';
+  return d.toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit', hour12: false });
+}
+
+function getMetricPresetConfig(metricKey, unit = '') {
+  const mk = (metricKey || '').toLowerCase();
+  if (mk.includes('temp')) return { minVal: 10, maxVal: 38, threshold: 27, unit: unit || '°C', widgetType: 'gauge', label: 'Temperatura' };
+  if (mk.includes('hum') || mk === 'rh') return { minVal: 20, maxVal: 95, threshold: 75, unit: unit || '%', widgetType: 'kpi', label: 'Humedad Relativa' };
+  if (mk.includes('co2')) return { minVal: 350, maxVal: 2000, threshold: 1000, unit: unit || 'ppm', widgetType: 'chart', label: 'CO2 Interior' };
+  if (mk.includes('lux')) return { minVal: 0, maxVal: 1000, threshold: 750, unit: unit || 'lux', widgetType: 'kpi', label: 'Iluminación' };
+  if (mk.includes('occ') || mk.includes('person')) return { minVal: 0, maxVal: 30, threshold: 20, unit: unit || 'personas', widgetType: 'kpi', label: 'Ocupación' };
+  if (mk.includes('open_pct') || mk.includes('vent')) return { minVal: 0, maxVal: 100, threshold: 80, unit: unit || '%', widgetType: 'kpi', label: 'Ventilación' };
+  if (mk.includes('power_w') || mk.includes('watt')) return { minVal: 0, maxVal: 80000, threshold: 65000, unit: unit || 'W', widgetType: 'gauge', label: 'Potencia Solar' };
+  if (mk.includes('power') || mk.includes('kw')) return { minVal: 0, maxVal: 80, threshold: 65, unit: unit || 'kW', widgetType: 'gauge', label: 'Potencia Activa' };
+  return { minVal: 0, maxVal: 100, threshold: 80, unit: unit || '', widgetType: 'kpi', label: metricKey };
+}
+
+export default function Analitica({ initialFocus = null }) {
   const [sensors, setSensors] = useState([]);
   const [widgets, setWidgets] = useState(() => {
     try {
-      const saved = localStorage.getItem('bim_iot_tb_widgets_v3');
+      const saved = localStorage.getItem('bim_iot_tb_widgets_v4');
       if (saved) return JSON.parse(saved);
     } catch (e) {}
-    return []; // Cero hardcodeo: inicia limpio si no hay configuración guardada
+    return [];
   });
 
-  const [autoRefreshRate, setAutoRefreshRate] = useState(3000); // 3s
+  const [autoRefreshRate, setAutoRefreshRate] = useState(5000);
   const [globalTimeRange, setGlobalTimeRange] = useState('24h');
+  const [activePreset, setActivePreset] = useState('integral');
   
   // Modales
   const [showAddModal, setShowAddModal] = useState(false);
@@ -36,6 +84,7 @@ export default function Analitica() {
   const [newWidgetSensor, setNewWidgetSensor] = useState('');
   const [newWidgetMetric, setNewWidgetMetric] = useState('');
   const [newWidgetTitle, setNewWidgetTitle] = useState('');
+  const [manualMetricMode, setManualMetricMode] = useState(false);
 
   // 1. Cargar catálogo real de sensores desde la base de datos
   useEffect(() => {
@@ -45,9 +94,37 @@ export default function Analitica() {
   // 2. Persistir widgets en localStorage
   useEffect(() => {
     try {
-      localStorage.setItem('bim_iot_tb_widgets_v3', JSON.stringify(widgets));
+      localStorage.setItem('bim_iot_tb_widgets_v4', JSON.stringify(widgets));
     } catch (e) {}
   }, [widgets]);
+
+  // 3. Reaccionar cuando se solicita enfocar un sensor desde Monitor 3D o Ctrl+K
+  useEffect(() => {
+    if (!initialFocus?.sensorCode || sensors.length === 0) return;
+    const targetS = sensors.find(s => s.sensor_code === initialFocus.sensorCode);
+    if (!targetS) return;
+    const continuous = (targetS.metrics_detail || []).filter(d => !d.is_boolean);
+    const chosenMetric = initialFocus.metricKey || continuous[0]?.key || targetS.metrics?.[0] || 'value';
+
+    setWidgets(prev => {
+      const hasForecast = prev.some(w => w.type === 'forecast');
+      if (hasForecast) {
+        return prev.map(w => w.type === 'forecast'
+          ? { ...w, sensorCode: targetS.sensor_code, metricKey: chosenMetric, focusTick: initialFocus.ts }
+          : w
+        );
+      }
+      return [{
+        id: `w_forecast_${targetS.sensor_code}_${Date.now()}`,
+        type: 'forecast',
+        sensorCode: targetS.sensor_code,
+        metricKey: chosenMetric,
+        title: `Gemelo Predictivo ML — ${chosenMetric} (${targetS.sensor_code})`,
+        horizonHours: 6,
+        focusTick: initialFocus.ts
+      }, ...prev];
+    });
+  }, [initialFocus, sensors]);
 
   const loadSensors = async () => {
     try {
@@ -55,7 +132,6 @@ export default function Analitica() {
       const validSensors = data || [];
       setSensors(validSensors);
 
-      // Si los sensores fueron borrados en la BD, limpiar widgets huérfanos que apuntan a la nada
       if (validSensors.length === 0) {
         setWidgets(prev => prev.filter(w => w.type === 'table'));
       } else {
@@ -64,9 +140,12 @@ export default function Analitica() {
       }
 
       if (validSensors.length > 0 && !newWidgetSensor) {
-        setNewWidgetSensor(validSensors[0].sensor_code);
-        setNewWidgetMetric(validSensors[0].metrics?.[0] || 'value');
-        setNewWidgetTitle(`${validSensors[0].sensor_code}`);
+        const firstS = validSensors[0];
+        const firstContinuous = (firstS.metrics_detail || []).find(d => !d.is_boolean);
+        const defMetric = firstContinuous?.key || firstS.metrics?.[0] || 'value';
+        setNewWidgetSensor(firstS.sensor_code);
+        setNewWidgetMetric(defMetric);
+        setNewWidgetTitle(`${firstS.sensor_code} — ${firstContinuous?.label || defMetric}`);
       }
     } catch (err) {
       console.error("Error cargando sensores en analítica:", err);
@@ -75,28 +154,33 @@ export default function Analitica() {
 
   const handleSensorSelect = (code) => {
     setNewWidgetSensor(code);
+    setManualMetricMode(false);
     const s = sensors.find(item => item.sensor_code === code);
-    const metric = s?.metrics?.[0] || 'value';
+    const firstCont = (s?.metrics_detail || []).find(d => !d.is_boolean);
+    const metric = firstCont?.key || s?.metrics?.[0] || 'value';
     setNewWidgetMetric(metric);
-    setNewWidgetTitle(`${s?.name || code} - ${metric}`);
+    setNewWidgetTitle(`${s?.sensor_code || code} — ${firstCont?.label || metric}`);
   };
 
   const handleAddWidgetManual = (e) => {
     e.preventDefault();
     const id = `w_${newWidgetType}_${Date.now()}`;
     const selectedS = sensors.find(s => s.sensor_code === newWidgetSensor);
+    const detail = (selectedS?.metrics_detail || []).find(d => d.key === newWidgetMetric);
+    const presetCfg = getMetricPresetConfig(newWidgetMetric, detail?.unit || selectedS?.unit || '');
 
     const newW = {
       id,
       type: newWidgetType,
       sensorCode: newWidgetSensor || (sensors[0]?.sensor_code || 'SENS'),
       metricKey: newWidgetMetric || 'value',
-      title: newWidgetTitle.trim() || `${newWidgetType.toUpperCase()} - ${newWidgetSensor}`,
+      title: newWidgetTitle.trim() || `${selectedS?.sensor_code} — ${presetCfg.label}`,
       timeRange: globalTimeRange,
-      unit: selectedS?.unit || '',
-      minVal: newWidgetType === 'gauge' ? 0 : undefined,
-      maxVal: newWidgetType === 'gauge' ? (selectedS?.type === 'Clima' ? 50 : 100) : undefined,
-      threshold: newWidgetType === 'gauge' ? 30 : undefined
+      horizonHours: newWidgetType === 'forecast' ? 6 : undefined,
+      unit: presetCfg.unit,
+      minVal: newWidgetType === 'gauge' ? presetCfg.minVal : undefined,
+      maxVal: newWidgetType === 'gauge' ? presetCfg.maxVal : undefined,
+      threshold: newWidgetType === 'gauge' ? presetCfg.threshold : undefined
     };
 
     setWidgets(prev => [...prev, newW]);
@@ -118,133 +202,153 @@ export default function Analitica() {
     }
   };
 
-  // Motor de Auto-Generación Inteligente basado en los sensores reales de la BD
-  const autoGenerateOptimalDashboard = () => {
+  // Motor de Auto-Generación Multi-Métrica Inteligente basado en metadata real de la BD
+  const autoGenerateOptimalDashboard = (preset = 'integral') => {
     if (sensors.length === 0) {
-      alert("No hay sensores registrados en la base de datos. Agrégalos en Administración > Descubrimiento IoT o enciende el simulador.");
+      alert("No hay sensores registrados en la base de datos. Agrégalos en Administración > Sensores IoT o enciende el simulador.");
       return;
     }
 
+    setActivePreset(preset);
     const generated = [];
-    const usedSensors = new Set();
+    const nowStamp = Date.now();
 
-    sensors.forEach((s, idx) => {
-      usedSensors.add(s.sensor_code);
-      const isClima = s.type === 'Clima';
-      const isSolar = s.type === 'Solar' || s.type === 'Eléctrico';
-      const isOcup = s.type === 'Ocupación';
-      const isActuator = s.type === 'Actuador' || s.sensor_code.includes('AULA');
-
-      if (isClima && (s.unit.includes('°C') || s.metrics?.includes('temperature'))) {
-        generated.push({
-          id: `w_gauge_${s.sensor_code}_${Date.now()}_${idx}`,
-          type: 'gauge',
-          sensorCode: s.sensor_code,
-          metricKey: s.metrics?.[0] || 'temperature',
-          title: `Medidor Térmico (${s.name || s.sensor_code})`,
-          minVal: 0,
-          maxVal: 50,
-          threshold: 28,
-          unit: s.unit || '°C'
-        });
-        generated.push({
-          id: `w_chart_${s.sensor_code}_${Date.now()}_${idx}`,
-          type: 'chart',
-          sensorCode: s.sensor_code,
-          metricKey: s.metrics?.[0] || 'temperature',
-          title: `Curva Temporal (${s.name || s.sensor_code})`,
-          timeRange: '24h',
-          unit: s.unit || '°C'
-        });
-      } else if (isClima && (s.unit.includes('%') || s.metrics?.includes('humidity'))) {
-        generated.push({
-          id: `w_kpi_${s.sensor_code}_${Date.now()}_${idx}`,
-          type: 'kpi',
-          sensorCode: s.sensor_code,
-          metricKey: s.metrics?.[0] || 'humidity',
-          title: `Humedad (${s.name || s.sensor_code})`,
-          unit: s.unit || '%'
-        });
-      } else if (isOcup) {
-        generated.push({
-          id: `w_kpi_${s.sensor_code}_${Date.now()}_${idx}`,
-          type: 'kpi',
-          sensorCode: s.sensor_code,
-          metricKey: s.metrics?.[0] || 'occupancy',
-          title: `Conteo de Ocupación (${s.name || s.sensor_code})`,
-          unit: 'personas'
-        });
-      } else if (isSolar) {
-        generated.push({
-          id: `w_gauge_${s.sensor_code}_${Date.now()}_${idx}`,
-          type: 'gauge',
-          sensorCode: s.sensor_code,
-          metricKey: s.metrics?.[0] || 'value',
-          title: `Potencia Solar (${s.name || s.sensor_code})`,
-          minVal: 0,
-          maxVal: 15,
-          threshold: 12,
-          unit: s.unit || 'kW'
-        });
-        generated.push({
-          id: `w_chart_${s.sensor_code}_${Date.now()}_${idx}`,
-          type: 'chart',
-          sensorCode: s.sensor_code,
-          metricKey: s.metrics?.[0] || 'value',
-          title: `Generación Solar (${s.name || s.sensor_code})`,
-          timeRange: '24h',
-          unit: s.unit || 'kW'
-        });
-      } else {
-        generated.push({
-          id: `w_kpi_${s.sensor_code}_${Date.now()}_${idx}`,
-          type: 'kpi',
-          sensorCode: s.sensor_code,
-          metricKey: s.metrics?.[0] || 'value',
-          title: s.name || s.sensor_code,
-          unit: s.unit || ''
-        });
+    const getContinuousDetails = (s) => {
+      if (Array.isArray(s.metrics_detail) && s.metrics_detail.length > 0) {
+        const cont = s.metrics_detail.filter(d => !d.is_boolean);
+        return cont.length > 0 ? cont : [s.metrics_detail[0]];
       }
+      const list = (s.metrics || ['value']).filter(m => !m.endsWith('_status') && !['main_state', 'servo_open', 'room_empty'].includes(m));
+      const keys = list.length > 0 ? list : [s.metrics?.[0] || 'value'];
+      return keys.map(k => ({ key: k, ...getMetricPresetConfig(k, s.unit || '') }));
+    };
+
+    // 1. Selección de sensor y métrica líder para el Gemelo Predictivo ML
+    let leadSensor = sensors.find(s => getContinuousDetails(s).some(d => d.key === 'temperature')) || sensors[0];
+    let leadDetail = getContinuousDetails(leadSensor)[0];
+    if (preset === 'energia') {
+      const solarS = sensors.find(s => getContinuousDetails(s).some(d => d.key.includes('power') || d.key.includes('watt')));
+      if (solarS) {
+        leadSensor = solarS;
+        leadDetail = getContinuousDetails(solarS).find(d => d.key.includes('power') || d.key.includes('watt')) || getContinuousDetails(solarS)[0];
+      }
+    }
+
+    if (leadSensor && leadDetail) {
+      generated.push({
+        id: `w_forecast_${leadSensor.sensor_code}_${nowStamp}`,
+        type: 'forecast',
+        sensorCode: leadSensor.sensor_code,
+        metricKey: leadDetail.key,
+        title: `Gemelo Predictivo ML — ${leadDetail.label || leadDetail.key}`,
+        horizonHours: 6,
+        unit: leadDetail.unit || leadSensor.unit || ''
+      });
+    }
+
+    // 2. Generar tarjetas KPI y gráficos según preset para CADA variable continua descubierta
+    let kpiCount = 0;
+    const chartCandidates = [];
+
+    sensors.forEach((s, sIdx) => {
+      const details = getContinuousDetails(s);
+      details.forEach((d, dIdx) => {
+        const mk = d.key;
+        const cfg = getMetricPresetConfig(mk, d.unit || '');
+        const isConfort = mk.includes('temp') || mk.includes('hum') || mk.includes('co2') || mk.includes('lux') || mk.includes('occ') || mk.includes('open_pct');
+        const isEnergy = mk.includes('power') || mk.includes('watt') || mk.includes('volt') || mk.includes('curr') || mk.includes('energy') || s.type === 'Solar';
+
+        if (preset === 'confort' && !isConfort) return;
+        if (preset === 'energia' && !isEnergy && !mk.includes('open_pct')) return;
+
+        // Si es preset predictivo, enfocar solo 3 KPIs + 2 pronósticos adicionales
+        if (preset === 'predictivo') {
+          if (kpiCount < 4) {
+            generated.push({
+              id: `w_kpi_${s.sensor_code}_${mk}_${nowStamp}_${sIdx}_${dIdx}`,
+              type: 'kpi',
+              sensorCode: s.sensor_code,
+              metricKey: mk,
+              title: `${cfg.label} (${s.sensor_code})`,
+              unit: cfg.unit
+            });
+            kpiCount++;
+          }
+          if (!(s.sensor_code === leadSensor?.sensor_code && mk === leadDetail?.key) && (mk === 'humidity' || mk === 'co2' || mk.includes('power')) && chartCandidates.length < 2) {
+            chartCandidates.push({ s, mk, cfg, isForecast: true });
+          }
+          return;
+        }
+
+        // KPI / Gauge para todas las variables continuas (hasta 8 KPIs para mantener balance visual)
+        if ((mk === 'temperature' || mk.includes('power')) && sIdx === 0 && dIdx === 0 && preset !== 'confort') {
+          generated.push({
+            id: `w_gauge_${s.sensor_code}_${mk}_${nowStamp}_${sIdx}_${dIdx}`,
+            type: 'gauge',
+            sensorCode: s.sensor_code,
+            metricKey: mk,
+            title: `${cfg.label} (${s.sensor_code})`,
+            minVal: cfg.minVal,
+            maxVal: cfg.maxVal,
+            threshold: cfg.threshold,
+            unit: cfg.unit
+          });
+        } else if (kpiCount < 8) {
+          generated.push({
+            id: `w_kpi_${s.sensor_code}_${mk}_${nowStamp}_${sIdx}_${dIdx}`,
+            type: 'kpi',
+            sensorCode: s.sensor_code,
+            metricKey: mk,
+            title: `${cfg.label} (${s.sensor_code})`,
+            unit: cfg.unit
+          });
+          kpiCount++;
+        }
+
+        // Curvas temporales clave (Evitar saturar el grid: máximo 2 curvas históricas complementarias)
+        if (['temperature', 'humidity', 'co2', 'total_power_w', 'power_kw'].includes(mk) && chartCandidates.length < 2) {
+          chartCandidates.push({ s, mk, cfg, isForecast: false });
+        }
+      });
     });
 
-    // Añadir panel de control si hay sensores tipo actuador o nodo de aula
-    const hasActuators = sensors.some(s => s.type === 'Actuador' || s.sensor_code.includes('AULA'));
-    if (hasActuators) {
-      const targetS = sensors.find(s => s.sensor_code.includes('AULA')) || sensors[0];
+    chartCandidates.forEach((item, idx) => {
       generated.push({
-        id: `w_actuators_${Date.now()}`,
-        type: 'actuators',
-        sensorCode: targetS.sensor_code,
-        title: `Control de Actuadores (${targetS.sensor_code})`
+        id: `w_${item.isForecast ? 'forecast' : 'chart'}_${item.s.sensor_code}_${item.mk}_${nowStamp}_${idx}`,
+        type: item.isForecast ? 'forecast' : 'chart',
+        sensorCode: item.s.sensor_code,
+        metricKey: item.mk,
+        title: item.isForecast
+          ? `Proyección ML — ${item.cfg.label} (${item.s.sensor_code})`
+          : `Evolución Temporal: ${item.cfg.label}`,
+        timeRange: '6h',
+        horizonHours: item.isForecast ? 6 : undefined,
+        unit: item.cfg.unit
       });
+    });
+
+    // 3. Panel de control bidireccional para actuadores
+    if (preset === 'integral' || preset === 'energia' || preset === 'confort') {
+      const actSensor = sensors.find(s => s.is_actuator || s.sensor_code.includes('AULA'));
+      if (actSensor) {
+        generated.push({
+          id: `w_actuators_${nowStamp}`,
+          type: 'actuators',
+          sensorCode: actSensor.sensor_code,
+          title: `Control Bidireccional (${actSensor.sensor_code})`
+        });
+      }
     }
 
-    // Añadir Widget Predictivo ML del Gemelo Digital para el primer sensor con métricas continuas
-    const forecastSensor = sensors.find(s => s.metrics && s.metrics.length > 0) || sensors[0];
-    if (forecastSensor) {
-      const fMetric = (forecastSensor.metrics || ['value']).find(m => 
-        ['temperature', 'humidity', 'co2', 'power', 'lux', 'pressure', 'voltage', 'current', 'value'].includes(m)
-      ) || forecastSensor.metrics?.[0] || 'value';
-      generated.push({
-        id: `w_forecast_${forecastSensor.sensor_code}_${Date.now()}`,
-        type: 'forecast',
-        sensorCode: forecastSensor.sensor_code,
-        metricKey: fMetric,
-        title: `Gemelo Predictivo ML — ${fMetric} (${forecastSensor.sensor_code})`,
-        horizonHours: 6,
-        unit: forecastSensor.unit || ''
-      });
-    }
-
-    // Añadir tabla general en vivo
+    // 4. Monitor multi-métrica en vivo
     generated.push({
-      id: `w_table_${Date.now()}`,
+      id: `w_table_${nowStamp}`,
       type: 'table',
-      title: 'Monitor de Telemetría en Vivo'
+      title: 'Inventario de Variables & Estado en Vivo'
     });
 
     setWidgets(generated);
-    setNotification(`Tablero auto-generado dinámicamente con ${generated.length} widgets a partir de tus ${sensors.length} sensores activos.`);
+    setNotification(`Tablero (${preset.toUpperCase()}) generado con ${generated.length} widgets cubriendo variables continuas y actuadores reales.`);
     setTimeout(() => setNotification(null), 5000);
   };
 
@@ -510,9 +614,10 @@ export default function Analitica() {
         </div>
       </div>
 
-      {/* Barra de Asistente IA Local / Zero-Token SLM Dashboard Generator */}
+      {/* Barra de Asistente IA Local + Presets Multi-Métrica */}
       <AIDashboardPromptBar 
         sensors={sensors}
+        activePreset={activePreset}
         onGenerate={handleAIPromptSubmit}
         onAutoGenerate={autoGenerateOptimalDashboard}
       />
@@ -526,30 +631,42 @@ export default function Analitica() {
 
       {/* Grid de Widgets (Sin Hardcodeo) */}
       {widgets.length === 0 ? (
-        <div className="p-12 text-center bg-white rounded-2xl border-2 border-dashed border-border text-text-muted flex flex-col items-center justify-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-surface-alt border border-border flex items-center justify-center text-slate-400">
-            <LayoutGrid size={28} />
+        <div className="p-10 text-center bg-white rounded-2xl border border-dashed border-border text-text-muted flex flex-col items-center justify-center space-y-3">
+          <div className="w-12 h-12 rounded-2xl bg-surface-alt border border-border flex items-center justify-center text-uc-blue">
+            <LayoutGrid size={26} />
           </div>
           <div>
-            <h3 className="font-bold text-sm text-text">Tablero Limpio y Personalizable</h3>
+            <h3 className="font-bold text-sm text-text">Tablero Dinámico Multi-Métrica</h3>
             <p className="text-xs text-text-secondary max-w-md mx-auto mt-1">
-              No hay widgets estáticos ni datos hardcodeados. Utiliza el asistente de IA local o agrega manualmente tus widgets para monitorear exactamente lo que necesitas.
+              Genera automáticamente indicadores, curvas y pronósticos para todas las variables continuas detectadas en la base de datos.
             </p>
           </div>
-          <div className="flex flex-wrap gap-2 pt-2">
+          <div className="flex flex-wrap justify-center gap-2 pt-2">
             <button
-              onClick={autoGenerateOptimalDashboard}
-              className="px-4 py-2 bg-uc-blue text-white rounded-xl text-xs font-bold shadow-xs hover:bg-uc-blue-dark flex items-center gap-2 transition cursor-pointer"
+              onClick={() => autoGenerateOptimalDashboard('integral')}
+              className="px-4 py-2 bg-uc-blue text-white rounded-xl text-xs font-bold shadow-xs hover:bg-blue-900 flex items-center gap-2 transition cursor-pointer"
             >
               <Wand2 size={15} />
-              <span>Auto-Generar Tablero con Sensores Activos</span>
+              <span>Generar Tablero Integral Campus</span>
+            </button>
+            <button
+              onClick={() => autoGenerateOptimalDashboard('confort')}
+              className="px-3.5 py-2 bg-surface-alt border border-border text-text rounded-xl text-xs font-semibold hover:bg-white transition cursor-pointer"
+            >
+              Confort & IAQ
+            </button>
+            <button
+              onClick={() => autoGenerateOptimalDashboard('energia')}
+              className="px-3.5 py-2 bg-surface-alt border border-border text-text rounded-xl text-xs font-semibold hover:bg-white transition cursor-pointer"
+            >
+              Energía & Actuadores
             </button>
             <button
               onClick={() => setShowAddModal(true)}
-              className="px-4 py-2 bg-surface-alt border border-border text-text rounded-xl text-xs font-bold hover:bg-white flex items-center gap-2 transition cursor-pointer"
+              className="px-3.5 py-2 bg-surface-alt border border-border text-text rounded-xl text-xs font-semibold hover:bg-white flex items-center gap-1.5 transition cursor-pointer"
             >
-              <Plus size={15} />
-              <span>Agregar Widget Manualmente</span>
+              <Plus size={14} />
+              <span>Widget Manual</span>
             </button>
           </div>
         </div>
@@ -618,6 +735,26 @@ export default function Analitica() {
                   <WidgetLiveTable 
                     widget={w} 
                     sensors={sensors}
+                    onPredictMetric={(sCode, mKey) => {
+                      setWidgets(prev => {
+                        const hasFc = prev.some(x => x.type === 'forecast');
+                        if (hasFc) {
+                          return prev.map(x => x.type === 'forecast'
+                            ? { ...x, sensorCode: sCode, metricKey: mKey, focusTick: Date.now() }
+                            : x
+                          );
+                        }
+                        return [{
+                          id: `w_forecast_${sCode}_${Date.now()}`,
+                          type: 'forecast',
+                          sensorCode: sCode,
+                          metricKey: mKey,
+                          title: `Gemelo Predictivo ML — ${mKey} (${sCode})`,
+                          horizonHours: 6,
+                          focusTick: Date.now()
+                        }, ...prev];
+                      });
+                    }}
                     onRemove={() => handleRemoveWidget(w.id)} 
                   />
                 </div>
@@ -629,7 +766,10 @@ export default function Analitica() {
       )}
 
       {/* Modal para Agregar Nuevo Widget Manualmente */}
-      {showAddModal && (
+      {showAddModal && (() => {
+        const selectedSObj = sensors.find(s => s.sensor_code === newWidgetSensor);
+        const modalDetails = selectedSObj?.metrics_detail || (selectedSObj?.metrics || ['value']).map(m => ({ key: m, label: m, unit: selectedSObj?.unit || '', count: 0, is_boolean: false }));
+        return (
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl border border-border shadow-2xl w-full max-w-md overflow-hidden animate-fadeIn">
             <div className="p-4 bg-uc-blue text-white flex justify-between items-center">
@@ -696,15 +836,43 @@ export default function Analitica() {
 
               {newWidgetType !== 'actuators' && newWidgetType !== 'table' && (
                 <div>
-                  <label className="font-bold text-text block mb-1">Variable de Telemetría:</label>
-                  <input
-                    type="text"
-                    value={newWidgetMetric}
-                    onChange={e => setNewWidgetMetric(e.target.value)}
-                    placeholder="temperature, humidity, value..."
-                    className="w-full p-2 bg-surface-alt border border-border rounded-xl font-mono"
-                    required
-                  />
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="font-bold text-text">Variable de Telemetría:</label>
+                    <button
+                      type="button"
+                      onClick={() => setManualMetricMode(!manualMetricMode)}
+                      className="text-[10px] text-uc-blue hover:underline font-semibold"
+                    >
+                      {manualMetricMode ? 'Elegir de lista' : 'Escribir clave manual'}
+                    </button>
+                  </div>
+                  {!manualMetricMode ? (
+                    <select
+                      value={newWidgetMetric}
+                      onChange={e => {
+                        const mk = e.target.value;
+                        setNewWidgetMetric(mk);
+                        const d = modalDetails.find(x => x.key === mk);
+                        setNewWidgetTitle(`${newWidgetSensor} — ${d?.label || mk}`);
+                      }}
+                      className="w-full p-2 bg-surface-alt border border-border rounded-xl font-mono text-text"
+                    >
+                      {modalDetails.map(d => (
+                        <option key={d.key} value={d.key}>
+                          {d.label} ({d.key}){d.unit ? ` — ${d.unit}` : ''}{d.count ? ` · ${d.count} reg.` : ''}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      type="text"
+                      value={newWidgetMetric}
+                      onChange={e => setNewWidgetMetric(e.target.value)}
+                      placeholder="temperature, humidity, co2, lux, total_power_w..."
+                      className="w-full p-2 bg-surface-alt border border-border rounded-xl font-mono"
+                      required
+                    />
+                  )}
                 </div>
               )}
 
@@ -714,7 +882,7 @@ export default function Analitica() {
                   type="text"
                   value={newWidgetTitle}
                   onChange={e => setNewWidgetTitle(e.target.value)}
-                  placeholder="Ej: Medidor de Temperatura Aula 101"
+                  placeholder="Ej: Temperatura Aula 101"
                   className="w-full p-2 bg-surface-alt border border-border rounded-xl font-medium"
                   required
                 />
@@ -739,7 +907,8 @@ export default function Analitica() {
             </form>
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {/* Modal para Editar Widget Existente In-Place */}
       {editingWidget && (
@@ -758,7 +927,7 @@ export default function Analitica() {
 // -------------------------------------------------------------
 // COMPONENTE: ASISTENTE DE PROMPT CON IA LOCAL (ZERO-TOKEN SLM)
 // -------------------------------------------------------------
-function AIDashboardPromptBar({ sensors, onGenerate, onAutoGenerate }) {
+function AIDashboardPromptBar({ sensors, activePreset, onGenerate, onAutoGenerate }) {
   const [promptText, setPromptText] = useState('');
 
   const handleSubmit = (e) => {
@@ -767,40 +936,57 @@ function AIDashboardPromptBar({ sensors, onGenerate, onAutoGenerate }) {
     onGenerate(promptText);
   };
 
+  const presets = [
+    { id: 'integral', label: 'Integral Campus' },
+    { id: 'confort', label: 'Confort & IAQ' },
+    { id: 'energia', label: 'Energía & Control' },
+    { id: 'predictivo', label: 'Laboratorio ML' },
+  ];
+
   const suggestions = [
     "Medidor radial y curva de temperatura",
-    "Monitoreo de energía y actuadores de luz",
-    "Tarjetas de humedad y conteo de personas",
+    "CO2, iluminación y humedad del aula",
+    "Energía solar y actuadores de luz",
     "Tablero completo de todos los sensores"
   ];
 
   return (
     <div className="bg-white p-4 rounded-xl text-text shadow-xs border border-border space-y-3">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-2.5">
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center text-uc-blue shrink-0">
             <Sparkles size={16} />
           </div>
           <div>
-            <h3 className="font-semibold text-xs text-text flex items-center gap-1.5">
-              <span>Asistente de Tableros en Lenguaje Natural</span>
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-50 text-uc-blue font-mono border border-blue-200">
-                NLU Local / Procesamiento Semántico
+            <h3 className="font-semibold text-xs text-text flex items-center gap-2 flex-wrap">
+              <span>Generador de Tableros & Asistente NLU</span>
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-surface-alt text-text-secondary font-mono border border-border">
+                Zero-Token · Multi-Métrica
               </span>
             </h3>
             <p className="text-[11px] text-text-muted mt-0.5">
-              Escribe en lenguaje natural qué sensores o visualizaciones deseas desplegar (análisis semántico local, sin tokens ni dependencias externas).
+              Elige una plantilla por dominio o describe en lenguaje natural las variables a desplegar.
             </p>
           </div>
         </div>
 
-        <button
-          onClick={onAutoGenerate}
-          className="px-3 py-1.5 bg-surface-alt hover:bg-slate-100 text-text rounded-lg text-xs font-semibold border border-border transition flex items-center gap-1.5 shrink-0 cursor-pointer"
-        >
-          <Wand2 size={13} className="text-uc-blue" />
-          <span>Auto-generar</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-1 bg-surface-alt p-1 rounded-lg border border-border">
+          {presets.map(pr => (
+            <button
+              key={pr.id}
+              type="button"
+              onClick={() => onAutoGenerate(pr.id)}
+              className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer flex items-center gap-1 ${
+                activePreset === pr.id
+                  ? 'bg-uc-blue text-white shadow-xs'
+                  : 'text-text-secondary hover:text-text hover:bg-white'
+              }`}
+            >
+              <Wand2 size={11} />
+              <span>{pr.label}</span>
+            </button>
+          ))}
+        </div>
       </div>
 
       <form onSubmit={handleSubmit} className="flex gap-2">
@@ -809,13 +995,13 @@ function AIDashboardPromptBar({ sensors, onGenerate, onAutoGenerate }) {
             type="text"
             value={promptText}
             onChange={e => setPromptText(e.target.value)}
-            placeholder="Ej: Quiero un medidor de temperatura, una tarjeta para la humedad y controlar las luces..."
+            placeholder="Ej: Quiero curva de CO2, tarjetas de humedad y temperatura, y panel de actuadores..."
             className="w-full px-3 py-2 text-xs bg-surface-alt border border-border rounded-lg text-text placeholder:text-text-muted focus:outline-none focus:border-uc-blue focus:bg-white font-medium transition"
           />
         </div>
         <button
           type="submit"
-          className="px-4 py-2 bg-uc-blue hover:bg-uc-blue-dark text-white rounded-lg text-xs font-semibold transition flex items-center gap-1.5 shrink-0 shadow-xs cursor-pointer"
+          className="px-4 py-2 bg-uc-blue hover:bg-blue-900 text-white rounded-lg text-xs font-semibold transition flex items-center gap-1.5 shrink-0 shadow-xs cursor-pointer"
         >
           <Sparkles size={14} />
           <span>Desplegar</span>
@@ -841,16 +1027,29 @@ function AIDashboardPromptBar({ sensors, onGenerate, onAutoGenerate }) {
 }
 
 // -------------------------------------------------------------
-// 1. WIDGET: SERIE TEMPORAL (LINE CHART) CON EDICIÓN
+// 1. WIDGET: SERIE TEMPORAL (LINE CHART) CON EJES, TOOLTIP Y EDICIÓN
 // -------------------------------------------------------------
 function WidgetTimeSeriesChart({ widget, sensors, globalTimeRange, refreshRate, onEdit, onRemove }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [timeRange, setTimeRange] = useState(widget.timeRange || globalTimeRange || '24h');
+  const [hoveredPt, setHoveredPt] = useState(null);
 
   useEffect(() => {
     setTimeRange(globalTimeRange);
   }, [globalTimeRange]);
+
+  const loadData = useCallback(async () => {
+    const resampleMap = { '1h': '1m', '6h': '5m', '24h': '15m', '7d': '1h' };
+    try {
+      const res = await fetchAnalyticsHistory(widget.sensorCode, widget.metricKey, timeRange, resampleMap[timeRange] || '5m');
+      setData(res);
+    } catch (e) {
+      console.warn(e);
+    } finally {
+      setLoading(false);
+    }
+  }, [widget.sensorCode, widget.metricKey, timeRange]);
 
   useEffect(() => {
     loadData();
@@ -858,57 +1057,56 @@ function WidgetTimeSeriesChart({ widget, sensors, globalTimeRange, refreshRate, 
       const interval = setInterval(loadData, refreshRate);
       return () => clearInterval(interval);
     }
-  }, [widget.sensorCode, widget.metricKey, timeRange, refreshRate]);
-
-  const loadData = async () => {
-    try {
-      const res = await fetchAnalyticsHistory(widget.sensorCode, widget.metricKey, timeRange);
-      setData(res);
-    } catch (e) {
-      console.warn(e);
-    } finally {
-      setLoading(false);
-    }
-  };
+  }, [loadData, refreshRate]);
 
   const points = data?.points || [];
   const unit = data?.unit || widget.unit || '';
 
-  const W = 520;
-  const H = 170;
-  const PAD_X = 20;
-  const PAD_Y = 20;
+  const W = 560;
+  const H = 195;
+  const PAD_L = 42;
+  const PAD_R = 16;
+  const PAD_T = 16;
+  const PAD_B = 26;
+  const chartW = W - PAD_L - PAD_R;
+  const chartH = H - PAD_T - PAD_B;
 
-  const minVal = data?.min ?? 0;
-  const maxVal = Math.max(data?.max ?? 10, minVal + 1);
-  const range = maxVal - minVal || 1;
+  const vals = points.map(p => p.value);
+  const rawMin = vals.length > 0 ? Math.min(...vals) : 0;
+  const rawMax = vals.length > 0 ? Math.max(...vals) : 10;
+  const { niceMin, niceMax, ticks: yTicks } = computeNiceTicks(rawMin, rawMax, 4);
+  const range = niceMax - niceMin || 1;
 
   const getCoords = (val, i, total) => {
-    const x = PAD_X + (i / Math.max(1, total - 1)) * (W - PAD_X * 2);
-    const normalizedY = (val - minVal) / range;
-    const y = H - PAD_Y - (normalizedY * (H - PAD_Y * 2));
+    const x = PAD_L + (i / Math.max(1, total - 1)) * chartW;
+    const normalizedY = (val - niceMin) / range;
+    const y = PAD_T + chartH - normalizedY * chartH;
     return { x, y };
   };
 
-  const pathStr = points.length > 0 
+  const pathStr = points.length > 0
     ? points.map((p, i) => {
         const { x, y } = getCoords(p.value, i, points.length);
-        return `${i === 0 ? 'M' : 'L'} ${x},${y}`;
+        return `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)},${y.toFixed(1)}`;
       }).join(' ')
     : '';
 
-  const areaStr = points.length > 0 
-    ? `${pathStr} L ${W - PAD_X},${H - PAD_Y} L ${PAD_X},${H - PAD_Y} Z` 
+  const areaStr = points.length > 0
+    ? `${pathStr} L ${(PAD_L + chartW).toFixed(1)},${PAD_T + chartH} L ${PAD_L},${PAD_T + chartH} Z`
     : '';
 
+  const xTickIndices = points.length >= 2
+    ? Array.from(new Set([0, Math.floor(points.length * 0.33), Math.floor(points.length * 0.67), points.length - 1]))
+    : [];
+
   return (
-    <div className="bg-white border border-border rounded-2xl shadow-xs overflow-hidden flex flex-col h-full group hover:border-slate-300 transition-all">
+    <div className="bg-white border border-border rounded-2xl shadow-xs overflow-hidden flex flex-col h-full group hover:border-slate-300 transition-colors">
       <div className="p-3.5 border-b border-border bg-surface-alt flex justify-between items-center">
         <div className="flex items-center gap-2">
           <span className="material-symbols-outlined text-uc-blue text-[18px]">show_chart</span>
           <div>
             <h3 className="font-bold text-xs text-text">{widget.title}</h3>
-            <span className="text-[10px] text-text-muted font-mono">{widget.sensorCode} • {widget.metricKey}</span>
+            <span className="text-[10px] text-text-muted font-mono">{widget.sensorCode} · {widget.metricKey}{unit ? ` (${unit})` : ''}</span>
           </div>
         </div>
 
@@ -918,7 +1116,7 @@ function WidgetTimeSeriesChart({ widget, sensors, globalTimeRange, refreshRate, 
               <button
                 key={r}
                 onClick={() => setTimeRange(r)}
-                className={`px-1.5 py-0.5 rounded transition ${
+                className={`px-1.5 py-0.5 rounded transition cursor-pointer ${
                   timeRange === r ? 'bg-uc-blue text-white font-bold' : 'text-text-muted hover:text-text'
                 }`}
               >
@@ -957,23 +1155,67 @@ function WidgetTimeSeriesChart({ widget, sensors, globalTimeRange, refreshRate, 
         </div>
       </div>
 
-      {/* Gráfico SVG */}
-      <div className="p-3 flex-1 h-[170px] relative bg-gradient-to-b from-white to-surface/30">
-        {points.length > 0 ? (
-          <div className="w-full h-full relative">
-            <svg className="w-full h-full overflow-visible" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
-              <defs>
-                <linearGradient id={`grad-${widget.id}`} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#0284c7" stopOpacity="0.3" />
-                  <stop offset="100%" stopColor="#0284c7" stopOpacity="0.0" />
-                </linearGradient>
-              </defs>
-              <line x1={PAD_X} y1={PAD_Y} x2={W - PAD_X} y2={PAD_Y} stroke="#e2e8f0" strokeDasharray="3 3" />
-              <line x1={PAD_X} y1={H - PAD_Y} x2={W - PAD_X} y2={H - PAD_Y} stroke="#e2e8f0" />
-              <path d={areaStr} fill={`url(#grad-${widget.id})`} />
-              <path d={pathStr} fill="none" stroke="#0284c7" strokeWidth="2.5" strokeLinecap="round" />
-            </svg>
+      {/* Gráfico SVG con ejes redondeados y hover */}
+      <div className="p-3 flex-1 min-h-[195px] relative">
+        {hoveredPt && (
+          <div className="absolute top-2 right-3 z-20 bg-slate-900/95 text-white px-2.5 py-1 rounded-lg text-[10px] font-mono shadow-md pointer-events-none">
+            {formatLocalHHMM(hoveredPt.timestamp)} · <b className="text-sky-300">{hoveredPt.value.toFixed(2)} {unit}</b>
           </div>
+        )}
+        {points.length > 0 ? (
+          <svg
+            className="w-full h-full overflow-visible cursor-crosshair"
+            viewBox={`0 0 ${W} ${H}`}
+            preserveAspectRatio="xMidYMid meet"
+            onMouseMove={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              const mouseX = ((e.clientX - rect.left) / rect.width) * W;
+              if (mouseX < PAD_L || mouseX > W - PAD_R) { setHoveredPt(null); return; }
+              const idx = Math.round(((mouseX - PAD_L) / chartW) * Math.max(1, points.length - 1));
+              const pt = points[Math.max(0, Math.min(points.length - 1, idx))];
+              if (pt) {
+                const c = getCoords(pt.value, idx, points.length);
+                setHoveredPt({ ...pt, x: c.x, y: c.y });
+              }
+            }}
+            onMouseLeave={() => setHoveredPt(null)}
+          >
+            <defs>
+              <linearGradient id={`grad-${widget.id}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#0284c7" stopOpacity="0.16" />
+                <stop offset="100%" stopColor="#0284c7" stopOpacity="0.0" />
+              </linearGradient>
+            </defs>
+            {yTicks.map((val, idx) => {
+              const y = PAD_T + chartH - ((val - niceMin) / range) * chartH;
+              return (
+                <g key={idx}>
+                  <line x1={PAD_L} y1={y} x2={W - PAD_R} y2={y} stroke="#f1f5f9" strokeWidth="1" />
+                  <text x={PAD_L - 6} y={y + 3} textAnchor="end" fontSize="9" fill="#94a3b8" fontFamily="monospace">
+                    {val}
+                  </text>
+                </g>
+              );
+            })}
+            <line x1={PAD_L} y1={PAD_T + chartH} x2={W - PAD_R} y2={PAD_T + chartH} stroke="#cbd5e1" strokeWidth="1" />
+            {xTickIndices.map(idx => {
+              const p = points[idx];
+              const { x } = getCoords(p.value, idx, points.length);
+              return (
+                <text key={idx} x={x} y={H - 6} textAnchor="middle" fontSize="8.5" fill="#94a3b8" fontFamily="monospace">
+                  {formatLocalHHMM(p.timestamp)}
+                </text>
+              );
+            })}
+            <path d={areaStr} fill={`url(#grad-${widget.id})`} />
+            <path d={pathStr} fill="none" stroke="#0284c7" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            {hoveredPt && (
+              <g>
+                <line x1={hoveredPt.x} y1={PAD_T} x2={hoveredPt.x} y2={PAD_T + chartH} stroke="#0284c7" strokeDasharray="3 3" strokeOpacity="0.5" />
+                <circle cx={hoveredPt.x} cy={hoveredPt.y} r="4.5" fill="#0284c7" stroke="white" strokeWidth="1.5" />
+              </g>
+            )}
+          </svg>
         ) : (
           <div className="absolute inset-0 flex items-center justify-center text-xs text-text-muted">
             {loading ? "Cargando telemetría..." : "Sin lecturas registradas para este rango."}
@@ -1353,9 +1595,9 @@ function WidgetActuatorControls({ widget, sensors, onEdit, onRemove }) {
 }
 
 // -------------------------------------------------------------
-// 5. WIDGET: MONITOR EN VIVO
+// 5. WIDGET: MONITOR MULTI-MÉTRICA EN VIVO
 // -------------------------------------------------------------
-function WidgetLiveTable({ widget, sensors, onRemove }) {
+function WidgetLiveTable({ widget, sensors, onPredictMetric, onRemove }) {
   return (
     <div className="bg-white border border-border rounded-2xl shadow-xs overflow-hidden">
       <div className="p-3.5 border-b border-border bg-surface-alt flex justify-between items-center">
@@ -1377,29 +1619,47 @@ function WidgetLiveTable({ widget, sensors, onRemove }) {
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-border bg-surface-alt text-text-secondary text-[11px] font-semibold">
-                <th className="py-2 px-3">Código</th>
-                <th className="py-2 px-3">Nombre</th>
-                <th className="py-2 px-3">Categoría</th>
-                <th className="py-2 px-3">Variables</th>
-                <th className="py-2 px-3 text-center">Estado</th>
+                <th className="py-2.5 px-3">Sensor</th>
+                <th className="py-2.5 px-3">Dispositivo</th>
+                <th className="py-2.5 px-3">Variables Continuas Descubiertas (Clic para Predecir ML)</th>
+                <th className="py-2.5 px-3 text-center">Estado</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border/60">
-              {sensors.map(s => (
-                <tr key={s.sensor_code} className="hover:bg-surface-alt/60">
-                  <td className="py-2 px-3 font-mono font-bold text-uc-blue">{s.sensor_code}</td>
-                  <td className="py-2 px-3 text-text">{s.name || s.sensor_code}</td>
-                  <td className="py-2 px-3 text-text-secondary">{s.type}</td>
-                  <td className="py-2 px-3 font-mono text-[11px] text-text-muted">
-                    {(s.metrics || ['value']).join(', ')}
-                  </td>
-                  <td className="py-2 px-3 text-center">
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-mono text-[10px] font-bold border border-emerald-200">
-                      ACTIVO
-                    </span>
-                  </td>
-                </tr>
-              ))}
+              {sensors.map(s => {
+                const details = (s.metrics_detail || []).filter(d => !d.is_boolean);
+                const items = details.length > 0
+                  ? details
+                  : (s.metrics || ['value']).map(m => ({ key: m, label: m, unit: s.unit || '' }));
+                return (
+                  <tr key={s.sensor_code} className="hover:bg-surface-alt/60">
+                    <td className="py-2.5 px-3 font-mono font-bold text-uc-blue whitespace-nowrap">{s.sensor_code}</td>
+                    <td className="py-2.5 px-3 text-text">{s.name || s.sensor_code}</td>
+                    <td className="py-2.5 px-3">
+                      <div className="flex flex-wrap gap-1.5">
+                        {items.map(d => (
+                          <button
+                            key={d.key}
+                            type="button"
+                            onClick={() => onPredictMetric && onPredictMetric(s.sensor_code, d.key)}
+                            className="px-2 py-0.5 rounded-md bg-surface-alt hover:bg-blue-50 border border-border hover:border-blue-300 text-[10px] font-mono text-text hover:text-uc-blue transition cursor-pointer flex items-center gap-1"
+                            title={`Abrir predicción ML para ${s.sensor_code} :: ${d.key}`}
+                          >
+                            <span className="font-semibold">{d.key}</span>
+                            {d.unit && <span className="text-text-muted">({d.unit})</span>}
+                          </button>
+                        ))}
+                      </div>
+                    </td>
+                    <td className="py-2.5 px-3 text-center">
+                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-mono text-[10px] font-bold border border-emerald-200">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                        ACTIVO
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -1409,8 +1669,7 @@ function WidgetLiveTable({ widget, sensors, onRemove }) {
 }
 
 // -------------------------------------------------------------
-// 6. WIDGET: GEMELO PREDICTIVO ML (FORECAST + ANOMALÍAS + PRESCRIPCIÓN)
-//    100% genérico: funciona con CUALQUIER sensor y CUALQUIER métrica.
+// 6. WIDGET: GEMELO PREDICTIVO ML (CONFORMAL IC 95% + SIN SOLAPES)
 // -------------------------------------------------------------
 function WidgetPredictiveForecast({ widget, sensors, onEdit, onRemove }) {
   const [forecast, setForecast] = useState(null);
@@ -1421,25 +1680,35 @@ function WidgetPredictiveForecast({ widget, sensors, onEdit, onRemove }) {
   const [horizonHours, setHorizonHours] = useState(widget.horizonHours || 6);
   const [selectedMetric, setSelectedMetric] = useState(widget.metricKey || 'temperature');
   const [selectedSensor, setSelectedSensor] = useState(widget.sensorCode);
+  const [showDetailTable, setShowDetailTable] = useState(false);
 
-  // Métricas disponibles del sensor seleccionado
+  // Sincronizar cuando un foco externo (Monitor 3D / Ctrl+K) actualiza el widget
+  useEffect(() => {
+    if (widget.focusTick) {
+      setSelectedSensor(widget.sensorCode);
+      setSelectedMetric(widget.metricKey || 'temperature');
+    }
+  }, [widget.focusTick, widget.sensorCode, widget.metricKey]);
+
   const sensorObj = sensors.find(s => s.sensor_code === selectedSensor);
-  const availableMetrics = sensorObj?.metrics?.filter(m =>
-    !m.includes('status') && m !== 'alarm_status'
-  ) || ['value'];
+  const continuousDetails = (sensorObj?.metrics_detail || []).filter(d => !d.is_boolean);
+  const availableMetrics = continuousDetails.length > 0
+    ? continuousDetails.map(d => d.key)
+    : (sensorObj?.metrics?.filter(m => !m.includes('status') && m !== 'alarm_status') || ['value']);
 
   const loadAll = useCallback(async (forceRetrain = false) => {
     setLoading(true);
     setError(null);
+    const histRange = horizonHours <= 6 ? '6h' : '24h';
+    const histResample = horizonHours <= 6 ? '5m' : '15m';
     try {
       const [fc, hist] = await Promise.all([
         fetchPredictiveForecast(selectedSensor, selectedMetric, horizonHours, { force_retrain: forceRetrain }),
-        fetchAnalyticsHistory(selectedSensor, selectedMetric, '6h')
+        fetchAnalyticsHistory(selectedSensor, selectedMetric, histRange, histResample)
       ]);
       setForecast(fc);
       setHistoricalData(hist);
-      
-      // Anomaly check in background (non-blocking)
+
       try {
         const anom = await runAnomalyCheck(selectedSensor, selectedMetric, 48);
         setAnomalyReport(anom);
@@ -1455,7 +1724,6 @@ function WidgetPredictiveForecast({ widget, sensors, onEdit, onRemove }) {
 
   useEffect(() => { loadAll(false); }, [loadAll]);
 
-  // Auto-refresh every 60s using cached artifact (< 5ms inference)
   useEffect(() => {
     const timer = setInterval(() => loadAll(false), 60000);
     return () => clearInterval(timer);
@@ -1467,51 +1735,68 @@ function WidgetPredictiveForecast({ widget, sensors, onEdit, onRemove }) {
   const suggestedActions = forecast?.suggested_actions || [];
   const anomalies = anomalyReport?.anomalies_detected || [];
   const weatherActive = forecast?.weather_correlation_active || false;
-  const unit = historicalData?.unit || widget.unit || '';
+  const activeDetail = (sensorObj?.metrics_detail || []).find(d => d.key === selectedMetric);
+  const unit = historicalData?.unit || activeDetail?.unit || widget.unit || '';
   const peakVal = forecast?.exogenous_summary?.predicted_peak_value;
   const peakTime = forecast?.exogenous_summary?.peak_timestamp;
 
-  // Estado para la inspección interactiva al pasar el mouse (Scrubbing / Tooltip)
   const [hoveredPoint, setHoveredPoint] = useState(null);
 
-  // --- SVG Dual Curve ---
-  const W = 720;
-  const H = 230;
-  const PAD_X = 45;
-  const PAD_Y = 25;
-  const chartW = W - PAD_X * 2;
-  const chartH = H - PAD_Y * 2;
+  // --- SVG Dual Curve con Escala Temporal Real y Ticks Redondeados ---
+  const W = 740;
+  const H = 240;
+  const PAD_L = 48;
+  const PAD_R = 22;
+  const PAD_T = 26;
+  const PAD_B = 30;
+  const chartW = W - PAD_L - PAD_R;
+  const chartH = H - PAD_T - PAD_B;
 
-  // Proporción visual equilibrada: 55% para histórico y 45% para proyección ML
-  const histFrac = 0.55;
-  const dividerX = PAD_X + chartW * histFrac;
+  const histFrac = 0.42;
+  const dividerX = PAD_L + chartW * histFrac;
 
-  // Combine historical and forecast values for unified Y-scale
   const histVals = histPoints.map(p => p.value);
   const fcVals = fcPoints.map(p => p.predicted);
   const ciLows = fcPoints.map(p => p.ci_lower);
   const ciHighs = fcPoints.map(p => p.ci_upper);
-  const allVals = [...histVals, ...fcVals, ...ciLows, ...ciHighs].filter(v => v != null);
+  const allVals = [...histVals, ...fcVals, ...ciLows, ...ciHighs].filter(v => v != null && Number.isFinite(v));
 
-  const yMin = allVals.length > 0 ? Math.min(...allVals) - 0.5 : 0;
-  const yMax = allVals.length > 0 ? Math.max(...allVals) + 0.5 : 50;
+  const { niceMin: yMin, niceMax: yMax, ticks: yTickValues } = computeNiceTicks(
+    allVals.length > 0 ? Math.min(...allVals) : 0,
+    allVals.length > 0 ? Math.max(...allVals) : 50,
+    5
+  );
   const yRange = yMax - yMin || 1;
 
+  // Mapeo temporal real para los puntos históricos (evita estirar 3 min como si fueran 6h)
+  const histTimesMs = histPoints.map(p => {
+    const raw = p.timestamp || '';
+    const d = new Date(raw.endsWith('Z') || raw.includes('+') ? raw : `${raw}Z`);
+    return isNaN(d.getTime()) ? null : d.getTime();
+  });
+  const validHistMs = histTimesMs.filter(t => t !== null);
+  const tHistMin = validHistMs.length >= 2 ? Math.min(...validHistMs) : null;
+  const tHistMax = validHistMs.length >= 2 ? Math.max(...validHistMs) : null;
+  const spanMin = tHistMin && tHistMax ? Math.max(1, Math.round((tHistMax - tHistMin) / 60000)) : 0;
+
   const getHistCoord = (val, i) => {
-    const totalH = Math.max(1, histVals.length - 1);
-    const x = PAD_X + (i / totalH) * (chartW * histFrac);
-    const y = PAD_Y + chartH - ((val - yMin) / yRange) * chartH;
+    const tMs = histTimesMs[i];
+    let ratio = histVals.length > 1 ? i / (histVals.length - 1) : 1;
+    if (tMs !== null && tHistMin !== null && tHistMax !== null && tHistMax > tHistMin) {
+      ratio = (tMs - tHistMin) / (tHistMax - tHistMin);
+    }
+    const x = PAD_L + ratio * (chartW * histFrac);
+    const y = PAD_T + chartH - ((val - yMin) / yRange) * chartH;
     return { x, y };
   };
 
   const getFcCoord = (val, i) => {
     const totalF = Math.max(1, fcVals.length);
     const x = dividerX + ((i + 1) / totalF) * (chartW * (1 - histFrac));
-    const y = PAD_Y + chartH - ((val - yMin) / yRange) * chartH;
+    const y = PAD_T + chartH - ((val - yMin) / yRange) * chartH;
     return { x, y };
   };
 
-  // Historical path
   const histPath = histVals.length > 1
     ? histVals.map((v, i) => {
         const { x, y } = getHistCoord(v, i);
@@ -1519,22 +1804,19 @@ function WidgetPredictiveForecast({ widget, sensors, onEdit, onRemove }) {
       }).join(' ')
     : '';
 
-  // Conexión continua: el último punto histórico se enlaza exactamente sobre la línea de AHORA
-  const lastHistCoord = histVals.length > 0
-    ? { x: dividerX, y: PAD_Y + chartH - ((histVals[histVals.length - 1] - yMin) / yRange) * chartH }
-    : null;
+  const lastHistVal = histVals.length > 0 ? histVals[histVals.length - 1] : (fcVals[0] ?? 0);
+  const lastHistCoord = { x: dividerX, y: PAD_T + chartH - ((lastHistVal - yMin) / yRange) * chartH };
 
   const fcPathParts = fcVals.map((v, i) => {
     const { x, y } = getFcCoord(v, i);
     return `L ${x.toFixed(1)},${y.toFixed(1)}`;
   });
-  const fcPath = lastHistCoord
+  const fcPath = fcVals.length > 0
     ? `M ${lastHistCoord.x.toFixed(1)},${lastHistCoord.y.toFixed(1)} ${fcPathParts.join(' ')}`
-    : fcPathParts.length > 0 ? `M ${fcPathParts[0].replace('L', '')} ${fcPathParts.slice(1).join(' ')}` : '';
+    : '';
 
-  // Confidence band polygon (se expande desde dividerX hacia el horizonte)
   const ciBandPoints = [];
-  if (lastHistCoord && fcVals.length > 0) {
+  if (fcVals.length > 0) {
     ciBandPoints.push(`${lastHistCoord.x.toFixed(1)},${lastHistCoord.y.toFixed(1)}`);
     fcPoints.forEach((p, i) => {
       const { x, y } = getFcCoord(p.ci_upper, i);
@@ -1548,37 +1830,30 @@ function WidgetPredictiveForecast({ widget, sensors, onEdit, onRemove }) {
   }
   const ciBandPath = ciBandPoints.length > 2 ? `M ${ciBandPoints.join(' L ')} Z` : '';
 
-  // Ticks para el eje Y
-  const yTicks = [];
-  const tickCount = 5;
-  for (let i = 0; i <= tickCount; i++) {
-    const val = yMin + (yRange * i / tickCount);
-    const y = PAD_Y + chartH - (i / tickCount) * chartH;
-    yTicks.push({ val: val.toFixed(1), y });
-  }
+  const yTicks = yTickValues.map(v => ({
+    val: v,
+    y: PAD_T + chartH - ((v - yMin) / yRange) * chartH
+  }));
 
-  // Ticks con marcas de tiempo en el eje X para la serie histórica
   const histTimeTicks = [];
   if (histPoints.length >= 2) {
-    const indices = [0, Math.floor(histPoints.length * 0.35), Math.floor(histPoints.length * 0.70)];
-    indices.forEach(idx => {
+    [0, Math.floor(histPoints.length * 0.5)].forEach(idx => {
       const p = histPoints[idx];
       const coord = getHistCoord(p.value, idx);
-      const raw = p.timestamp || '';
-      let label = raw.includes('T') ? raw.split('T')[1].substring(0, 5) : raw.substring(11, 16);
-      if (!label && raw) label = raw.substring(0, 5);
-      if (label) histTimeTicks.push({ x: coord.x, label });
+      histTimeTicks.push({ x: coord.x, label: formatLocalHHMM(p.timestamp) });
     });
   }
 
-  // Controlador de inspección interactiva con el mouse
+  // Máximo 5 etiquetas en el eje X futuro (sin solapamientos) + etiquetas directas solo en Pico y Final
+  const fcXStride = Math.max(1, Math.ceil(fcPoints.length / 5));
+  const peakIdx = fcVals.length > 0 ? fcVals.indexOf(Math.max(...fcVals)) : -1;
+  const lastFcIdx = fcPoints.length - 1;
+
   const handleSvgMouseMove = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const clientX = e.clientX - rect.left;
-    const scaleX = W / rect.width;
-    const mouseX = clientX * scaleX;
+    const mouseX = ((e.clientX - rect.left) / rect.width) * W;
 
-    if (mouseX < PAD_X || mouseX > W - PAD_X) {
+    if (mouseX < PAD_L || mouseX > W - PAD_R) {
       setHoveredPoint(null);
       return;
     }
@@ -1586,36 +1861,23 @@ function WidgetPredictiveForecast({ widget, sensors, onEdit, onRemove }) {
     let nearest = null;
     let minDiff = Infinity;
 
-    // Buscar en histórico
     histPoints.forEach((p, i) => {
       const coord = getHistCoord(p.value, i);
       const diff = Math.abs(coord.x - mouseX);
       if (diff < minDiff) {
         minDiff = diff;
-        nearest = {
-          x: coord.x,
-          y: coord.y,
-          value: p.value,
-          timestamp: p.timestamp,
-          isForecast: false
-        };
+        nearest = { x: coord.x, y: coord.y, value: p.value, timestamp: p.timestamp, isForecast: false };
       }
     });
 
-    // Buscar en pronóstico
     fcPoints.forEach((p, i) => {
       const coord = getFcCoord(p.predicted, i);
       const diff = Math.abs(coord.x - mouseX);
       if (diff < minDiff) {
         minDiff = diff;
         nearest = {
-          x: coord.x,
-          y: coord.y,
-          value: p.predicted,
-          timestamp: p.timestamp,
-          ci_lower: p.ci_lower,
-          ci_upper: p.ci_upper,
-          isForecast: true
+          x: coord.x, y: coord.y, value: p.predicted, timestamp: p.timestamp,
+          ci_lower: p.ci_lower, ci_upper: p.ci_upper, isForecast: true
         };
       }
     });
@@ -1623,77 +1885,66 @@ function WidgetPredictiveForecast({ widget, sensors, onEdit, onRemove }) {
     setHoveredPoint(nearest);
   };
 
-  // Model label map SOTA
   const MODEL_LABELS = {
-    'XGBOOST_WEATHER_AWARE_SOTA': 'XGBoost SOTA + Clima Exógeno + Inercia Térmica',
-    'XGBOOST_AUTOREGRESSIVE_SOTA': 'XGBoost SOTA Autorregresivo (Lags + Ciclos)',
-    'RIDGE_CV_REGULARIZED': 'RidgeCV Regularizado (L2 + Escalado)',
-    'RIDGE_REGULARIZED_FALLBACK': 'Ridge ML Regularizado (L2 Adaptativo)',
-    'RIDGE_WEATHER_AWARE_ML': 'Ridge ML + Clima Exógeno (Open-Meteo)',
-    'AUTOREGRESSIVE_RIDGE_ML': 'Ridge ML Autorregresivo (Lags + Ciclos)',
-    'COLD_START_SEASONAL_NAIVE': 'Línea Base Estacional (Cold-Start)',
-    'PRIOR_BIOCLIMATIC_BASELINE': 'Línea Base Bioclimática UCuenca',
-    'HEURISTIC_PRIOR': 'Estimación Heurística (datos insuficientes)'
+    'XGBOOST_WEATHER_AWARE_SOTA': 'XGBoost Regularizado + Clima Open-Meteo',
+    'RIDGE_CV_REGULARIZED': 'RidgeCV Regularizado (L2 Walk-Forward)',
+    'COLD_START_SEASONAL_NAIVE': 'Línea Base Estacional (Cold-Start)'
   };
 
   return (
-    <div className="bg-white border border-border rounded-2xl shadow-xs overflow-hidden group hover:border-slate-300 transition-all">
-      {/* Header */}
-      <div className="p-4 border-b border-border bg-gradient-to-r from-indigo-50/80 to-purple-50/50 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+    <div className="bg-white border border-border rounded-2xl shadow-xs overflow-hidden group hover:border-slate-300 transition-colors">
+      {/* Header limpio sin gradientes saturados */}
+      <div className="p-4 border-b border-border bg-surface-alt/70 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-indigo-100 border border-indigo-200 flex items-center justify-center text-indigo-600 shrink-0">
-            <Brain size={20} />
+          <div className="w-9 h-9 rounded-xl bg-uc-blue/10 border border-uc-blue/20 flex items-center justify-center text-uc-blue shrink-0">
+            <Brain size={19} />
           </div>
           <div>
-            <h3 className="font-bold text-sm text-text flex items-center gap-1.5 flex-wrap">
-              <span>Gemelo Predictivo SOTA</span>
-              <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 font-mono">
+            <h3 className="font-bold text-sm text-text flex items-center gap-2 flex-wrap">
+              <span>Gemelo Predictivo Conformal</span>
+              <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-white text-uc-blue font-mono border border-border">
                 {selectedSensor} › {selectedMetric}
               </span>
               {forecast?.cadence && (
-                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-purple-100 text-purple-700 font-mono">
-                  Δt: {forecast.cadence}
+                <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-white text-text-secondary font-mono border border-border">
+                  Δt {forecast.cadence}
                 </span>
               )}
               {weatherActive && (
-                <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-sky-50 text-sky-700 font-mono border border-sky-200">
-                  🌤️ Open-Meteo Cuenca
+                <span className="text-[10px] px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 font-mono border border-sky-200">
+                  Clima Cuenca (UTC-5)
                 </span>
               )}
             </h3>
-            <span className="text-[10px] text-text-muted font-mono block mt-0.5">
-              Modelo: <b>{MODEL_LABELS[modelUsed] || modelUsed}</b>
-              {forecast?.metrics?.rmse != null && (
-                <span className="ml-1 text-emerald-700 font-semibold">
-                  • RMSE: {forecast.metrics.rmse} • R²: {forecast.metrics.r2}
+            <span className="text-[11px] text-text-muted font-mono block mt-0.5">
+              {MODEL_LABELS[modelUsed] || modelUsed}
+              {forecast?.metrics?.mae != null && (
+                <span className="ml-2 text-emerald-700 font-semibold">
+                  · MAE: {forecast.metrics.mae} {unit}
+                  {forecast.metrics.r2 != null ? ` · R²: ${forecast.metrics.r2}` : ''}
+                  {forecast.metrics.smape_pct != null ? ` · sMAPE: ${forecast.metrics.smape_pct}%` : ''}
                 </span>
               )}
-              {' '}• Última lectura: <b className="text-slate-700">{historicalData?.current?.toFixed(1) ?? '--'} {unit}</b> ({histPoints.length} muestras)
             </span>
           </div>
         </div>
 
-
         <div className="flex items-center gap-2 flex-wrap">
-          {/* Sensor Selector */}
           <select
             value={selectedSensor}
             onChange={e => {
               setSelectedSensor(e.target.value);
               const s = sensors.find(x => x.sensor_code === e.target.value);
-              const m = s?.metrics?.find(mk => !mk.includes('status')) || s?.metrics?.[0] || 'value';
-              setSelectedMetric(m);
+              const firstCont = (s?.metrics_detail || []).find(d => !d.is_boolean);
+              setSelectedMetric(firstCont?.key || s?.metrics?.[0] || 'value');
             }}
             className="text-[11px] bg-white border border-border rounded-lg px-2 py-1 font-mono text-text cursor-pointer"
           >
             {sensors.map(s => (
-              <option key={s.sensor_code} value={s.sensor_code}>
-                {s.sensor_code}
-              </option>
+              <option key={s.sensor_code} value={s.sensor_code}>{s.sensor_code}</option>
             ))}
           </select>
 
-          {/* Metric Selector */}
           <select
             value={selectedMetric}
             onChange={e => setSelectedMetric(e.target.value)}
@@ -1704,14 +1955,13 @@ function WidgetPredictiveForecast({ widget, sensors, onEdit, onRemove }) {
             ))}
           </select>
 
-          {/* Horizon Selector */}
           <div className="flex bg-white rounded-lg p-0.5 border border-border text-[10px] font-mono">
             {[6, 12, 24].map(h => (
               <button
                 key={h}
                 onClick={() => setHorizonHours(h)}
-                className={`px-2 py-0.5 rounded transition ${
-                  horizonHours === h ? 'bg-indigo-600 text-white font-bold' : 'text-text-muted hover:text-text'
+                className={`px-2 py-0.5 rounded transition cursor-pointer ${
+                  horizonHours === h ? 'bg-uc-blue text-white font-bold' : 'text-text-muted hover:text-text'
                 }`}
               >
                 +{h}h
@@ -1719,10 +1969,10 @@ function WidgetPredictiveForecast({ widget, sensors, onEdit, onRemove }) {
             ))}
           </div>
 
-          <button onClick={() => loadAll(true)} title="Reentrenar modelo y recalcular predicción" className="p-1.5 text-text-muted hover:text-indigo-600 transition">
+          <button onClick={() => loadAll(true)} title="Reentrenar modelo con últimos datos" className="p-1.5 text-text-muted hover:text-uc-blue transition cursor-pointer">
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
           </button>
-          <button onClick={onEdit} title="Editar widget" className="text-text-muted hover:text-indigo-600 p-1">
+          <button onClick={onEdit} title="Editar widget" className="text-text-muted hover:text-uc-blue p-1">
             <Edit3 size={13} />
           </button>
           <button onClick={onRemove} title="Eliminar widget" className="text-text-muted hover:text-rose-500 p-1">
@@ -1738,209 +1988,175 @@ function WidgetPredictiveForecast({ widget, sensors, onEdit, onRemove }) {
         </div>
       ) : loading && !forecast ? (
         <div className="p-8 text-center text-xs text-text-muted flex flex-col items-center gap-2">
-          <RefreshCw size={20} className="animate-spin text-indigo-400" />
-          Entrenando modelo Ridge ML sobre datos históricos...
+          <RefreshCw size={20} className="animate-spin text-uc-blue" />
+          Calibrando modelo predictivo y cuantiles conformales...
         </div>
       ) : (
         <>
-          {/* KPI Row: Current | Predicted Peak | Anomalies | Model */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 bg-surface border-b border-border/60 text-center font-mono">
-            <div className="bg-white p-2 rounded-lg border border-border">
-              <span className="text-[9px] text-text-muted uppercase block">Valor Actual ({selectedMetric})</span>
-              <span className="text-sm font-bold text-uc-blue tabular-nums">
+          {/* KPI Strip */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3.5 bg-surface border-b border-border/60 font-mono">
+            <div className="bg-blue-50/40 p-2.5 rounded-xl border border-uc-blue/20">
+              <span className="text-[10px] text-text-secondary block">Actual ({selectedMetric})</span>
+              <span className="text-xl font-bold text-uc-blue tabular-nums">
                 {historicalData?.current?.toFixed(1) ?? '--'}
               </span>
-              <span className="text-[9px] text-text-muted ml-0.5">{unit}</span>
+              <span className="text-[10px] text-text-muted ml-1">{unit}</span>
             </div>
-            <div className="bg-white p-2 rounded-lg border border-border">
-              <span className="text-[9px] text-text-muted uppercase block">Pico Proyectado</span>
-              <span className="text-sm font-bold text-purple-600 tabular-nums">
-                {peakVal?.toFixed(1) ?? '--'}
-              </span>
-              <span className="text-[9px] text-text-muted ml-0.5">{unit}</span>
-              {peakTime && (
-                <span className="text-[9px] text-text-muted block">
-                  {peakTime.substring(11, 16)} UTC
+            <div className="bg-white p-2.5 rounded-xl border border-border">
+              <span className="text-[10px] text-text-secondary block">Pico proyectado</span>
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-lg font-bold text-text tabular-nums">{peakVal?.toFixed(1) ?? '--'}</span>
+                <span className="text-[10px] text-text-muted">{unit}</span>
+                {peakTime && <span className="text-[10px] text-text-muted ml-auto">{formatLocalHHMM(peakTime)}</span>}
+              </div>
+            </div>
+            <div className="bg-white p-2.5 rounded-xl border border-border">
+              <span className="text-[10px] text-text-secondary block">Anomalías preventivas</span>
+              <div className="flex items-center gap-1.5 mt-0.5">
+                <span className={`w-2 h-2 rounded-full ${anomalies.length > 0 ? 'bg-amber-500' : 'bg-emerald-500'}`} />
+                <span className="text-lg font-bold text-text tabular-nums">{anomalies.length}</span>
+                <span className="text-[10px] text-text-muted truncate">
+                  {anomalies.length === 0 ? 'Sin alertas' : anomalies[0].type}
                 </span>
-              )}
+              </div>
             </div>
-            <div className="bg-white p-2 rounded-lg border border-border">
-              <span className="text-[9px] text-text-muted uppercase block">Anomalías Detectadas</span>
-              <span className={`text-sm font-bold tabular-nums ${anomalies.length > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>
-                {anomalies.length}
+            <div className="bg-white p-2.5 rounded-xl border border-border">
+              <span className="text-[10px] text-text-secondary block">Motor activo</span>
+              <span className="text-xs font-bold text-text block mt-1">
+                {modelUsed.includes('XGBOOST') ? 'XGBoost Regularizado' : modelUsed.includes('RIDGE') ? 'RidgeCV (L2)' : 'Cold-Start'}
               </span>
-              <span className="text-[9px] text-text-muted block">
-                {anomalies.length === 0 ? 'Saludable (0 alertas)' : anomalies.map(a => a.type).join(', ')}
-              </span>
-            </div>
-            <div className="bg-white p-2 rounded-lg border border-border">
-              <span className="text-[9px] text-text-muted uppercase block">Inferencia ML</span>
-              <span className={`text-[10px] font-bold ${modelUsed.includes('XGBOOST') || modelUsed.includes('RIDGE') ? 'text-indigo-600' : 'text-amber-600'}`}>
-                {modelUsed.includes('XGBOOST') ? '🌲 XGBoost SOTA' : modelUsed.includes('RIDGE') ? '🧠 RidgeCV L2' : '📐 Cold-Start'}
-              </span>
-              <span className="text-[9px] text-text-muted block">
-                Horizonte +{horizonHours}h {forecast?.domain_type ? `• ${forecast.domain_type}` : ''}
+              <span className="text-[10px] text-text-muted block">
+                {forecast?.training_sample_count ?? 0} cubos · IC 95% ±{forecast?.exogenous_summary?.conformal_q95 ?? '--'}
               </span>
             </div>
           </div>
 
-          {/* SVG Chart: Dual Curve con Scrubbing Interactivo */}
+          {/* SVG Dual Chart sin solapes */}
           <div className="p-4 relative" style={{ minHeight: '260px' }}>
-            {/* Tooltip flotante interactivo de inspección al pasar el mouse */}
             {hoveredPoint && (
-              <div className="absolute top-2 right-4 bg-slate-900/95 text-white px-3.5 py-2 rounded-xl text-xs shadow-xl border border-slate-700 pointer-events-none z-20 flex items-center gap-3 font-mono animate-fadeIn">
-                <div className="flex items-center gap-1.5">
-                  <span className={`w-2.5 h-2.5 rounded-full ${hoveredPoint.isForecast ? 'bg-indigo-400 animate-pulse' : 'bg-sky-400'}`} />
-                  <span className="font-semibold text-[11px] text-slate-200">
-                    {hoveredPoint.isForecast ? 'Predicción ML' : 'Lectura Observada'}
-                  </span>
-                </div>
-                <div className="text-slate-300 text-[11px] border-l border-slate-700 pl-2">
-                  🕒 {hoveredPoint.timestamp ? (hoveredPoint.timestamp.includes('T') ? hoveredPoint.timestamp.replace('T', ' ').substring(0, 19) : hoveredPoint.timestamp.substring(0, 19)) : '--'}
-                </div>
-                <div className="font-bold text-amber-300 text-sm border-l border-slate-700 pl-2">
-                  {hoveredPoint.value.toFixed(2)} {unit}
-                </div>
+              <div className="absolute top-2 right-4 bg-slate-900/95 text-white px-3 py-1.5 rounded-xl text-xs shadow-lg border border-slate-700 pointer-events-none z-20 flex items-center gap-3 font-mono">
+                <span className={`w-2 h-2 rounded-full ${hoveredPoint.isForecast ? 'bg-uc-blue' : 'bg-sky-400'}`} />
+                <span className="text-[11px] text-slate-200">{hoveredPoint.isForecast ? 'Predicción' : 'Observado'}</span>
+                <span className="text-slate-400 text-[11px]">{formatLocalHHMM(hoveredPoint.timestamp)}</span>
+                <span className="font-bold text-white tabular-nums">{hoveredPoint.value.toFixed(2)} {unit}</span>
                 {hoveredPoint.isForecast && hoveredPoint.ci_lower !== undefined && (
-                  <div className="text-indigo-200 text-[10px] bg-indigo-950/80 px-2 py-0.5 rounded border border-indigo-800">
-                    IC 95%: [{hoveredPoint.ci_lower.toFixed(1)} – {hoveredPoint.ci_upper.toFixed(1)} {unit}]
-                  </div>
+                  <span className="text-slate-300 text-[10px]">
+                    IC [{hoveredPoint.ci_lower.toFixed(1)}–{hoveredPoint.ci_upper.toFixed(1)}]
+                  </span>
                 )}
               </div>
             )}
 
-            {(histVals.length > 1 || fcVals.length > 0) ? (
-              <svg 
-                className="w-full overflow-visible cursor-crosshair" 
-                viewBox={`0 0 ${W} ${H}`} 
+            {(histVals.length > 0 || fcVals.length > 0) ? (
+              <svg
+                className="w-full overflow-visible cursor-crosshair"
+                viewBox={`0 0 ${W} ${H}`}
                 preserveAspectRatio="xMidYMid meet"
                 onMouseMove={handleSvgMouseMove}
                 onMouseLeave={() => setHoveredPoint(null)}
               >
                 <defs>
                   <linearGradient id={`fc-grad-${widget.id}`} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#818cf8" stopOpacity="0.25" />
-                    <stop offset="100%" stopColor="#818cf8" stopOpacity="0.03" />
+                    <stop offset="0%" stopColor="#001781" stopOpacity="0.14" />
+                    <stop offset="100%" stopColor="#001781" stopOpacity="0.03" />
                   </linearGradient>
                   <linearGradient id={`hist-grad-${widget.id}`} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#0284c7" stopOpacity="0.2" />
+                    <stop offset="0%" stopColor="#0284c7" stopOpacity="0.16" />
                     <stop offset="100%" stopColor="#0284c7" stopOpacity="0.0" />
                   </linearGradient>
                 </defs>
 
-                {/* Y-axis grid lines and labels */}
                 {yTicks.map((t, i) => (
                   <g key={i}>
-                    <line x1={PAD_X} y1={t.y} x2={W - PAD_X} y2={t.y} stroke="#e2e8f0" strokeDasharray="3 3" />
-                    <text x={PAD_X - 5} y={t.y + 3} textAnchor="end" fontSize="9" fill="#94a3b8" fontFamily="monospace">
+                    <line x1={PAD_L} y1={t.y} x2={W - PAD_R} y2={t.y} stroke="#f1f5f9" strokeWidth="1" />
+                    <text x={PAD_L - 7} y={t.y + 3} textAnchor="end" fontSize="9.5" fill="#94a3b8" fontFamily="monospace">
                       {t.val}
                     </text>
                   </g>
                 ))}
 
-                {/* Marcas de tiempo en el eje X para la serie histórica */}
+                <line x1={PAD_L} y1={PAD_T + chartH} x2={W - PAD_R} y2={PAD_T + chartH} stroke="#cbd5e1" strokeWidth="1" />
+
                 {histTimeTicks.map((ht, idx) => (
                   <g key={`ht-${idx}`}>
-                    <line x1={ht.x} y1={H - PAD_Y} x2={ht.x} y2={H - PAD_Y + 4} stroke="#94a3b8" />
-                    <text x={ht.x} y={H - PAD_Y + 14} textAnchor="middle" fontSize="8" fill="#94a3b8" fontFamily="monospace">
+                    <line x1={ht.x} y1={PAD_T + chartH} x2={ht.x} y2={PAD_T + chartH + 4} stroke="#94a3b8" />
+                    <text x={ht.x} y={PAD_T + chartH + 16} textAnchor="middle" fontSize="8.5" fill="#94a3b8" fontFamily="monospace">
                       {ht.label}
                     </text>
                   </g>
                 ))}
 
-                {/* Divider line: Historical | Forecast */}
-                <line x1={dividerX} y1={PAD_Y - 5} x2={dividerX} y2={H - PAD_Y + 5} stroke="#6366f1" strokeDasharray="4 3" strokeOpacity="0.6" strokeWidth="1.5" />
-                <text x={dividerX - 6} y={PAD_Y - 8} textAnchor="end" fontSize="8" fill="#6366f1" fontWeight="700">
-                  AHORA
+                <line x1={dividerX} y1={PAD_T - 4} x2={dividerX} y2={PAD_T + chartH + 4} stroke="#001781" strokeDasharray="4 3" strokeOpacity="0.45" strokeWidth="1.2" />
+                <text x={dividerX - 6} y={PAD_T - 9} textAnchor="end" fontSize="8.5" fill="#64748b" fontWeight="600">
+                  {spanMin > 0 ? `Observado (${spanMin >= 60 ? `${(spanMin/60).toFixed(1)}h` : `${spanMin}m`})` : 'Observado'}
                 </text>
-                <text x={dividerX + 6} y={PAD_Y - 8} textAnchor="start" fontSize="8" fill="#818cf8" fontWeight="700">
-                  PREDICCIÓN ML (+{horizonHours}h) →
+                <text x={dividerX + 6} y={PAD_T - 9} textAnchor="start" fontSize="8.5" fill="#001781" fontWeight="700">
+                  Proyección ML +{horizonHours}h (hora local)
                 </text>
 
-                {/* Confidence Band Polygon */}
-                {ciBandPath && (
-                  <path d={ciBandPath} fill={`url(#fc-grad-${widget.id})`} />
-                )}
+                {ciBandPath && <path d={ciBandPath} fill={`url(#fc-grad-${widget.id})`} />}
 
-                {/* Historical Area */}
-                {histPath && lastHistCoord && (
+                {histPath && (
                   <path
-                    d={`${histPath} L ${lastHistCoord.x.toFixed(1)},${H - PAD_Y} L ${PAD_X},${H - PAD_Y} Z`}
+                    d={`${histPath} L ${lastHistCoord.x.toFixed(1)},${PAD_T + chartH} L ${PAD_L},${PAD_T + chartH} Z`}
                     fill={`url(#hist-grad-${widget.id})`}
                   />
                 )}
-
-                {/* Historical Line (solid blue) */}
                 {histPath && (
-                  <path d={histPath} fill="none" stroke="#0284c7" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d={histPath} fill="none" stroke="#0284c7" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
                 )}
-
-                {/* Forecast Line (dashed purple) */}
                 {fcPath && (
-                  <path d={fcPath} fill="none" stroke="#6366f1" strokeWidth="2.5" strokeDasharray="6 4" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d={fcPath} fill="none" stroke="#001781" strokeWidth="2.4" strokeDasharray="5 4" strokeLinecap="round" strokeLinejoin="round" />
                 )}
 
-                {/* CI boundary lines (thin dashed) */}
-                {fcPoints.length > 0 && lastHistCoord && (
+                {fcPoints.length > 0 && (
                   <>
                     <path
                       d={`M ${lastHistCoord.x.toFixed(1)},${lastHistCoord.y.toFixed(1)} ${fcPoints.map((p, i) => {
                         const { x, y } = getFcCoord(p.ci_upper, i);
                         return `L ${x.toFixed(1)},${y.toFixed(1)}`;
                       }).join(' ')}`}
-                      fill="none" stroke="#a5b4fc" strokeWidth="1" strokeDasharray="3 3" opacity="0.6"
+                      fill="none" stroke="#94a3b8" strokeWidth="0.9" strokeDasharray="3 3" opacity="0.55"
                     />
                     <path
                       d={`M ${lastHistCoord.x.toFixed(1)},${lastHistCoord.y.toFixed(1)} ${fcPoints.map((p, i) => {
                         const { x, y } = getFcCoord(p.ci_lower, i);
                         return `L ${x.toFixed(1)},${y.toFixed(1)}`;
                       }).join(' ')}`}
-                      fill="none" stroke="#a5b4fc" strokeWidth="1" strokeDasharray="3 3" opacity="0.6"
+                      fill="none" stroke="#94a3b8" strokeWidth="0.9" strokeDasharray="3 3" opacity="0.55"
                     />
                   </>
                 )}
 
-                {/* Forecast data point circles con horas */}
                 {fcPoints.map((p, i) => {
                   const { x, y } = getFcCoord(p.predicted, i);
+                  const showXTick = i % fcXStride === 0 || i === lastFcIdx;
+                  const showDirectVal = i === peakIdx || i === lastFcIdx;
                   return (
                     <g key={i}>
-                      <circle cx={x} cy={y} r="3.5" fill="#6366f1" stroke="white" strokeWidth="1.5" />
-                      <text x={x} y={y - 8} textAnchor="middle" fontSize="8" fill="#6366f1" fontWeight="600" fontFamily="monospace">
-                        {p.predicted.toFixed(1)}
-                      </text>
-                      <text x={x} y={H - PAD_Y + 14} textAnchor="middle" fontSize="7" fill="#94a3b8" fontFamily="monospace">
-                        {(p.timestamp || '').substring(11, 16)}
-                      </text>
+                      <circle cx={x} cy={y} r={showDirectVal ? 3.8 : 2.5} fill="#001781" stroke="white" strokeWidth="1.2" />
+                      {showDirectVal && (
+                        <text x={x} y={y - 8} textAnchor="middle" fontSize="8.5" fill="#001781" fontWeight="700" fontFamily="monospace">
+                          {p.predicted.toFixed(1)}
+                        </text>
+                      )}
+                      {showXTick && (
+                        <text x={x} y={PAD_T + chartH + 16} textAnchor="middle" fontSize="8.5" fill="#64748b" fontFamily="monospace">
+                          {formatLocalHHMM(p.timestamp)}
+                        </text>
+                      )}
                     </g>
                   );
                 })}
 
-                {/* Línea de cursor interactiva al pasar el mouse */}
                 {hoveredPoint && (
                   <g>
-                    <line
-                      x1={hoveredPoint.x}
-                      y1={PAD_Y}
-                      x2={hoveredPoint.x}
-                      y2={H - PAD_Y}
-                      stroke={hoveredPoint.isForecast ? "#818cf8" : "#38bdf8"}
-                      strokeWidth="1.5"
-                      strokeDasharray="3 3"
-                    />
-                    <circle
-                      cx={hoveredPoint.x}
-                      cy={hoveredPoint.y}
-                      r="6"
-                      fill={hoveredPoint.isForecast ? "#6366f1" : "#0284c7"}
-                      stroke="white"
-                      strokeWidth="2"
-                    />
+                    <line x1={hoveredPoint.x} y1={PAD_T} x2={hoveredPoint.x} y2={PAD_T + chartH} stroke="#001781" strokeWidth="1.2" strokeDasharray="3 3" strokeOpacity="0.6" />
+                    <circle cx={hoveredPoint.x} cy={hoveredPoint.y} r="5.5" fill={hoveredPoint.isForecast ? "#001781" : "#0284c7"} stroke="white" strokeWidth="2" />
                   </g>
                 )}
 
-                {/* Unit label */}
-                <text x={3} y={PAD_Y - 5} fontSize="9" fill="#64748b" fontFamily="monospace" fontWeight="600">
+                <text x={PAD_L - 8} y={PAD_T - 9} textAnchor="end" fontSize="9" fill="#64748b" fontFamily="monospace" fontWeight="600">
                   {unit || selectedMetric}
                 </text>
               </svg>
@@ -1955,60 +2171,70 @@ function WidgetPredictiveForecast({ widget, sensors, onEdit, onRemove }) {
           <div className="px-4 pb-2 flex flex-wrap items-center justify-between gap-2 text-[10px] text-text-muted border-t border-border/50 pt-2">
             <div className="flex flex-wrap items-center gap-4">
               <span className="flex items-center gap-1.5">
-                <span className="w-5 h-0.5 bg-sky-600 rounded inline-block" /> Observado (Histórico)
+                <span className="w-5 h-0.5 bg-sky-600 rounded inline-block" /> Observado ({histPoints.length} cubos)
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="w-5 h-0.5 bg-indigo-500 rounded inline-block" style={{ borderBottom: '2px dashed #6366f1' }} /> Predicción ML ({modelUsed.includes('XGBOOST') ? 'XGBoost' : modelUsed.includes('RIDGE') ? 'RidgeCV' : 'Baseline'})
+                <span className="w-5 h-0.5 inline-block" style={{ borderBottom: '2px dashed #001781' }} /> Predicción ML ({modelUsed.includes('XGBOOST') ? 'XGBoost' : modelUsed.includes('RIDGE') ? 'RidgeCV' : 'Baseline'})
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="w-4 h-3 bg-indigo-100 rounded inline-block border border-indigo-200" /> Conformal IC 95%
+                <span className="w-4 h-3 bg-blue-950/10 rounded inline-block border border-blue-900/20" /> Banda Conformal 95%
               </span>
             </div>
             {forecast?.evaluation_summary?.evaluated_count > 0 && (
               <span className="font-mono text-[10px] text-emerald-700 font-semibold">
-                Auditoría Real ({forecast.evaluation_summary.evaluated_count} pts): MAE {forecast.evaluation_summary.live_mae}
+                Auditoría Ground-Truth ({forecast.evaluation_summary.evaluated_count} pts): MAE {forecast.evaluation_summary.live_mae} {unit}
               </span>
             )}
           </div>
 
           {forecast?.feature_importances && Object.keys(forecast.feature_importances).length > 0 && (
-            <div className="px-4 pb-2 flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
-              <span className="text-text-muted font-semibold mr-1">Top Features:</span>
-              {Object.entries(forecast.feature_importances).slice(0, 3).map(([k, v]) => (
-                <span key={k} className="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">
-                  {k}: <b>{(v * 100).toFixed(0)}%</b>
+            <div className="px-4 pb-2.5 flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
+              <span className="text-text-muted font-semibold mr-1">Variables influyentes:</span>
+              {Object.entries(forecast.feature_importances).slice(0, 4).map(([k, v]) => (
+                <span key={k} className="px-1.5 py-0.5 rounded bg-surface-alt text-text-secondary border border-border">
+                  {k}: <b className="text-text">{(v * 100).toFixed(0)}%</b>
                 </span>
               ))}
             </div>
           )}
 
-          {/* Forecast Points Table */}
+          {/* Collapsible Forecast Points Table */}
           {fcPoints.length > 0 && (
             <div className="px-4 pb-3">
-              <div className="bg-surface-alt rounded-xl border border-border overflow-hidden">
-                <table className="w-full text-[11px] text-left">
-                  <thead>
-                    <tr className="border-b border-border bg-indigo-50/50 text-text-secondary font-semibold">
-                      <th className="py-1.5 px-3">Hora (UTC)</th>
-                      <th className="py-1.5 px-3 text-right">Predicho</th>
-                      <th className="py-1.5 px-3 text-right">IC Inferior</th>
-                      <th className="py-1.5 px-3 text-right">IC Superior</th>
-                      <th className="py-1.5 px-3 text-right">Rango ±</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border/50 font-mono">
-                    {fcPoints.map((p, i) => (
-                      <tr key={i} className="hover:bg-white">
-                        <td className="py-1.5 px-3 text-text">{(p.timestamp || '').substring(11, 16)}</td>
-                        <td className="py-1.5 px-3 text-right font-bold text-indigo-600">{p.predicted.toFixed(2)} {unit}</td>
-                        <td className="py-1.5 px-3 text-right text-text-muted">{p.ci_lower.toFixed(2)}</td>
-                        <td className="py-1.5 px-3 text-right text-text-muted">{p.ci_upper.toFixed(2)}</td>
-                        <td className="py-1.5 px-3 text-right text-text-muted">± {((p.ci_upper - p.ci_lower) / 2).toFixed(2)}</td>
+              <button
+                type="button"
+                onClick={() => setShowDetailTable(!showDetailTable)}
+                className="w-full py-1.5 px-3 rounded-xl border border-border bg-surface-alt hover:bg-white text-[11px] font-semibold text-text-secondary flex items-center justify-between transition cursor-pointer"
+              >
+                <span>Tabla numérica de proyección ({fcPoints.length} pasos · hora local / UTC)</span>
+                {showDetailTable ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+              </button>
+              {showDetailTable && (
+                <div className="mt-2 bg-surface-alt rounded-xl border border-border overflow-x-auto max-h-56 overflow-y-auto">
+                  <table className="w-full text-[11px] text-left">
+                    <thead className="sticky top-0 bg-white border-b border-border text-text-secondary font-semibold">
+                      <tr>
+                        <th className="py-1.5 px-3">Hora Local</th>
+                        <th className="py-1.5 px-3 text-right">Predicho</th>
+                        <th className="py-1.5 px-3 text-right">IC 95% Inferior</th>
+                        <th className="py-1.5 px-3 text-right">IC 95% Superior</th>
+                        <th className="py-1.5 px-3 text-right">Incertidumbre ±</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody className="divide-y divide-border/50 font-mono">
+                      {fcPoints.map((p, i) => (
+                        <tr key={i} className="hover:bg-white">
+                          <td className="py-1.5 px-3 text-text">{formatLocalHHMM(p.timestamp)}</td>
+                          <td className="py-1.5 px-3 text-right font-bold text-uc-blue tabular-nums">{p.predicted.toFixed(2)} {unit}</td>
+                          <td className="py-1.5 px-3 text-right text-text-muted tabular-nums">{p.ci_lower.toFixed(2)}</td>
+                          <td className="py-1.5 px-3 text-right text-text-muted tabular-nums">{p.ci_upper.toFixed(2)}</td>
+                          <td className="py-1.5 px-3 text-right text-text-muted tabular-nums">± {((p.ci_upper - p.ci_lower) / 2).toFixed(2)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           )}
 
@@ -2016,18 +2242,16 @@ function WidgetPredictiveForecast({ widget, sensors, onEdit, onRemove }) {
           {suggestedActions.length > 0 && (
             <div className="px-4 pb-3 space-y-2">
               <h4 className="text-[11px] font-bold text-amber-700 flex items-center gap-1.5">
-                <Target size={13} /> Acciones Prescriptivas de la IA ({suggestedActions.length})
+                <Target size={13} /> Acciones Prescriptivas ({suggestedActions.length})
               </h4>
               {suggestedActions.map((a, i) => (
                 <div key={i} className="p-2.5 bg-amber-50 border border-amber-200 rounded-xl text-[11px] text-amber-900 space-y-1">
                   <div className="font-bold flex items-center gap-1.5">
                     <AlertTriangle size={12} className="text-amber-600" />
-                    {a.rule_name} — <span className="font-mono text-[10px]">{a.severity}</span>
+                    {a.rule_name} · <span className="font-mono text-[10px]">{a.severity}</span>
                   </div>
                   <div className="text-[10px]">{a.trigger_condition}</div>
-                  <div className="text-[10px] font-semibold text-amber-800">
-                    ➜ {a.recommended_action}
-                  </div>
+                  <div className="text-[10px] font-semibold text-amber-800">{a.recommended_action}</div>
                 </div>
               ))}
             </div>
@@ -2037,28 +2261,27 @@ function WidgetPredictiveForecast({ widget, sensors, onEdit, onRemove }) {
           {anomalies.length > 0 && (
             <div className="px-4 pb-3 space-y-2">
               <h4 className="text-[11px] font-bold text-rose-700 flex items-center gap-1.5">
-                <Shield size={13} /> Diagnóstico Preventivo ({anomalies.length} anomalías)
+                <Shield size={13} /> Diagnóstico Preventivo ({anomalies.length})
               </h4>
               {anomalies.map((a, i) => (
                 <div key={i} className={`p-2.5 rounded-xl text-[11px] border space-y-0.5 ${
-                  a.severity === 'CRÍTICO' 
-                    ? 'bg-rose-50 border-rose-200 text-rose-900' 
+                  a.severity === 'CRÍTICO'
+                    ? 'bg-rose-50 border-rose-200 text-rose-900'
                     : 'bg-amber-50 border-amber-200 text-amber-900'
                 }`}>
-                  <div className="font-bold font-mono">{a.type} — {a.severity}</div>
+                  <div className="font-bold font-mono">{a.type} · {a.severity}</div>
                   <div className="text-[10px]">{a.description}</div>
                 </div>
               ))}
             </div>
           )}
 
-          {/* Empty prescriptive/anomaly state */}
           {suggestedActions.length === 0 && anomalies.length === 0 && (
             <div className="px-4 pb-3">
-              <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-[11px] text-emerald-800 flex items-center gap-2">
+              <div className="p-2.5 bg-emerald-50/70 border border-emerald-200 rounded-xl text-[11px] text-emerald-800 flex items-center gap-2">
                 <CheckCircle2 size={14} className="text-emerald-600 shrink-0" />
                 <div>
-                  <span className="font-bold">Estado saludable.</span> La proyección ML de {selectedMetric} para las próximas {horizonHours}h no excede ningún umbral configurado y no se detectan anomalías estadísticas (Z-Score, Deriva, CBM).
+                  <span className="font-bold">Operación estable.</span> La proyección a +{horizonHours}h permanece dentro de los umbrales configurados y sin anomalías de residuos.
                 </div>
               </div>
             </div>
@@ -2079,6 +2302,9 @@ function WidgetEditModal({ widget, sensors, onSave, onClose }) {
   const [minVal, setMinVal] = useState(widget.minVal ?? 0);
   const [maxVal, setMaxVal] = useState(widget.maxVal ?? 100);
   const [unit, setUnit] = useState(widget.unit ?? '');
+
+  const currentS = sensors.find(x => x.sensor_code === sensorCode);
+  const metricOptions = currentS?.metrics_detail || (currentS?.metrics || [metricKey || 'value']).map(m => ({ key: m, label: m, unit: currentS?.unit || '' }));
 
   const handleSave = (e) => {
     e.preventDefault();
@@ -2125,8 +2351,13 @@ function WidgetEditModal({ widget, sensors, onSave, onClose }) {
               onChange={e => {
                 setSensorCode(e.target.value);
                 const s = sensors.find(x => x.sensor_code === e.target.value);
-                if (s?.metrics?.[0]) setMetricKey(s.metrics[0]);
-                if (s?.unit) setUnit(s.unit);
+                const firstD = (s?.metrics_detail || []).find(d => !d.is_boolean);
+                const mk = firstD?.key || s?.metrics?.[0] || 'value';
+                setMetricKey(mk);
+                const cfg = getMetricPresetConfig(mk, firstD?.unit || s?.unit || '');
+                setUnit(cfg.unit);
+                setMinVal(cfg.minVal);
+                setMaxVal(cfg.maxVal);
               }}
               className="w-full p-2 bg-surface-alt border border-border rounded-xl font-mono text-text"
             >
@@ -2139,14 +2370,26 @@ function WidgetEditModal({ widget, sensors, onSave, onClose }) {
           </div>
 
           <div>
-            <label className="font-bold text-text block mb-1">Clave de Métrica (JSON Path):</label>
-            <input
-              type="text"
+            <label className="font-bold text-text block mb-1">Variable de Telemetría:</label>
+            <select
               value={metricKey}
-              onChange={e => setMetricKey(e.target.value)}
-              className="w-full p-2 bg-surface-alt border border-border rounded-xl font-mono"
-              required
-            />
+              onChange={e => {
+                const mk = e.target.value;
+                setMetricKey(mk);
+                const d = metricOptions.find(x => x.key === mk);
+                const cfg = getMetricPresetConfig(mk, d?.unit || '');
+                setUnit(cfg.unit);
+                setMinVal(cfg.minVal);
+                setMaxVal(cfg.maxVal);
+              }}
+              className="w-full p-2 bg-surface-alt border border-border rounded-xl font-mono text-text"
+            >
+              {metricOptions.map(d => (
+                <option key={d.key} value={d.key}>
+                  {d.label} ({d.key}){d.unit ? ` — ${d.unit}` : ''}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="grid grid-cols-2 gap-2">
@@ -2171,7 +2414,7 @@ function WidgetEditModal({ widget, sensors, onSave, onClose }) {
           </div>
 
           <div>
-            <label className="font-bold text-text block mb-1">Unidad (°C, %, kW, etc.):</label>
+            <label className="font-bold text-text block mb-1">Unidad (°C, %, ppm, lux, W):</label>
             <input
               type="text"
               value={unit}
@@ -2190,7 +2433,7 @@ function WidgetEditModal({ widget, sensors, onSave, onClose }) {
             </button>
             <button
               type="submit"
-              className="px-4 py-1.5 bg-uc-blue text-white rounded-xl font-bold shadow-xs hover:bg-uc-blue-dark flex items-center gap-1.5"
+              className="px-4 py-1.5 bg-uc-blue text-white rounded-xl font-bold shadow-xs hover:bg-blue-900 flex items-center gap-1.5"
             >
               <Check size={14} />
               <span>Guardar Cambios</span>

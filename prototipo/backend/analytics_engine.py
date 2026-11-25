@@ -49,6 +49,7 @@ BACKEND_DIR = os.path.dirname(os.path.abspath(__file__))
 ARTIFACTS_DIR = os.path.join(BACKEND_DIR, "ml_artifacts")
 os.makedirs(ARTIFACTS_DIR, exist_ok=True)
 MODEL_CACHE_TTL_SECONDS = 1800  # 30 minutos
+MODEL_SCHEMA_VERSION = "1.5"
 
 
 def get_sensor_profile(sensor: Optional[Sensor]) -> Dict[str, Any]:
@@ -332,7 +333,8 @@ def build_feature_matrix(
     longitude: Optional[float] = None,
 ) -> Tuple[pd.DataFrame, pd.Series, List[str]]:
     """
-    Construye matriz X e y alineada con la física de la variable y hora local (Cuenca UTC-5).
+    Construye matriz X e y respetando continuidad temporal por segmentos (evita retardos
+    artificiales entre saltos multi-día) y hora local (Cuenca UTC-5).
     """
     if len(df) < 4:
         return pd.DataFrame(), pd.Series(dtype=float), []
@@ -341,28 +343,49 @@ def build_feature_matrix(
     steps_per_hour = 60 // step_minutes
     win_3h = 3 * steps_per_hour
 
-    data = df.copy()
-    data["lag_1"] = data["value"].shift(1)
-    data["lag_2"] = data["value"].shift(2)
-    data["trend_diff"] = data["lag_1"] - data["lag_2"]
-    data["rolling_mean_3h"] = data["value"].shift(1).rolling(window=win_3h, min_periods=1).mean()
-    data["rolling_std_3h"] = data["value"].shift(1).rolling(window=win_3h, min_periods=1).std().fillna(0.0)
+    def _assemble_with_gap(max_gap: pd.Timedelta) -> Tuple[pd.DataFrame, List[str]]:
+        data = df.copy()
+        seg_id = (data.index.to_series().diff() > max_gap).fillna(False).cumsum()
 
-    feature_cols = ["lag_1", "lag_2", "trend_diff", "rolling_mean_3h", "rolling_std_3h"]
+        grp = data.groupby(seg_id)["value"]
+        data["lag_1"] = grp.shift(1)
+        data["lag_2"] = grp.shift(2)
+        data["trend_diff"] = data["lag_1"] - data["lag_2"]
+        data["rolling_mean_3h"] = grp.transform(lambda s: s.shift(1).rolling(window=win_3h, min_periods=1).mean())
+        data["rolling_std_3h"] = grp.transform(lambda s: s.shift(1).rolling(window=win_3h, min_periods=1).std()).fillna(0.0)
 
-    if len(data) >= 30 and steps_per_hour > 1:
-        data["lag_1h"] = data["value"].shift(steps_per_hour)
-        feature_cols.append("lag_1h")
+        f_cols = ["lag_1", "lag_2", "trend_diff", "rolling_mean_3h", "rolling_std_3h"]
+
+        if len(data) >= 36 and steps_per_hour > 1:
+            data["lag_1h"] = grp.shift(steps_per_hour)
+            if data["lag_1h"].notna().sum() >= 12:
+                f_cols.append("lag_1h")
+        return data, f_cols
+
+    strict_gap = pd.Timedelta(minutes=step_minutes * 2.5)
+    data, feature_cols = _assemble_with_gap(strict_gap)
+    if data[feature_cols + ["value"]].dropna().shape[0] < 6:
+        # En historiales fragmentados, permitir lags dentro de la misma sesión/día (<= 6h), nunca entre días distintos
+        data, feature_cols = _assemble_with_gap(pd.Timedelta(hours=6))
 
     hours, weekdays, _offset_h = _local_calendar_components(data.index, longitude=longitude)
-    data["sin_hour"] = np.sin(2.0 * np.pi * hours / 24.0)
-    data["cos_hour"] = np.cos(2.0 * np.pi * hours / 24.0)
-    data["sin_dow"] = np.sin(2.0 * np.pi * weekdays / 7.0)
-    data["cos_dow"] = np.cos(2.0 * np.pi * weekdays / 7.0)
-    data["is_weekday"] = (weekdays < 5).astype(float)
+    unique_hours = len(np.unique(np.floor(hours).astype(int)))
     data["is_class_hours"] = ((hours >= 7.0) & (hours <= 19.0) & (weekdays < 5)).astype(float)
+    feature_cols.append("is_class_hours")
 
-    feature_cols.extend(["sin_hour", "cos_hour", "sin_dow", "cos_dow", "is_weekday", "is_class_hours"])
+    # Armónicos diurnos solo cuando hay cobertura horaria mínima (>= 6 horas distintas) para evitar ondas espurias
+    if unique_hours >= 6:
+        data["sin_hour"] = np.sin(2.0 * np.pi * hours / 24.0)
+        data["cos_hour"] = np.cos(2.0 * np.pi * hours / 24.0)
+        feature_cols.extend(["sin_hour", "cos_hour"])
+
+    # Armónicos semanales solo cuando hay cobertura >= 7 días distintos (evita sobreajuste a días aislados)
+    unique_days = len(np.unique(pd.DatetimeIndex(data.index).date))
+    if unique_days >= 7:
+        data["sin_dow"] = np.sin(2.0 * np.pi * weekdays / 7.0)
+        data["cos_dow"] = np.cos(2.0 * np.pi * weekdays / 7.0)
+        data["is_weekday"] = (weekdays < 5).astype(float)
+        feature_cols.extend(["sin_dow", "cos_dow", "is_weekday"])
 
     mk_low = (metric_key or "").lower()
     if use_weather:
@@ -482,11 +505,13 @@ def train_and_validate_forecaster(
     y_std_global = float(np.std(y)) if n_samples > 1 else 1.0
     min_floor = max(0.05, 0.02 * max(1.0, abs(float(np.mean(y))) if n_samples > 0 else 1.0))
 
-    if n_samples >= 24:
-        n_splits = min(4, max(2, n_samples // 8))
+    if n_samples >= 64:
+        n_splits = min(4, max(2, n_samples // 16))
         tscv = TimeSeriesSplit(n_splits=n_splits)
 
-        val_rmses, val_maes, val_r2s, val_smapes = [], [], [], []
+        val_rmses, val_maes, val_smapes = [], [], []
+        oof_true_all: List[float] = []
+        oof_pred_all: List[float] = []
         oof_residuals: List[float] = []
         oof_abs_residuals: List[float] = []
 
@@ -495,13 +520,14 @@ def train_and_validate_forecaster(
             y_tr, y_te = y.iloc[train_idx], y.iloc[test_idx]
 
             fold_model = xgb.XGBRegressor(
-                n_estimators=100,
+                n_estimators=70,
                 max_depth=3,
-                learning_rate=0.07,
+                learning_rate=0.05,
+                min_child_weight=4,
                 subsample=0.85,
                 colsample_bytree=0.85,
-                reg_alpha=0.1,
-                reg_lambda=1.0,
+                reg_alpha=0.2,
+                reg_lambda=2.5,
                 objective="reg:squarederror",
                 random_state=42,
             )
@@ -510,21 +536,23 @@ def train_and_validate_forecaster(
 
             val_rmses.append(float(root_mean_squared_error(y_te, preds)))
             val_maes.append(float(mean_absolute_error(y_te, preds)))
-            if np.std(y_te) > 1e-6:
-                val_r2s.append(float(r2_score(y_te, preds)))
             val_smapes.append(_compute_smape(y_te.to_numpy(), preds))
-            res = y_te.to_numpy() - preds
+            y_te_arr = y_te.to_numpy()
+            oof_true_all.extend(y_te_arr.tolist())
+            oof_pred_all.extend(preds.tolist())
+            res = y_te_arr - preds
             oof_residuals.extend(res.tolist())
             oof_abs_residuals.extend(np.abs(res).tolist())
 
         final_model = xgb.XGBRegressor(
-            n_estimators=100,
+            n_estimators=70,
             max_depth=3,
-            learning_rate=0.07,
-            subsample=0.9,
-            colsample_bytree=0.9,
-            reg_alpha=0.1,
-            reg_lambda=1.0,
+            learning_rate=0.05,
+            min_child_weight=4,
+            subsample=0.85,
+            colsample_bytree=0.85,
+            reg_alpha=0.2,
+            reg_lambda=2.5,
             objective="reg:squarederror",
             random_state=42,
         )
@@ -541,12 +569,16 @@ def train_and_validate_forecaster(
 
         sigma_res = max(min_floor, float(np.std(oof_residuals)) if oof_residuals else y_std_global * 0.25)
         q_95 = max(min_floor * 1.96, _conformal_quantile(oof_abs_residuals, alpha=0.05))
-        mean_r2 = float(np.mean(val_r2s)) if val_r2s else 0.0
+        r2_pooled: Optional[float] = None
+        if len(oof_true_all) >= 10 and np.std(oof_true_all) >= 0.15:
+            raw_r2 = float(r2_score(oof_true_all, oof_pred_all))
+            if raw_r2 >= 0.0:
+                r2_pooled = round(min(1.0, raw_r2), 3)
 
         metrics = {
             "rmse": round(float(np.mean(val_rmses)), 3),
             "mae": round(float(np.mean(val_maes)), 3),
-            "r2": round(max(-1.0, min(1.0, mean_r2)), 3),
+            "r2": r2_pooled,
             "smape_pct": round(float(np.mean(val_smapes)), 2),
             "conformal_q95": round(q_95, 3),
             "cv_folds": n_splits,
@@ -557,20 +589,26 @@ def train_and_validate_forecaster(
     elif n_samples >= 6:
         pipe = Pipeline([
             ("scaler", StandardScaler()),
-            ("ridge", RidgeCV(alphas=(0.1, 1.0, 5.0, 10.0, 25.0))),
+            ("ridge", RidgeCV(alphas=(0.5, 2.0, 5.0, 15.0, 40.0))),
         ])
-        # Walk-forward OOF cuando sea posible (desde muestra 4) para no subestimar residuales
-        oof_res, oof_abs = [], []
-        for idx in range(max(3, n_samples // 2), n_samples):
+        # Walk-forward OOF para medir generalización real sin inflar residuos ni R²
+        oof_true, oof_pred, oof_res, oof_abs = [], [], [], []
+        start_idx = min(n_samples - 2, max(4, n_samples // 2))
+        for idx in range(start_idx, n_samples):
             pipe.fit(X.iloc[:idx], y.iloc[:idx])
             p_i = float(pipe.predict(X.iloc[idx : idx + 1])[0])
-            r_i = float(y.iloc[idx]) - p_i
+            y_i = float(y.iloc[idx])
+            r_i = y_i - p_i
+            oof_true.append(y_i)
+            oof_pred.append(p_i)
             oof_res.append(r_i)
             oof_abs.append(abs(r_i))
 
         pipe.fit(X, y)
         preds = pipe.predict(X)
         if not oof_res:
+            oof_true = y.to_numpy().tolist()
+            oof_pred = preds.tolist()
             oof_res = (y.to_numpy() - preds).tolist()
             oof_abs = np.abs(oof_res).tolist()
 
@@ -585,13 +623,17 @@ def train_and_validate_forecaster(
 
         sigma_res = max(min_floor, float(np.std(oof_res)))
         q_95 = max(min_floor * 1.96, _conformal_quantile(oof_abs, alpha=0.05))
-        r2_val = float(r2_score(y, preds)) if np.std(y) > 1e-6 else 0.0
+        r2_val: Optional[float] = None
+        if len(oof_true) >= 8 and np.std(oof_true) >= 0.15:
+            raw_r2 = float(r2_score(oof_true, oof_pred))
+            if raw_r2 >= 0.0:
+                r2_val = round(min(1.0, raw_r2), 3)
 
         metrics = {
-            "rmse": round(float(root_mean_squared_error(y, preds)), 3),
-            "mae": round(float(mean_absolute_error(y, preds)), 3),
-            "r2": round(max(-1.0, min(1.0, r2_val)), 3),
-            "smape_pct": round(_compute_smape(y.to_numpy(), preds), 2),
+            "rmse": round(float(root_mean_squared_error(oof_true, oof_pred)), 3),
+            "mae": round(float(mean_absolute_error(oof_true, oof_pred)), 3),
+            "r2": r2_val,
+            "smape_pct": round(_compute_smape(np.asarray(oof_true), np.asarray(oof_pred)), 2),
             "conformal_q95": round(q_95, 3),
             "alpha_selected": float(pipe.named_steps["ridge"].alpha_),
             "cv_folds": 1,
@@ -602,7 +644,7 @@ def train_and_validate_forecaster(
     metrics = {
         "rmse": 0.5,
         "mae": 0.4,
-        "r2": 0.0,
+        "r2": None,
         "conformal_q95": 0.98,
         "cv_folds": 0,
         "training_samples": n_samples,
@@ -643,7 +685,11 @@ def get_or_train_forecaster(
         )
         for reg in active_regs:
             hp = reg.hyperparameters or {}
-            if hp.get("cadence") != cadence or bool(hp.get("use_weather")) != bool(use_weather):
+            if (
+                hp.get("cadence") != cadence
+                or bool(hp.get("use_weather")) != bool(use_weather)
+                or hp.get("schema_version") != MODEL_SCHEMA_VERSION
+            ):
                 continue
             age_sec = (now - reg.trained_at).total_seconds() if reg.trained_at else MODEL_CACHE_TTL_SECONDS + 1
             prev_n = reg.sample_count or 0
@@ -652,6 +698,8 @@ def get_or_train_forecaster(
             if age_sec < MODEL_CACHE_TTL_SECONDS and growth_ok and art_path and os.path.exists(art_path):
                 try:
                     bundle = joblib.load(art_path)
+                    if bundle.get("schema_version") != MODEL_SCHEMA_VERSION:
+                        continue
                     return (
                         bundle["model"],
                         bundle["model_type"],
@@ -671,6 +719,7 @@ def get_or_train_forecaster(
         try:
             joblib.dump(
                 {
+                    "schema_version": MODEL_SCHEMA_VERSION,
                     "model": model,
                     "model_type": model_type,
                     "metrics": metrics,
@@ -708,7 +757,12 @@ def get_or_train_forecaster(
             sensor_code=sensor_code,
             metric_key=metric_key,
             algorithm=model_type,
-            hyperparameters={"cadence": cadence, "use_weather": use_weather, "domain": domain_type},
+            hyperparameters={
+                "cadence": cadence,
+                "use_weather": use_weather,
+                "domain": domain_type,
+                "schema_version": MODEL_SCHEMA_VERSION,
+            },
             features_list=feature_names,
             metrics=metrics,
             artifact_path=art_path,
@@ -947,13 +1001,15 @@ def generate_sensor_forecast(
         else:
             current_val = round(last_observed_val, 2)
 
-        # Proyección Recursiva Multi-Paso
+        # Proyección Recursiva Multi-Paso con amortiguamiento de inercia física
         forecast_points = []
         lag1 = current_val
         lag2 = lag2_val
         rolling_vals = list(history_seed)
         anchor_base = now.replace(second=0, microsecond=0)
         rho = 0.75  # factor de amortiguamiento AR(1) para bandas conformales
+        lon_val = float(longitude) if longitude is not None else DEFAULT_LONGITUDE
+        now_local_h = (anchor_base.hour + anchor_base.minute / 60.0 + round(lon_val / 15.0)) % 24.0
 
         for step in range(1, total_steps + 1):
             future_dt = anchor_base + timedelta(minutes=step * step_minutes)
@@ -974,17 +1030,26 @@ def generate_sensor_forecast(
                 )
                 x_step = pd.DataFrame([[feat_dict[k] for k in active_features]], columns=active_features)
                 pred_raw = float(model.predict(x_step)[0])
+                # Filtro inercial suave para evitar oscilaciones autorregresivas en horizontes largos
+                if domain_type in ("THERMAL_COMFORT", "OCCUPANCY_IAQ"):
+                    inertia = 0.35 if step == 1 else 0.22
+                    pred_raw = (1.0 - inertia) * pred_raw + inertia * lag1
                 projected = clamp_to_physical_bounds(pred_raw, domain_type, metric_key)
-                lag2 = lag1
+                prev_lag1 = lag1
                 lag1 = projected
+                # Amortiguar velocidad discreta entre pasos para prevenir ciclos límite
+                lag2 = projected - 0.55 * (projected - prev_lag1)
                 rolling_vals.append(projected)
             else:
-                # Cold-start: persistencia estacional suave anclada en el valor real
-                lon = float(longitude) if longitude is not None else DEFAULT_LONGITUDE
-                local_h = (future_dt.hour + future_dt.minute / 60.0 + round(lon / 15.0)) % 24.0
+                # Cold-start: curva circadiana suave anclada exactamente en `current_val` para step=0
+                local_h = (future_dt.hour + future_dt.minute / 60.0 + round(lon_val / 15.0)) % 24.0
                 if domain_type == "THERMAL_COMFORT":
                     amp = 1.5 if "temp" in metric_key.lower() else 3.0
-                    projected = current_val + amp * math.sin((local_h - 9.0) * math.pi / 12.0)
+                    delta = amp * (
+                        math.sin((local_h - 9.0) * math.pi / 12.0)
+                        - math.sin((now_local_h - 9.0) * math.pi / 12.0)
+                    )
+                    projected = current_val + delta
                 else:
                     projected = current_val
                 projected = clamp_to_physical_bounds(projected, domain_type, metric_key)
@@ -1192,27 +1257,48 @@ def detect_sensor_preventive_anomalies(
                 ml_feats = bundle.get("feature_names", [])
                 ml_sigma = max(0.1, float(bundle.get("sigma_res", 0.5)))
                 cadence_used = "1h" if "__1h.joblib" in art_path else "15min"
+                step_min_used = 60 if cadence_used == "1h" else 15
                 resampled_df = sync_and_get_resampled_series(db, sensor_code, metric_key, cadence=cadence_used, lookback_days=7)
                 if ml_model is not None and ml_feats and len(resampled_df) >= 4:
-                    use_w = any(f in ml_feats for f in ("outdoor_temp", "solar_radiation"))
+                    use_w = any(f in ml_feats for f in ("outdoor_temp", "solar_radiation", "cloud_cover", "precipitation_probability"))
                     X_all, y_all, _ = build_feature_matrix(
                         resampled_df, domain_type=domain_type, metric_key=metric_key, cadence=cadence_used, use_weather=use_w
                     )
-                    if len(X_all) > 0:
+                    if len(X_all) > 0 and X_all.index[-1] == resampled_df.index[-1] and all(f in X_all.columns for f in ml_feats):
                         x_last = X_all[ml_feats].iloc[[-1]]
-                        y_hat = float(ml_model.predict(x_last)[0])
                         y_obs = float(y_all.iloc[-1])
-                        z_res = abs(y_obs - y_hat) / ml_sigma
-                        if z_res >= eff_z_thresh:
-                            detected.append({
-                                "type": "RESIDUAL_ANOMALY",
-                                "score": round(z_res, 2),
-                                "severity": "CRÍTICO" if z_res >= (eff_z_thresh + 1.5) else "AVISO",
-                                "description": (
-                                    f"Anomalía contextual en {sensor_code} ({metric_key}): "
-                                    f"Lectura {y_obs:.2f} difiere del esperado ML ({y_hat:.2f}) en {z_res:.2f}σ (umbral {eff_z_thresh:.1f}σ)."
-                                ),
-                            })
+                    else:
+                        # Si la última lectura llegó tras un hueco temporal, construir su vector directamente sobre el último instante
+                        last_ts = resampled_df.index[-1].to_pydatetime()
+                        vals_series = [float(v) for v in resampled_df["value"].tolist()]
+                        lag1_v = vals_series[-2] if len(vals_series) >= 2 else vals_series[-1]
+                        lag2_v = vals_series[-3] if len(vals_series) >= 3 else lag1_v
+                        f_dict = _build_step_feature_dict(
+                            future_dt=last_ts,
+                            lag1=lag1_v,
+                            lag2=lag2_v,
+                            history_buffer=vals_series[:-1],
+                            steps_per_hour=60 // step_min_used,
+                            domain_type=domain_type,
+                            metric_key=metric_key,
+                            use_weather=use_w,
+                            feature_names=ml_feats,
+                        )
+                        x_last = pd.DataFrame([[f_dict[k] for k in ml_feats]], columns=ml_feats)
+                        y_obs = vals_series[-1]
+
+                    y_hat = float(ml_model.predict(x_last)[0])
+                    z_res = abs(y_obs - y_hat) / ml_sigma
+                    if z_res >= eff_z_thresh:
+                        detected.append({
+                            "type": "RESIDUAL_ANOMALY",
+                            "score": round(z_res, 2),
+                            "severity": "CRÍTICO" if z_res >= (eff_z_thresh + 1.5) else "AVISO",
+                            "description": (
+                                f"Anomalía contextual en {sensor_code} ({metric_key}): "
+                                f"Lectura {y_obs:.2f} difiere del esperado ML ({y_hat:.2f}) en {z_res:.2f}σ (umbral {eff_z_thresh:.1f}σ)."
+                            ),
+                        })
             except Exception as res_err:
                 print(f"[ANOMALY RESIDUAL] Nota evaluando residuo ML: {res_err}")
 

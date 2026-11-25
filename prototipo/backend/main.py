@@ -15,6 +15,7 @@ from typing import Set, Any, List, Optional, Dict
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Depends, HTTPException, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 import schemas
@@ -1145,6 +1146,14 @@ def mqtt_test_connection(req: schemas.MQTTTestRequest):
 
 def infer_variable_metadata(key_name: str, val: Any = None) -> dict:
     k = key_name.lower()
+    # 0. Porcentajes de apertura / potencia / ángulo (antes de comprobaciones amplias)
+    if k in ("open_pct", "valve_pct", "ventilation_pct"):
+        return {"type": "Ventilación", "unit": "%", "desc": "Apertura de Ventilación"}
+    if k in ("power_level", "dimmer_pct"):
+        return {"type": "Actuador", "unit": "%", "desc": "Nivel de Potencia"}
+    if "servo_angle" in k or "angle" in k:
+        return {"type": "Actuador", "unit": "°", "desc": "Ángulo de Servomotor"}
+
     # 1. Clima y Temperatura
     if any(x in k for x in ['temp', 'clima', 'termic']):
         return {"type": "Clima", "unit": "°C", "desc": "Temperatura"}
@@ -1160,7 +1169,9 @@ def infer_variable_metadata(key_name: str, val: Any = None) -> dict:
         return {"type": "Ocupación", "unit": "personas", "desc": "Conteo de Ocupación"}
 
     # 3. Energía y Solar
-    if any(x in k for x in ['power', 'potencia', 'kw', 'watt']):
+    if any(x in k for x in ['power_w', 'total_power_w', 'watt']):
+        return {"type": "Solar", "unit": "W", "desc": "Potencia Activa (W)"}
+    if any(x in k for x in ['power', 'potencia', 'kw']):
         return {"type": "Solar", "unit": "kW", "desc": "Potencia Activa"}
     if any(x in k for x in ['energy', 'kwh', 'consumo']):
         return {"type": "Eléctrico", "unit": "kWh", "desc": "Energía Acumulada"}
@@ -1184,6 +1195,10 @@ def infer_variable_metadata(key_name: str, val: Any = None) -> dict:
         return {"type": "Acústica", "unit": "dB", "desc": "Nivel Sonoro"}
 
     # 6. Actuadores y Control
+    if k.endswith("_status") or k in ("main_state", "servo_open", "room_empty"):
+        clean = key_name.replace('_', ' ').capitalize()
+        cat = "Alarma" if "alarm" in k else "Estado"
+        return {"type": cat, "unit": "estado", "desc": clean}
     if any(x in k for x in ['light', 'luz', 'led', 'lamp', 'rele', 'relay']):
         return {"type": "Actuador", "unit": "estado", "desc": "Luminaria / Actuador"}
     if any(x in k for x in ['alarm', 'alerta']):
@@ -1199,6 +1214,26 @@ def infer_variable_metadata(key_name: str, val: Any = None) -> dict:
     # Formato genérico auto-etiquetado
     clean_desc = key_name.replace('_', ' ').capitalize()
     return {"type": "Generic", "unit": "", "desc": clean_desc}
+
+
+def _is_boolean_metric(metric_key: str) -> bool:
+    mk = (metric_key or "").lower()
+    return mk.endswith("_status") or mk in ("main_state", "servo_open", "room_empty")
+
+
+_METRIC_PRIORITY = {
+    "temperature": 0,
+    "humidity": 1,
+    "co2": 2,
+    "lux": 3,
+    "occupancy": 4,
+    "total_power_w": 5,
+    "power_kw": 6,
+    "open_pct": 7,
+    "servo_angle": 8,
+    "power_level": 9,
+    "value": 10,
+}
 
 
 @app.post("/api/integrations/mqtt/sniff")
@@ -1297,24 +1332,55 @@ def create_batch_sensors(req: schemas.BatchSensorCreateRequest, db: Session = De
 @app.get("/api/analytics/sensors")
 def get_analytics_sensors(db: Session = Depends(get_db)):
     """
-    Retorna la lista de sensores con telemetría registrada y sus métricas disponibles,
-    incluyendo capacidades de actuadores y comandos bidireccionales.
+    Retorna la lista de sensores con sus métricas disponibles ordenadas por relevancia física
+    (variables continuas primero, estados booleanos después) y metadata detallada (`metrics_detail`).
     """
     sensors = db.query(db_models.Sensor).all()
     result = []
     for s in sensors:
-        metrics = [r[0] for r in db.query(db_models.TelemetryRecord.metric_key).filter(
-            db_models.TelemetryRecord.sensor_code == s.sensor_code
-        ).distinct().all()]
-        if not metrics:
-            metrics = [s.json_path or "value"]
+        agg_rows = (
+            db.query(
+                db_models.TelemetryRecord.metric_key,
+                func.count(db_models.TelemetryRecord.id),
+                func.max(db_models.TelemetryRecord.timestamp),
+            )
+            .filter(db_models.TelemetryRecord.sensor_code == s.sensor_code)
+            .group_by(db_models.TelemetryRecord.metric_key)
+            .all()
+        )
+        if not agg_rows:
+            fallback_k = s.json_path or "value"
+            agg_rows = [(fallback_k, 0, None)]
+
+        details = []
+        for mk, cnt, max_ts in agg_rows:
+            meta = infer_variable_metadata(mk)
+            is_bool = _is_boolean_metric(mk)
+            unit_val = meta["unit"]
+            if not unit_val and mk == (s.json_path or "value"):
+                unit_val = s.unit or ""
+            details.append({
+                "key": mk,
+                "label": meta["desc"],
+                "unit": unit_val,
+                "category": meta["type"],
+                "is_boolean": is_bool,
+                "count": int(cnt or 0),
+                "last_seen": max_ts.isoformat() if max_ts else None,
+            })
+
+        # Priorizar variables continuas activas antes que banderas booleanas
+        details.sort(key=lambda d: (1 if d["is_boolean"] else 0, _METRIC_PRIORITY.get(d["key"], 99), d["key"]))
+        ordered_metrics = [d["key"] for d in details]
+
         result.append({
             "id": str(s.id),
             "sensor_code": s.sensor_code,
             "name": s.description or s.sensor_code,
             "type": s.type,
             "unit": s.unit,
-            "metrics": metrics,
+            "metrics": ordered_metrics,
+            "metrics_detail": details,
             "is_actuator": bool(s.is_actuator or s.type == "Actuador"),
             "supported_commands": s.supported_commands or [],
             "command_topic": s.command_topic or (f"ucuenca/bim-iot/commands/{s.sensor_code}" if s.is_actuator else None)
@@ -1327,13 +1393,13 @@ def get_analytics_history(
     sensor_code: str,
     metric_key: Optional[str] = None,
     time_range: str = "24h",
+    resample: Optional[str] = None,
     db: Session = Depends(get_db)
 ):
     """
-    Retorna la serie temporal histórica y estadísticas (min, max, avg, actual)
-    para el sensor y variable solicitados.
+    Retorna la serie temporal histórica (opcionalmente remuestreada a `1m`, `5m`, `15m`, `1h`)
+    y estadísticas (min, max, avg, actual) con inferencia precisa de unidad por variable.
     """
-    from datetime import timedelta
     s = db.query(db_models.Sensor).filter(db_models.Sensor.sensor_code == sensor_code).first()
     key = metric_key or (s.json_path if s else "value")
 
@@ -1351,29 +1417,55 @@ def get_analytics_history(
         query = query.filter(db_models.TelemetryRecord.timestamp >= now - timedelta(hours=24))
     elif time_range == "7d":
         query = query.filter(db_models.TelemetryRecord.timestamp >= now - timedelta(days=7))
+    elif time_range == "30d":
+        query = query.filter(db_models.TelemetryRecord.timestamp >= now - timedelta(days=30))
 
     records = query.order_by(db_models.TelemetryRecord.timestamp.asc()).all()
 
-    points = []
-    vals = []
-    for r in records:
-        points.append(schemas.TelemetryHistoryItem(
-            timestamp=r.timestamp.isoformat(),
-            value=r.value
-        ))
-        vals.append(r.value)
+    raw_vals = [float(r.value) for r in records]
+    current_val = raw_vals[-1] if raw_vals else 0.0
+    min_val = min(raw_vals) if raw_vals else 0.0
+    max_val = max(raw_vals) if raw_vals else 0.0
+    avg_val = (sum(raw_vals) / len(raw_vals)) if raw_vals else 0.0
 
-    unit = (records[-1].unit if records else (s.unit if s else ""))
-    current_val = vals[-1] if vals else 0.0
-    min_val = min(vals) if vals else 0.0
-    max_val = max(vals) if vals else 0.0
-    avg_val = (sum(vals) / len(vals)) if vals else 0.0
+    # Inferir unidad real de la variable (evitar heredar '°C' del sensor padre para humidity/co2/occupancy)
+    meta = infer_variable_metadata(key, current_val if raw_vals else None)
+    inferred_unit = meta.get("unit", "")
+    sensor_primary_key = (s.json_path if s and s.json_path else "value")
+    if key != sensor_primary_key and inferred_unit:
+        unit = inferred_unit
+    else:
+        rec_unit = records[-1].unit if records else ""
+        unit = rec_unit or inferred_unit or (s.unit if s else "")
+
+    eff_resample = (resample or "").lower().strip()
+    if not eff_resample and len(records) > 240:
+        eff_resample = "5m" if time_range in ("1h", "6h") else "15m"
+
+    points = []
+    if eff_resample and eff_resample != "raw" and records:
+        buckets: Dict[datetime, List[float]] = {}
+        for r in records:
+            b_dt = _floor_timestamp_to_bucket(r.timestamp, eff_resample)
+            buckets.setdefault(b_dt, []).append(float(r.value))
+        for b_dt in sorted(buckets.keys()):
+            b_vals = buckets[b_dt]
+            points.append(schemas.TelemetryHistoryItem(
+                timestamp=b_dt.isoformat() + "Z",
+                value=round(sum(b_vals) / len(b_vals), 2)
+            ))
+    else:
+        for r in records:
+            points.append(schemas.TelemetryHistoryItem(
+                timestamp=r.timestamp.isoformat() + "Z",
+                value=float(r.value)
+            ))
 
     return schemas.TelemetryHistoryResponse(
         sensor_code=sensor_code,
         metric_key=key,
         unit=unit,
-        count=len(vals),
+        count=len(raw_vals),
         min=round(min_val, 2),
         max=round(max_val, 2),
         avg=round(avg_val, 2),
@@ -1508,6 +1600,8 @@ def _parse_iso_to_utc_naive(val: str) -> datetime:
 
 def _floor_timestamp_to_bucket(dt: datetime, aggregation: str) -> datetime:
     agg = (aggregation or "raw").lower()
+    if agg in ("1m", "1min"):
+        return dt.replace(second=0, microsecond=0)
     if agg in ("5m", "5min"):
         return dt.replace(minute=(dt.minute // 5) * 5, second=0, microsecond=0)
     if agg in ("15m", "15min"):
@@ -1522,8 +1616,8 @@ def _floor_timestamp_to_bucket(dt: datetime, aggregation: str) -> datetime:
 @app.post("/api/analytics/bi-query", response_model=schemas.BIQueryResponse)
 def query_bi_history(query: schemas.BIQueryRequest, db: Session = Depends(get_db)):
     """
-    Motor de consulta BI multivariable y multisensores para análisis histórico,
-    reportes consolidados y comparativas de series temporales con agregación real.
+    Motor de consulta BI multivariable y multisensores para análisis histórico:
+    separa series por `(sensor_code, metric_key)` evitando promediar unidades heterogéneas.
     """
     active_sensors = db.query(db_models.Sensor).all()
     sensor_map = {s.sensor_code: s for s in active_sensors}
@@ -1543,6 +1637,9 @@ def query_bi_history(query: schemas.BIQueryRequest, db: Session = Depends(get_db
     db_query = db.query(db_models.TelemetryRecord).filter(
         db_models.TelemetryRecord.sensor_code.in_(target_codes)
     )
+    req_metrics = [m.strip() for m in (query.metric_keys or []) if m and m.strip()]
+    if req_metrics:
+        db_query = db_query.filter(db_models.TelemetryRecord.metric_key.in_(req_metrics))
 
     now = utc_now_naive()
     if query.time_range == "custom" and query.start_time:
@@ -1567,23 +1664,44 @@ def query_bi_history(query: schemas.BIQueryRequest, db: Session = Depends(get_db
 
     records = db_query.order_by(db_models.TelemetryRecord.timestamp.asc()).all()
 
-    kpis = []
-    sensor_records = {code: [] for code in target_codes}
-    for r in records:
-        if r.sensor_code in sensor_records:
-            sensor_records[r.sensor_code].append(r)
+    # Si no se pidieron métricas explícitas, filtrar banderas booleanas para no distorsionar series continuas
+    if not req_metrics and any(not _is_boolean_metric(r.metric_key) for r in records):
+        records = [r for r in records if not _is_boolean_metric(r.metric_key)]
 
+    grouped_recs: Dict[tuple, List[db_models.TelemetryRecord]] = {}
+    metrics_per_sensor: Dict[str, set] = {code: set() for code in target_codes}
+    for r in records:
+        grouped_recs.setdefault((r.sensor_code, r.metric_key), []).append(r)
+        metrics_per_sensor.setdefault(r.sensor_code, set()).add(r.metric_key)
+
+    series_meta: List[tuple] = []
     for code in target_codes:
-        recs = sensor_records.get(code, [])
-        vals = [r.value for r in recs]
+        m_list = sorted(
+            metrics_per_sensor.get(code, set()),
+            key=lambda m: (_METRIC_PRIORITY.get(m, 99), m)
+        )
+        if not m_list:
+            s_key = code
+            series_meta.append((s_key, code, None, []))
+        else:
+            for mk in m_list:
+                s_key = code if len(m_list) == 1 and not req_metrics else f"{code} · {mk}"
+                series_meta.append((s_key, code, mk, grouped_recs.get((code, mk), [])))
+
+    kpis = []
+    for s_key, code, mk, recs in series_meta:
+        vals = [float(r.value) for r in recs]
         s_obj = sensor_map.get(code)
-        s_name = s_obj.description if s_obj else code
-        s_type = s_obj.type if s_obj else "IoT"
-        s_unit = recs[-1].unit if recs else (s_obj.unit if s_obj else "")
+        s_name = (s_obj.description if s_obj else code) or code
+        meta = infer_variable_metadata(mk or (s_obj.json_path if s_obj else "value"))
+        s_type = meta["type"] if mk else (s_obj.type if s_obj else "IoT")
+        s_unit = meta["unit"] or (recs[-1].unit if recs else (s_obj.unit if s_obj else ""))
 
         kpis.append(schemas.BIQueryKPI(
             sensor_code=code,
-            name=s_name,
+            metric_key=mk,
+            series_key=s_key,
+            name=f"{s_name} ({meta['desc']})" if mk else s_name,
             type=s_type,
             unit=s_unit,
             current=round(vals[-1], 2) if vals else 0.0,
@@ -1593,56 +1711,66 @@ def query_bi_history(query: schemas.BIQueryRequest, db: Session = Depends(get_db
             count=len(vals)
         ))
 
+    series_keys = [s_key for s_key, _c, _m, _r in series_meta if _r]
+    series_key_lookup = {(code, mk): s_key for s_key, code, mk, recs in series_meta if recs}
+
     agg_mode = (query.aggregation or "raw").lower()
-    if agg_mode in ("5m", "5min", "15m", "15min", "1h", "hourly", "60m", "1d", "daily"):
+    if agg_mode in ("1m", "1min", "5m", "5min", "15m", "15min", "1h", "hourly", "60m", "1d", "daily"):
         bucket_sums: Dict[tuple, list] = {}
         bucket_ts_set = set()
         for r in records:
+            s_key = series_key_lookup.get((r.sensor_code, r.metric_key))
+            if not s_key:
+                continue
             b_dt = _floor_timestamp_to_bucket(r.timestamp, agg_mode)
             b_str = b_dt.strftime("%Y-%m-%dT%H:%M:%S")
             bucket_ts_set.add(b_str)
-            bucket_sums.setdefault((r.sensor_code, b_str), []).append(r.value)
+            bucket_sums.setdefault((s_key, b_str), []).append(float(r.value))
         all_timestamps_set = sorted(bucket_ts_set)
         if len(all_timestamps_set) > 200:
             step = len(all_timestamps_set) // 200 + 1
             all_timestamps_set = all_timestamps_set[::step]
         ts_lookup = {ts: idx for idx, ts in enumerate(all_timestamps_set)}
-        series = {code: [None] * len(all_timestamps_set) for code in target_codes}
-        for (s_code, b_str), vals in bucket_sums.items():
-            if b_str in ts_lookup and s_code in series:
-                series[s_code][ts_lookup[b_str]] = round(sum(vals) / len(vals), 2)
+        series = {sk: [None] * len(all_timestamps_set) for sk in series_keys}
+        for (s_key, b_str), vals in bucket_sums.items():
+            if b_str in ts_lookup and s_key in series:
+                series[s_key][ts_lookup[b_str]] = round(sum(vals) / len(vals), 2)
     else:
         all_timestamps_set = sorted(list(set(r.timestamp.strftime("%Y-%m-%dT%H:%M:%S") for r in records)))
         if len(all_timestamps_set) > 200:
             step = len(all_timestamps_set) // 200 + 1
             all_timestamps_set = all_timestamps_set[::step]
         ts_lookup = {ts: idx for idx, ts in enumerate(all_timestamps_set)}
-        series = {code: [None] * len(all_timestamps_set) for code in target_codes}
+        series = {sk: [None] * len(all_timestamps_set) for sk in series_keys}
         for r in records:
+            s_key = series_key_lookup.get((r.sensor_code, r.metric_key))
+            if not s_key:
+                continue
             ts_str = r.timestamp.strftime("%Y-%m-%dT%H:%M:%S")
-            if ts_str in ts_lookup and r.sensor_code in series:
-                series[r.sensor_code][ts_lookup[ts_str]] = round(r.value, 2)
+            if ts_str in ts_lookup and s_key in series:
+                series[s_key][ts_lookup[ts_str]] = round(float(r.value), 2)
 
     # Forward-fill suave para graficado continuo
-    for code in target_codes:
+    for sk in series_keys:
         last_val = None
-        for i in range(len(series[code])):
-            if series[code][i] is not None:
-                last_val = series[code][i]
+        for i in range(len(series[sk])):
+            if series[sk][i] is not None:
+                last_val = series[sk][i]
             elif last_val is not None:
-                series[code][i] = last_val
+                series[sk][i] = last_val
 
     tabular = []
     recent_recs = list(reversed(records))[:500]
     for r in recent_recs:
         s_obj = sensor_map.get(r.sensor_code)
+        meta = infer_variable_metadata(r.metric_key, r.value)
         tabular.append({
             "timestamp": r.timestamp.strftime("%Y-%m-%d %H:%M:%S"),
             "sensor_code": r.sensor_code,
             "sensor_name": s_obj.description if s_obj else r.sensor_code,
             "metric": r.metric_key,
             "value": round(r.value, 2),
-            "unit": r.unit or (s_obj.unit if s_obj else "")
+            "unit": meta["unit"] or r.unit or (s_obj.unit if s_obj else "")
         })
 
     return schemas.BIQueryResponse(

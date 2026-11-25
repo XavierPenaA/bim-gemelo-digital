@@ -28,10 +28,11 @@ export default function HistoricosBI({ alarms = [], onAcknowledgeAll, initialSub
   // --- Filtros de Consulta BI ---
   const [sensorsList, setSensorsList] = useState([]);
   const [selectedSensorCodes, setSelectedSensorCodes] = useState([]);
+  const [selectedMetrics, setSelectedMetrics] = useState([]);
   const [timeRange, setTimeRange] = useState('24h');
   const [startTime, setStartTime] = useState('');
   const [endTime, setEndTime] = useState('');
-  const [aggregation, setAggregation] = useState('raw');
+  const [aggregation, setAggregation] = useState('15m');
 
   // --- Resultados de Consulta ---
   const [loading, setLoading] = useState(false);
@@ -48,15 +49,28 @@ export default function HistoricosBI({ alarms = [], onAcknowledgeAll, initialSub
     loadSensors();
   }, []);
 
+  const availableContinuousMetrics = Array.from(new Set(
+    sensorsList
+      .filter(s => selectedSensorCodes.includes(s.sensor_code))
+      .flatMap(s => (s.metrics_detail || [])
+        .filter(d => !d.is_boolean)
+        .map(d => d.key)
+      )
+  ));
+
   const loadSensors = async () => {
     try {
       const data = await fetchAnalyticsSensors();
       setSensorsList(data || []);
       if (data && data.length > 0) {
-        // Seleccionar los primeros 3 por defecto
         const defaultCodes = data.slice(0, 3).map(s => s.sensor_code);
         setSelectedSensorCodes(defaultCodes);
-        executeBIQuery(defaultCodes, '24h', '', '', 'raw');
+        const contKeys = Array.from(new Set(
+          data.slice(0, 3).flatMap(s => (s.metrics_detail || []).filter(d => !d.is_boolean).map(d => d.key))
+        ));
+        const defaultMetrics = contKeys.slice(0, 3);
+        setSelectedMetrics(defaultMetrics);
+        executeBIQuery(defaultCodes, '24h', '', '', '15m', defaultMetrics);
       } else {
         setSelectedSensorCodes([]);
         setQueryResult(null);
@@ -76,6 +90,12 @@ export default function HistoricosBI({ alarms = [], onAcknowledgeAll, initialSub
     });
   };
 
+  const toggleMetricSelection = (mk) => {
+    setSelectedMetrics(prev => (
+      prev.includes(mk) ? prev.filter(m => m !== mk) : [...prev, mk]
+    ));
+  };
+
   const selectAllSensors = () => {
     if (selectedSensorCodes.length === sensorsList.length) {
       setSelectedSensorCodes([]);
@@ -89,7 +109,8 @@ export default function HistoricosBI({ alarms = [], onAcknowledgeAll, initialSub
     tr = timeRange,
     st = startTime,
     et = endTime,
-    agg = aggregation
+    agg = aggregation,
+    mks = selectedMetrics
   ) => {
     if (codes.length === 0 && sensorsList.length > 0) {
       setErrorMsg("Selecciona al menos un sensor para ejecutar la consulta.");
@@ -101,6 +122,7 @@ export default function HistoricosBI({ alarms = [], onAcknowledgeAll, initialSub
     try {
       const res = await queryBIHistory({
         sensor_codes: codes,
+        metric_keys: mks && mks.length > 0 ? mks : null,
         time_range: tr,
         start_time: tr === 'custom' && st ? new Date(st).toISOString() : null,
         end_time: tr === 'custom' && et ? new Date(et).toISOString() : null,
@@ -171,48 +193,8 @@ export default function HistoricosBI({ alarms = [], onAcknowledgeAll, initialSub
 
   return (
     <div className="flex-1 p-4 md:p-6 flex flex-col overflow-y-auto w-full max-w-7xl mx-auto space-y-6">
-      
-      {/* Encabezado y Selector de Sub-pestañas */}
-      <div className="bg-white p-5 rounded-2xl border border-border shadow-xs flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-uc-blue text-2xl">table_chart</span>
-            <h2 className="text-xl font-bold text-text">Consulta y Reportes Históricos BI</h2>
-          </div>
-          <p className="text-xs text-text-secondary mt-0.5">
-            Módulo de inteligencia de datos (BI) para análisis multivariable, correlación entre sensores y exportación de reportes institucionales.
-          </p>
-        </div>
 
-        {/* Sub-tabs switch */}
-        <div className="flex items-center bg-surface-alt p-1 rounded-xl border border-border">
-          <button
-            onClick={() => setActiveSubTab('bi-query')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5 ${
-              activeSubTab === 'bi-query'
-                ? 'bg-white text-uc-blue shadow-xs font-bold'
-                : 'text-text-muted hover:text-text'
-            }`}
-          >
-            <BarChart3 size={14} />
-            <span>Consulta Multivariable BI</span>
-          </button>
-
-          <button
-            onClick={() => setActiveSubTab('alarms')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5 ${
-              activeSubTab === 'alarms'
-                ? 'bg-white text-uc-blue shadow-xs font-bold'
-                : 'text-text-muted hover:text-text'
-            }`}
-          >
-            <AlertTriangle size={14} />
-            <span>Registro de Alarmas ({alarms.length})</span>
-          </button>
-        </div>
-      </div>
-
-      {/* VISTA 1: CONSULTA MULTIVARIABLE BI */}
+      {/* VISTA 1: CONSULTA MULTIVARIABLE BI (sin barra redundante de sub-pestañas) */}
       {activeSubTab === 'bi-query' && (
         <div className="space-y-6">
           
@@ -221,14 +203,17 @@ export default function HistoricosBI({ alarms = [], onAcknowledgeAll, initialSub
             <div className="flex items-center justify-between pb-3 border-b border-border">
               <div className="flex items-center gap-2">
                 <SlidersHorizontal size={16} className="text-uc-blue" />
-                <h3 className="text-xs font-bold uppercase tracking-wider text-text">
-                  Parámetros de la Consulta BI
-                </h3>
+                <div>
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-text">
+                    Consulta Multivariable & Exportación BI
+                  </h3>
+                  <span className="text-[11px] text-text-muted">Series separadas por sensor y variable física sin mezcla de unidades</span>
+                </div>
               </div>
               <button
                 onClick={() => executeBIQuery()}
                 disabled={loading}
-                className="px-4 py-2 bg-uc-blue text-white rounded-xl text-xs font-bold shadow-sm hover:bg-uc-blue-dark transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 bg-uc-blue text-white rounded-xl text-xs font-bold shadow-sm hover:bg-blue-900 transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer"
               >
                 <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
                 <span>{loading ? "Ejecutando Consulta..." : "Ejecutar Consulta BI"}</span>
@@ -285,6 +270,41 @@ export default function HistoricosBI({ alarms = [], onAcknowledgeAll, initialSub
                 </div>
               )}
             </div>
+
+            {/* 1b. Variables / Métricas Físicas */}
+            {availableContinuousMetrics.length > 0 && (
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <span className="text-xs font-semibold text-text">
+                    Variables a Comparar ({selectedMetrics.length === 0 ? 'Todas continuas' : `${selectedMetrics.length} seleccionadas`}):
+                  </span>
+                  {selectedMetrics.length > 0 && (
+                    <button onClick={() => setSelectedMetrics([])} className="text-[11px] font-semibold text-uc-blue hover:underline">
+                      Limpiar (mostrar todas)
+                    </button>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {availableContinuousMetrics.map(mk => {
+                    const active = selectedMetrics.includes(mk);
+                    return (
+                      <button
+                        key={mk}
+                        type="button"
+                        onClick={() => toggleMetricSelection(mk)}
+                        className={`px-2.5 py-1 rounded-lg border text-[11px] font-mono transition cursor-pointer ${
+                          active
+                            ? 'bg-uc-blue text-white border-uc-blue font-semibold'
+                            : 'bg-surface-alt text-text-secondary border-border hover:bg-white'
+                        }`}
+                      >
+                        {mk}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {/* 2. Rango de Tiempo y Agrupación */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
@@ -391,15 +411,15 @@ export default function HistoricosBI({ alarms = [], onAcknowledgeAll, initialSub
                   const color = PALETTE[idx % PALETTE.length];
                   return (
                     <div 
-                      key={kpi.sensor_code}
+                      key={kpi.series_key || `${kpi.sensor_code}_${kpi.metric_key || idx}`}
                       className="bg-white p-4 rounded-xl border border-border shadow-xs hover:border-slate-300 transition-all flex flex-col justify-between relative overflow-hidden"
                     >
                       <div className="absolute top-0 left-0 right-0 h-1" style={{ backgroundColor: color }} />
                       
                       <div>
                         <div className="flex justify-between items-start mb-1">
-                          <span className="font-mono text-xs font-bold text-text truncate max-w-[150px]">
-                            {kpi.sensor_code}
+                          <span className="font-mono text-xs font-bold text-text truncate max-w-[170px]">
+                            {kpi.series_key || kpi.sensor_code}
                           </span>
                           <span className="text-[10px] px-2 py-0.5 rounded-full bg-surface-alt font-medium text-text-secondary border border-border">
                             {kpi.type}
@@ -827,7 +847,7 @@ function MultiSeriesSvgChart({ timestamps = [], series = {}, kpis = [], hiddenSe
             {activeCodes.map((code, sIdx) => {
               const val = series[code]?.[hoverIndex];
               const color = PALETTE[sIdx % PALETTE.length];
-              const kpi = kpis.find(k => k.sensor_code === code);
+              const kpi = kpis.find(k => (k.series_key || k.sensor_code) === code);
               return (
                 <div key={code} className="flex items-center justify-between gap-3 text-[11px] font-mono">
                   <div className="flex items-center gap-1.5 truncate">

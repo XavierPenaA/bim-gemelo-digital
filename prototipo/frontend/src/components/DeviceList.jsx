@@ -8,7 +8,7 @@ import { normalizeCommands } from '../utils/commandHelper';
  * Permite monitoreo en tiempo real y control bidireccional (BIM -> IoT / Raspberry Pi)
  * sin depender de plataformas externas como ThingsBoard.
  */
-export default function DeviceList({ metrics, onDeviceClick }) {
+export default function DeviceList({ metrics, onDeviceClick, onAnalyzeDevice }) {
   const [baseDevices, setBaseDevices] = useState([]);
   const [expandedId, setExpandedId] = useState(null);
   const [sendingCmd, setSendingCmd] = useState({});
@@ -80,6 +80,8 @@ export default function DeviceList({ metrics, onDeviceClick }) {
     const temp = rawPayload.temperature !== undefined ? rawPayload.temperature : null;
     const hum = rawPayload.humidity !== undefined ? rawPayload.humidity : null;
     const occ = rawPayload.occupancy !== undefined ? rawPayload.occupancy : null;
+    const co2 = rawPayload.co2 !== undefined ? rawPayload.co2 : null;
+    const lux = rawPayload.lux !== undefined ? rawPayload.lux : null;
     const l1 = !!rawPayload.light_1_status;
     const l2 = !!rawPayload.light_2_status;
     const l3 = !!rawPayload.light_3_status;
@@ -105,6 +107,8 @@ export default function DeviceList({ metrics, onDeviceClick }) {
       temp,
       hum,
       occ,
+      co2,
+      lux,
       l1,
       l2,
       l3,
@@ -223,14 +227,41 @@ export default function DeviceList({ metrics, onDeviceClick }) {
                       </div>
                     )}
                     {dev.occ !== null && (
-                      <div className="bg-surface-alt p-1.5 rounded border border-border flex justify-between col-span-2">
-                        <span className="text-text-muted">Ocupación (YOLO):</span>
-                        <span className={`font-bold ${dev.occ === 0 ? 'text-emerald-600' : 'text-amber-600'}`}>
-                          {dev.occ === 0 ? 'Vacío (0 personas)' : `${dev.occ} persona(s)`}
+                      <div className="bg-surface-alt p-1.5 rounded border border-border flex justify-between">
+                        <span className="text-text-muted">Ocupación:</span>
+                        <span className={`font-bold tabular-nums ${dev.occ === 0 ? 'text-emerald-600' : 'text-amber-600'}`}>
+                          {dev.occ} pers.
                         </span>
                       </div>
                     )}
+                    {dev.co2 !== null && (
+                      <div className="bg-surface-alt p-1.5 rounded border border-border flex justify-between">
+                        <span className="text-text-muted">CO2:</span>
+                        <span className="font-bold text-text tabular-nums">{Math.round(dev.co2)} ppm</span>
+                      </div>
+                    )}
+                    {dev.lux !== null && (
+                      <div className="bg-surface-alt p-1.5 rounded border border-border flex justify-between">
+                        <span className="text-text-muted">Luz:</span>
+                        <span className="font-bold text-text tabular-nums">{Math.round(dev.lux)} lx</span>
+                      </div>
+                    )}
                   </div>
+
+                  {onAnalyzeDevice && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        const preferredMetric = dev.temp !== null ? 'temperature' : (dev.type === 'Solar' ? 'total_power_w' : 'value');
+                        onAnalyzeDevice(dev.id, preferredMetric);
+                      }}
+                      className="w-full py-1.5 px-2.5 rounded-lg bg-blue-50/70 hover:bg-blue-100 text-uc-blue border border-uc-blue/25 text-[10px] font-semibold flex items-center justify-between transition cursor-pointer"
+                    >
+                      <span>Abrir Analítica Predictiva ML ({dev.id})</span>
+                      <span className="font-mono">→</span>
+                    </button>
+                  )}
 
                   {/* Panel Dinámico de Actuadores y Comandos Remotos (BIM -> Dispositivo) */}
                   {dev.isActuator ? (

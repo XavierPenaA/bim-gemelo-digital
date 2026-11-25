@@ -49,14 +49,22 @@ def test_sqlite_pragmas_indexes_and_postgres_engine():
 
 
 def test_weather_service_historical_and_future_utc():
-    hist_dt = database.utc_now_naive() - timedelta(days=3)
-    fut_dt = database.utc_now_naive() + timedelta(hours=6)
+    hist_dt = database.utc_now_naive().replace(minute=0, second=0, microsecond=0) - timedelta(days=3)
+    fut_dt = database.utc_now_naive().replace(minute=0, second=0, microsecond=0) + timedelta(hours=6)
     wf_hist = weather_service.get_weather_features_for_datetime(hist_dt)
     wf_fut = weather_service.get_weather_features_for_datetime(fut_dt)
     for wf in (wf_hist, wf_fut):
         assert "outdoor_temp" in wf and "solar_radiation" in wf
         assert -10.0 <= wf["outdoor_temp"] <= 45.0
         assert wf["solar_radiation"] >= 0.0
+
+    # Verify sub-hour linear interpolation eliminates hourly step jumps
+    wf_h0 = weather_service.get_weather_features_for_datetime(fut_dt)
+    wf_h1 = weather_service.get_weather_features_for_datetime(fut_dt + timedelta(hours=1))
+    wf_half = weather_service.get_weather_features_for_datetime(fut_dt + timedelta(minutes=30))
+    lo = min(wf_h0["outdoor_temp"], wf_h1["outdoor_temp"]) - 0.05
+    hi = max(wf_h0["outdoor_temp"], wf_h1["outdoor_temp"]) + 0.05
+    assert lo <= wf_half["outdoor_temp"] <= hi, f"Interpolation out of bounds: {wf_h0}, {wf_half}, {wf_h1}"
     print("[PASS] test_weather_service_historical_and_future_utc")
 
 
@@ -96,8 +104,8 @@ def test_isolated_ingestion_lakehouse_ml_and_anomalies():
         data_lake_manager.GOLD_DIR = os.path.join(dl_root, "gold")
         data_lake_manager.LAKE_META_FILE = os.path.join(dl_root, "_metadata.json")
 
-        # Seed sensor + 30 buckets (7.5 hours) of realistic thermal & solar data
-        base_dt = database.utc_now_naive().replace(minute=0, second=0, microsecond=0) - timedelta(hours=8)
+        # Seed sensor + 72 fifteen-minute contiguous buckets (18 hours) for XGBoost (>=64) + past forecast evaluation
+        base_dt = database.utc_now_naive().replace(minute=0, second=0, microsecond=0) - timedelta(hours=19)
         with TestSession() as db:
             db.add(db_models.Sensor(
                 sensor_code="TEST-THERM",
@@ -128,7 +136,7 @@ def test_isolated_ingestion_lakehouse_ml_and_anomalies():
                 "humidity": 54.0,
                 "room_empty": False,
                 "light_1_status": True,
-                "timestamp": (base_dt + timedelta(hours=8)).isoformat(),
+                "timestamp": (base_dt + timedelta(hours=19)).isoformat(),
             },
             protocol="REST_PUSH",
         )
@@ -139,12 +147,11 @@ def test_isolated_ingestion_lakehouse_ml_and_anomalies():
             keys = {r[0] for r in db.query(db_models.TelemetryRecord.metric_key).filter_by(sensor_code="TEST-THERM").all()}
             assert keys == {"temperature", "humidity"}, f"Unexpected keys persisted: {keys}"
 
-            # Insert 32 fifteen-minute buckets for XGBoost training + past forecast evaluation
             recs = []
-            for i in range(32):
+            for i in range(72):
                 ts_i = base_dt + timedelta(minutes=15 * i)
                 recs.append(db_models.TelemetryRecord(
-                    sensor_code="TEST-THERM", metric_key="temperature", value=20.0 + 0.1 * i, unit="°C", timestamp=ts_i
+                    sensor_code="TEST-THERM", metric_key="temperature", value=20.0 + 0.05 * i, unit="°C", timestamp=ts_i
                 ))
                 recs.append(db_models.TelemetryRecord(
                     sensor_code="TEST-SOLAR", metric_key="total_power_w", value=15000.0 + 100.0 * i, unit="W", timestamp=ts_i
@@ -152,7 +159,7 @@ def test_isolated_ingestion_lakehouse_ml_and_anomalies():
             db.bulk_save_objects(recs)
 
             # Seed an expired past forecast to test Ground-Truth MLForecastEvaluation
-            past_fc_ts = base_dt + timedelta(minutes=15 * 20)
+            past_fc_ts = base_dt + timedelta(minutes=15 * 40)
             db.add(db_models.TelemetryForecast(
                 sensor_code="TEST-THERM",
                 metric_key="temperature",
@@ -198,7 +205,7 @@ def test_isolated_ingestion_lakehouse_ml_and_anomalies():
                 metric_key="temperature",
                 value=38.0,  # sharp sudden contextual spike
                 unit="°C",
-                timestamp=base_dt + timedelta(hours=8, minutes=15),
+                timestamp=base_dt + timedelta(hours=19, minutes=15),
             ))
             db.commit()
 
@@ -236,12 +243,27 @@ def test_fastapi_endpoints():
     for s in r_sensors.json():
         assert s.get("password") is None, "Password must be masked in API response"
 
+    r_analytics_s = client.get("/api/analytics/sensors")
+    assert r_analytics_s.status_code == 200
+    a_list = r_analytics_s.json()
+    dht = next((x for x in a_list if x["sensor_code"] == "DHT11-AULA"), None)
+    assert dht is not None and "metrics_detail" in dht
+    assert not dht["metrics"][0].endswith("_status"), f"Continuous metrics should lead: {dht['metrics']}"
+
+    r_hist_hum = client.get("/api/analytics/history/DHT11-AULA?metric_key=humidity&time_range=30d&resample=15m")
+    assert r_hist_hum.status_code == 200
+    assert r_hist_hum.json()["unit"] == "%", f"Expected '%' unit for humidity, got {r_hist_hum.json()['unit']}"
+
     r_bi = client.post("/api/analytics/bi-query", json={
         "sensor_codes": ["DHT11-AULA"],
+        "metric_keys": ["temperature", "humidity"],
         "time_range": "30d",
         "aggregation": "15m",
     })
     assert r_bi.status_code == 200
+    bi_json = r_bi.json()
+    assert "DHT11-AULA · temperature" in bi_json["series"]
+    assert "DHT11-AULA · humidity" in bi_json["series"]
 
     r_eval = client.get("/api/analytics/evaluations")
     assert r_eval.status_code == 200

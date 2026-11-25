@@ -16,11 +16,12 @@ import AdminPortal from './components/admin/AdminPortal';
 import SemanticInventory from './components/SemanticInventory';
 import AssetManagement from './components/AssetManagement';
 import QrScannerModal from './components/QrScannerModal';
+import CommandPalette from './components/CommandPalette';
 
 import { createTelemetrySocket } from './services/socket';
 import { createTelemetryStore } from './services/telemetryStore';
 import { getElementProperties, getSpatialTree } from './services/ifcService';
-import { createBinding, fetchIfcSpaces, fetchModels, getAsset } from './services/api';
+import { createBinding, fetchIfcSpaces, fetchModels, getAsset, fetchAnalyticsSensors } from './services/api';
 
 const store = createTelemetryStore();
 
@@ -52,6 +53,34 @@ export default function App() {
 
   const [projectsList, setProjectsList] = useState([]);
   const [activeProjectId, setActiveProjectId] = useState(null);
+  const [showCommandPalette, setShowCommandPalette] = useState(false);
+  const [paletteSensors, setPaletteSensors] = useState([]);
+  const [analyticsFocus, setAnalyticsFocus] = useState(null);
+  const [adminInitialMenu, setAdminInitialMenu] = useState('models');
+
+  // Atajo global Ctrl+K / ⌘K para Paleta de Navegación Rápida
+  useEffect(() => {
+    const handleKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setShowCommandPalette(prev => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, []);
+
+  // Cargar sensores para paleta rápida y accesos directos
+  useEffect(() => {
+    fetchAnalyticsSensors().then(d => { if (Array.isArray(d)) setPaletteSensors(d); }).catch(() => {});
+  }, [activeTab]);
+
+  const handleOpenSensorAnalytics = (sensorCode, metricKey = 'temperature') => {
+    setAnalyticsFocus({ sensorCode, metricKey, ts: Date.now() });
+    setActiveTab('analitica');
+    setAnaliticaSubTab('widgets');
+    setMobileSidebarOpen(false);
+  };
 
   // Cargar proyectos y modelos disponibles dinámicamente desde la BD
   useEffect(() => {
@@ -447,14 +476,14 @@ export default function App() {
 
         {sidebarTab === 'telemetry' && (
           <div className="flex-1 overflow-y-auto p-3 space-y-3 scrollbar-thin">
-            <TelemetryCards metrics={metrics} />
+            <TelemetryCards metrics={metrics} onAnalyzeSensor={handleOpenSensorAnalytics} />
             <EnergyChart chartData={chartData} currentHour={simHour} />
           </div>
         )}
 
         {sidebarTab === 'devices' && (
           <div className="flex-1 overflow-y-auto p-3 scrollbar-thin">
-            <DeviceList metrics={metrics} onDeviceClick={handleDeviceClick} />
+            <DeviceList metrics={metrics} onDeviceClick={handleDeviceClick} onAnalyzeDevice={handleOpenSensorAnalytics} />
           </div>
         )}
 
@@ -477,6 +506,8 @@ export default function App() {
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         onOpenQrScanner={() => setShowQrScanner(true)}
+        onOpenCommandPalette={() => setShowCommandPalette(true)}
+        alarmCount={alarms.length}
         projects={projectsList}
         activeProjectId={activeProjectId}
         onSelectProject={setActiveProjectId}
@@ -648,7 +679,7 @@ export default function App() {
               ) : (activeTab === 'historicos' || analiticaSubTab === 'bi-query') ? (
                 <HistoricosBI initialSubTab="bi-query" alarms={alarms} onAcknowledgeAll={handleAcknowledgeAllAlarms} />
               ) : (
-                <Analitica chartData={chartData} metrics={metrics} history={store.getHistory()} />
+                <Analitica chartData={chartData} metrics={metrics} history={store.getHistory()} initialFocus={analyticsFocus} />
               )}
             </div>
           </div>
@@ -728,6 +759,11 @@ export default function App() {
         {activeTab === 'admin' && (
           <AdminPortal 
             activeProjectId={activeProjectId}
+            initialMenu={adminInitialMenu}
+            onOpenDataLake={() => {
+              setActiveTab('analitica');
+              setAnaliticaSubTab('datalake');
+            }}
             onSelectModelFor3D={(modelId) => {
               setActiveProjectId(modelId);
               setActiveTab('monitor-3d');
@@ -735,6 +771,19 @@ export default function App() {
           />
         )}
       </main>
+
+      <CommandPalette
+        isOpen={showCommandPalette}
+        onClose={() => setShowCommandPalette(false)}
+        sensors={paletteSensors}
+        onOpenQrScanner={() => setShowQrScanner(true)}
+        onAnalyzeSensor={handleOpenSensorAnalytics}
+        onNavigate={(tab, subTab = null, adminMenu = null) => {
+          setActiveTab(tab);
+          if (subTab) setAnaliticaSubTab(subTab);
+          if (adminMenu) setAdminInitialMenu(adminMenu);
+        }}
+      />
 
       {/* Banner flotante de activo localizado por QR */}
       {qrBannerMsg && (

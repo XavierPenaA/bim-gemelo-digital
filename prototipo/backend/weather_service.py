@@ -151,6 +151,16 @@ def get_weather_forecast(
     }
 
 
+def _extract_weather_vec(pt: Dict[str, Any]) -> Dict[str, float]:
+    return {
+        "outdoor_temp": float(pt["temperature_2m"]),
+        "outdoor_humidity": float(pt["relative_humidity_2m"]),
+        "solar_radiation": float(pt["direct_radiation"] + pt["diffuse_radiation"]),
+        "cloud_cover": float(pt["cloud_cover"]),
+        "precipitation_probability": float(pt["precipitation_probability"]),
+    }
+
+
 def get_weather_features_for_datetime(
     target_dt: datetime,
     latitude: Optional[float] = None,
@@ -158,7 +168,7 @@ def get_weather_features_for_datetime(
 ) -> Dict[str, float]:
     """
     Retorna el vector meteorológico exacto (histórico observado o pronóstico futuro)
-    para cualquier marca temporal `target_dt` en UTC en O(1).
+    para cualquier marca temporal `target_dt` en UTC con interpolación lineal sub-horaria en O(1).
     """
     lat = float(latitude) if latitude is not None else DEFAULT_LATITUDE
     lon = float(longitude) if longitude is not None else DEFAULT_LONGITUDE
@@ -168,16 +178,19 @@ def get_weather_features_for_datetime(
         dt_utc = dt_utc.astimezone(timezone.utc).replace(tzinfo=None)
 
     entry = _ensure_weather_cache(lat, lon)
-    target_str = dt_utc.strftime("%Y-%m-%dT%H:00")
-    pt = entry["by_hour"].get(target_str)
-    if pt:
-        return {
-            "outdoor_temp": float(pt["temperature_2m"]),
-            "outdoor_humidity": float(pt["relative_humidity_2m"]),
-            "solar_radiation": float(pt["direct_radiation"] + pt["diffuse_radiation"]),
-            "cloud_cover": float(pt["cloud_cover"]),
-            "precipitation_probability": float(pt["precipitation_probability"]),
-        }
+    dt_floor = dt_utc.replace(minute=0, second=0, microsecond=0)
+    dt_next = dt_floor + timedelta(hours=1)
+    w = (dt_utc.minute + dt_utc.second / 60.0) / 60.0
+
+    pt0 = entry["by_hour"].get(dt_floor.strftime("%Y-%m-%dT%H:00"))
+    pt1 = entry["by_hour"].get(dt_next.strftime("%Y-%m-%dT%H:00"))
+
+    if pt0 and pt1 and w > 0.0:
+        v0 = _extract_weather_vec(pt0)
+        v1 = _extract_weather_vec(pt1)
+        return {k: round((1.0 - w) * v0[k] + w * v1[k], 2) for k in v0}
+    if pt0:
+        return _extract_weather_vec(pt0)
 
     # Fallback físico coherente con la longitud geográfica si la fecha excede ±14 días
     utc_h = dt_utc.hour + dt_utc.minute / 60.0
@@ -187,9 +200,9 @@ def get_weather_features_for_datetime(
     approx_solar = max(0.0, 850.0 * math.sin((local_h - 6.0) * math.pi / 12.0)) if 6.0 <= local_h <= 18.0 else 0.0
 
     return {
-        "outdoor_temp": round(approx_temp, 1),
+        "outdoor_temp": round(approx_temp, 2),
         "outdoor_humidity": 60.0,
-        "solar_radiation": round(approx_solar, 1),
+        "solar_radiation": round(approx_solar, 2),
         "cloud_cover": 25.0,
         "precipitation_probability": 15.0,
     }

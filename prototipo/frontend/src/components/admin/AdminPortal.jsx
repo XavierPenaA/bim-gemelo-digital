@@ -8,7 +8,6 @@ import {
 } from 'lucide-react';
 import DeviceDiscoveryWizard from './DeviceDiscoveryWizard';
 import RulesView from './RulesView';
-import DataLakehouseView from '../DataLakehouseView';
 import { normalizeCommands, normalizeCommand } from '../../utils/commandHelper';
 import { 
   fetchModels, uploadModel, deleteModel, reconvertModel,
@@ -17,8 +16,12 @@ import {
   ingestUniversalTelemetry 
 } from '../../services/api';
 
-export default function AdminPortal({ onSelectModelFor3D, activeProjectId }) {
-  const [activeMenu, setActiveMenu] = useState('models');
+export default function AdminPortal({ onSelectModelFor3D, activeProjectId, initialMenu = 'models', onOpenDataLake }) {
+  const [activeMenu, setActiveMenu] = useState(initialMenu || 'models');
+
+  useEffect(() => {
+    if (initialMenu) setActiveMenu(initialMenu);
+  }, [initialMenu]);
   
   return (
     <div className="flex h-full w-full bg-surface-alt">
@@ -33,38 +36,44 @@ export default function AdminPortal({ onSelectModelFor3D, activeProjectId }) {
         <nav className="flex-1 p-2 space-y-1">
           <button 
             onClick={() => setActiveMenu('models')}
-            className={`w-full flex items-center gap-3 px-3 py-2 rounded-md transition-colors ${activeMenu === 'models' ? 'bg-uc-blue/10 text-uc-blue font-medium' : 'text-text-secondary hover:bg-surface-alt'}`}
+            className={`w-full flex items-center gap-3 px-3 py-2 rounded-md transition-colors cursor-pointer ${activeMenu === 'models' ? 'bg-uc-blue/10 text-uc-blue font-medium' : 'text-text-secondary hover:bg-surface-alt'}`}
           >
             <HardDrive size={18} /> Modelos y Conversión
           </button>
           
           <button 
             onClick={() => setActiveMenu('sensors')}
-            className={`w-full flex items-center gap-3 px-3 py-2 rounded-md transition-colors ${activeMenu === 'sensors' ? 'bg-uc-blue/10 text-uc-blue font-medium' : 'text-text-secondary hover:bg-surface-alt'}`}
+            className={`w-full flex items-center gap-3 px-3 py-2 rounded-md transition-colors cursor-pointer ${activeMenu === 'sensors' ? 'bg-uc-blue/10 text-uc-blue font-medium' : 'text-text-secondary hover:bg-surface-alt'}`}
           >
             <Database size={18} /> Configuración IoT & Sensores
-          </button>
-
-          <button 
-            onClick={() => setActiveMenu('datalake')}
-            className={`w-full flex items-center gap-3 px-3 py-2 rounded-md transition-colors ${activeMenu === 'datalake' ? 'bg-uc-blue/10 text-uc-blue font-medium' : 'text-text-secondary hover:bg-surface-alt'}`}
-          >
-            <Database size={18} className="text-indigo-600" /> Data Lakehouse & MLOps
           </button>
           
           <button 
             onClick={() => setActiveMenu('rules')}
-            className={`w-full flex items-center gap-3 px-3 py-2 rounded-md transition-colors ${activeMenu === 'rules' ? 'bg-uc-blue/10 text-uc-blue font-medium' : 'text-text-secondary hover:bg-surface-alt'}`}
+            className={`w-full flex items-center gap-3 px-3 py-2 rounded-md transition-colors cursor-pointer ${activeMenu === 'rules' ? 'bg-uc-blue/10 text-uc-blue font-medium' : 'text-text-secondary hover:bg-surface-alt'}`}
           >
             <Zap size={18} className="text-amber-500 fill-amber-400" /> Reglas y Automatizaciones
           </button>
 
           <button 
             onClick={() => setActiveMenu('bindings')}
-            className={`w-full flex items-center gap-3 px-3 py-2 rounded-md transition-colors ${activeMenu === 'bindings' ? 'bg-uc-blue/10 text-uc-blue font-medium' : 'text-text-secondary hover:bg-surface-alt'}`}
+            className={`w-full flex items-center gap-3 px-3 py-2 rounded-md transition-colors cursor-pointer ${activeMenu === 'bindings' ? 'bg-uc-blue/10 text-uc-blue font-medium' : 'text-text-secondary hover:bg-surface-alt'}`}
           >
             <LinkIcon size={18} /> Vinculación (Live Binding)
           </button>
+
+          {onOpenDataLake && (
+            <div className="pt-3 mt-3 border-t border-border">
+              <button
+                type="button"
+                onClick={onOpenDataLake}
+                className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-md text-xs font-medium text-text-secondary hover:text-uc-blue hover:bg-surface-alt transition-colors cursor-pointer"
+              >
+                <span className="flex items-center gap-2"><Layers size={15} /> Data Lake & MLOps</span>
+                <ExternalLink size={13} />
+              </button>
+            </div>
+          )}
         </nav>
       </div>
 
@@ -72,7 +81,6 @@ export default function AdminPortal({ onSelectModelFor3D, activeProjectId }) {
       <div className="flex-1 p-6 overflow-y-auto">
         {activeMenu === 'models' && <ModelsView onSelectModelFor3D={onSelectModelFor3D} activeProjectId={activeProjectId} />}
         {activeMenu === 'sensors' && <SensorsView onSelectModelFor3D={onSelectModelFor3D} />}
-        {activeMenu === 'datalake' && <DataLakehouseView />}
         {activeMenu === 'rules' && <RulesView />}
         {activeMenu === 'bindings' && <BindingsView onSelectModelFor3D={onSelectModelFor3D} />}
       </div>

@@ -1,11 +1,11 @@
 # Guía Técnica y Metodológica del Motor Predictivo, Preventivo y Machine Learning
-## Gemelo Digital BIM + IoT — Universidad de Cuenca (Spec v1.4.0)
+## Gemelo Digital BIM + IoT — Universidad de Cuenca (Spec v1.5.0)
 
 ---
 
 ## 1. Arquitectura Analítica del Gemelo Digital
 
-Siguiendo el marco de madurez de **Grieves & Vickers (2017)**, **Sepasgozar (2021)**, la norma **ISO 23247** y el **Framework Institucional de la Facultad de Arquitectura (Ortiz-Gaona & Cedillo, 2025)**, el sistema opera en **tres niveles predictivo-prescriptivos** acoplados a un módulo de diagnóstico preventivo:
+Siguiendo el marco de madurez de **Grieves & Vickers (2017)**, **Sepasgozar (2021)**, la norma **ISO 23247** y la metodología institucional de **Ortiz-Gaona & Cedillo (2025)**, el sistema opera en **tres niveles predictivo-prescriptivos** acoplados a un módulo de diagnóstico preventivo:
 
 ```mermaid
 flowchart TD
@@ -20,9 +20,9 @@ flowchart TD
 
     subgraph Nivel2["NIVEL 2: ML Multi-Dominio + Conformal Prediction (+6h a +24h)"]
         AGG[("TelemetryAggregate 15min / 1h")] --> AE["analytics_engine.py"]
-        OM["Open-Meteo UTC (past_days=14 + forecast_days=3)"] --> AE
-        AE -->|"XGBoost (N>=24) / RidgeCV (6<=N<24) / Cold-Start"| ART["Artefacto .joblib + MLModelRegistry"]
-        ART -->|"Inferencia Recursiva + Cotas Físicas + Conformal IC 95%"| FC["TelemetryForecast + Evaluaciones Ground-Truth"]
+        OM["Open-Meteo UTC Interpolado (past_days=14 + forecast_days=3)"] --> AE
+        AE -->|"XGBoost (N>=64) / RidgeCV (6<=N<64) / Cold-Start"| ART["Artefacto .joblib (v1.5) + MLModelRegistry"]
+        ART -->|"Rollout con Amortiguamiento Inercial + Conformal IC 95%"| FC["TelemetryForecast + Evaluaciones Ground-Truth"]
     end
 
     subgraph Nivel3["NIVEL 3: Motor Prescriptivo Dinámico"]
@@ -51,32 +51,36 @@ flowchart TD
 ## 3. Nivel 2: Machine Learning Multi-Dominio y Calibración Conformal (`analytics_engine.py`)
 
 ### 3.1 Remuestreo Uniforme Incremental (`sync_and_get_resampled_series`)
-* Las lecturas crudas de frecuencia variable se agregan por *upsert* continuo en `telemetry_aggregates` (`15min` para horizontes $\le 6\text{h}$, `1h` para horizontes $> 6\text{h}$), evitando leer tablas crudas completas o entrenar sobre cachés Parquet congeladas.
+* Las lecturas crudas de frecuencia variable se agregan por *upsert* continuo en `telemetry_aggregates` (`15min` para horizontes $\le 6\text{h}$, `1h` para horizontes $> 6\text{h}$).
 * Si un sensor intermitente posee menos de 30 cubos en 14 días, la ventana de búsqueda se amplía automáticamente a 90 días.
 
-### 3.2 Dominios Físicos y Hora Local UCuenca (UTC-5)
+### 3.2 Dominios Físicos, Segmentos Contiguos y Hora Local UCuenca (UTC-5)
 Cada par `(sensor_code, metric_key)` se clasifica mediante `infer_metric_domain` en uno de cuatro dominios:
 1. `THERMAL_COMFORT`: temperatura interior, humedad relativa (usa `outdoor_temp`, `solar_radiation`, `outdoor_humidity` y `thermal_jump` en temperatura).
 2. `ENERGY_SOLAR`: potencia activa, energía, voltaje, corriente (usa `solar_radiation`, `cloud_cover`, `outdoor_temp`, con restricción física $\ge 0$).
 3. `OCCUPANCY_IAQ`: ocupación, $\text{CO}_2$, iluminancia (usa `outdoor_temp` y `precipitation_probability`, con $\text{CO}_2 \ge 380\text{ ppm}$ y ocupación $\ge 0$).
 4. `GENERIC_MEP`: presión, vibración, flujo y señales genéricas.
 
-Los estadísticos móviles (`rolling_mean_3h`, `rolling_std_3h`) escalan automáticamente su ventana a la cadencia ($12$ pasos a `15min`, $3$ pasos a `1h`), y los componentes horarios (`sin_hour`, `cos_hour`, `is_class_hours` `07:00–19:00` L–V) se calculan en **hora solar local de Cuenca (UTC-5)**, no en UTC crudo.
+**Control estricto anti-oscilación (Spec v1.5.0):**
+* **Retardos por segmentos contiguos:** `build_feature_matrix` agrupa la serie por continuidad temporal (`gap <= 2.5 * Δt`, o `<= 6h` en historiales muy fragmentados), evitando calcular `lag_1`, `lag_2` o `trend_diff` a través de huecos de varios días.
+* **Cobertura mínima para armónicos cíclicos:** Los armónicos diurnos (`sin_hour`, `cos_hour`) solo se activan cuando existen $\ge 6$ horas distintas observadas, y los semanales (`sin_dow`, `cos_dow`, `is_weekday`) solo con $\ge 7$ días distintos, evitando sobreajuste y ciclos espurios en series cortas de laboratorio.
 
-### 3.3 Eliminación del Sesgo Climático (*Train-Serve Skew*)
-`weather_service.py` consulta Open-Meteo con `&timezone=UTC&past_days=14&forecast_days=3`, indexando en $O(1)$ las variables meteorológicas reales pasadas y futuras. Así, el modelo entrena con la temperatura y radiación **reales ocurridas** en Cuenca durante los últimos 14 días, no con aproximaciones sintéticas.
+### 3.3 Interpolación Meteorológica Sub-Horaria (*Zero Step-Jumps*)
+`weather_service.py` consulta Open-Meteo con `&timezone=UTC&past_days=14&forecast_days=3` e **interpola linealmente** entre las horas vecinas `t_floor` y `t_next` según la fracción de minuto $w \in [0, 1)$, eliminando los escalones abruptos cada hora en punto (`:00`).
 
-### 3.4 Selección Adaptativa de Modelos e Incertidumbre Conformal al 95%
-* **$N \ge 24$ cubos:** `XGBRegressor` (`max_depth=3`, `learning_rate=0.07`, `reg_alpha=0.1`, `reg_lambda=1.0`) evaluado con validación temporal *Walk-Forward* (`TimeSeriesSplit`).
-* **$6 \le N < 24$ cubos:** `Pipeline([StandardScaler(), RidgeCV(alphas=(0.1, 1.0, 5.0, 10.0, 25.0))])` con validación secuencial *walk-forward*.
-* **$N < 6$ cubos:** `COLD_START_SEASONAL_NAIVE` acotado estrictamente al dominio físico del sensor.
+### 3.4 Selección Adaptativa de Modelos, Amortiguamiento Inercial e Incertidumbre Conformal
+* **$N \ge 64$ cubos:** `XGBRegressor` regularizado (`n_estimators=70`, `max_depth=3`, `learning_rate=0.05`, `min_child_weight=4`, `reg_alpha=0.2`, `reg_lambda=2.5`) evaluado con validación temporal `TimeSeriesSplit`.
+* **$6 \le N < 64$ cubos:** `Pipeline([StandardScaler(), RidgeCV(alphas=(0.5, 2.0, 5.0, 15.0, 40.0))])` con validación secuencial *walk-forward* (*out-of-fold* agrupado).
+* **$N < 6$ cubos:** `COLD_START_SEASONAL_NAIVE` con variación diurna anclada a cero en $t=0$ y acotada mediante `clamp_to_physical_bounds`.
+
+Durante la inferencia multi-paso, las variables térmicas y de confort aplican amortiguamiento inercial de primer orden y atenuación de velocidad (`0.55`) entre pasos para prevenir ciclos límite autorregresivos.
 
 Las bandas de confianza al 95% utilizan **Conformal Prediction** (Angelopoulos & Bates, 2023): a partir del cuantil empírico $q_{0.95}$ de los residuos absolutos fuera de muestra $|y_i - \hat{y}_i|$, la amplitud se propaga al paso $h$ con amortiguamiento AR(1) ($\rho = 0.75$):
 $$\text{IC}_{95\%}(t+h) = \hat{y}(t+h) \pm q_{0.95} \cdot \sqrt{\sum_{k=0}^{h-1} \rho^{2k}}$$
 
 ### 3.5 Gobernanza MLOps y Verificación Ground-Truth
-* Los modelos entrenados se persisten como artefactos `.joblib` en `ml_artifacts/` con caché TTL de 30 min (evitando reentrenar y duplicar filas en cada petición HTTP) y política *Champion/Challenger* (`ACTIVE` / `ARCHIVED`) en `ml_models_registry`.
-* Cada consulta actualiza `ml_forecast_evaluations` comparando pronósticos pasados cuyo timestamp ya venció contra el cubo real observado.
+* Los artefactos `.joblib` en `ml_artifacts/` validan `MODEL_SCHEMA_VERSION = "1.5"`, TTL de 30 min y política *Champion/Challenger* (`ACTIVE` / `ARCHIVED`) en `ml_models_registry`.
+* Cada consulta actualiza `ml_forecast_evaluations` comparando pronósticos vencidos contra el cubo real observado.
 
 ---
 

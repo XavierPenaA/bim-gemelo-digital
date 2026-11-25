@@ -13,6 +13,8 @@ export default function Header({
   activeTab,
   setActiveTab,
   onOpenQrScanner,
+  onOpenCommandPalette,
+  alarmCount = 0,
   projects = [],
   activeProjectId,
   onSelectProject
@@ -92,13 +94,20 @@ export default function Header({
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all ${
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all flex items-center gap-1.5 cursor-pointer ${
                 effectiveTab === tab.id
                   ? 'bg-uc-blue text-white shadow-sm'
                   : 'text-text-secondary hover:text-text hover:bg-white'
               }`}
             >
-              {tab.label}
+              <span>{tab.label}</span>
+              {tab.id === 'analitica' && alarmCount > 0 && (
+                <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold tabular-nums ${
+                  effectiveTab === tab.id ? 'bg-amber-400 text-slate-950' : 'bg-amber-100 text-amber-800 border border-amber-300'
+                }`}>
+                  {alarmCount}
+                </span>
+              )}
             </button>
           ))}
         </nav>
@@ -110,8 +119,20 @@ export default function Header({
           </span>
         </div>
 
-        {/* Right: Status & QR Scanner */}
-        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+        {/* Right: Quick Search + Status & QR Scanner */}
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          {onOpenCommandPalette && (
+            <button
+              type="button"
+              onClick={onOpenCommandPalette}
+              className="flex items-center gap-1.5 bg-surface-alt hover:bg-slate-100 text-text-secondary hover:text-text border border-border px-2 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer"
+              title="Navegación rápida y búsqueda de sensores (Ctrl+K)"
+            >
+              <span className="material-symbols-outlined text-[15px]">search</span>
+              <span className="hidden xl:inline text-[11px]">Buscar</span>
+              <kbd className="hidden sm:inline px-1.5 py-0.2 text-[9px] font-mono bg-white border border-border rounded text-text-muted">Ctrl+K</kbd>
+            </button>
+          )}
           {/* Botón de Escanear QR Físico */}
           <button
             type="button"

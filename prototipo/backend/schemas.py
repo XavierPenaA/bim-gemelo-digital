@@ -257,6 +257,7 @@ class TelemetryHistoryResponse(BaseModel):
 
 class BIQueryRequest(BaseModel):
     sensor_codes: List[str] = []
+    metric_keys: Optional[List[str]] = None
     time_range: str = "24h"
     start_time: Optional[str] = None
     end_time: Optional[str] = None
@@ -265,6 +266,8 @@ class BIQueryRequest(BaseModel):
 
 class BIQueryKPI(BaseModel):
     sensor_code: str
+    metric_key: Optional[str] = None
+    series_key: Optional[str] = None
     name: str
     type: str = ""
     unit: str = ""
