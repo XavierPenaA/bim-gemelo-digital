@@ -39,7 +39,10 @@ Para evitar la triangulación repetitiva de archivos STEP, la arquitectura de fr
 
 ## 3. Metodología Abierta Propuesta (Enfoque Constructivo de 6 Fases)
 
-La metodología prescribe **seis fases secuenciales e iterativas** que cualquier institución puede adoptar para transformar un modelo BIM estático en un Gemelo Digital Nivel 4. La Tabla 1 sintetiza las entradas, reglas técnicas de diseño y artefactos verificables de cada fase.
+La metodología prescribe **seis fases secuenciales e iterativas** desplegadas sobre una arquitectura modular en cuatro capas (Figura 1) que cualquier institución puede adoptar para transformar un modelo BIM estático en un Gemelo Digital Nivel 4. La Tabla 1 sintetiza las entradas, reglas técnicas de diseño y artefactos verificables de cada fase.
+
+![Arquitectura de referencia en cuatro capas y trazabilidad de las seis fases metodológicas](docs/figuras/fig1_metodologia_arquitectura.png)
+*Figura 1. Arquitectura políglota en 4 capas y flujo ciber-físico de las seis fases metodológicas (F1–F6).*
 
 | Fase | Nombre Metodológico | Entradas Requeridas | Regla de Diseño / Mecanismo Técnico | Artefacto Verificable |
 |---|---|---|---|---|
@@ -51,7 +54,10 @@ La metodología prescribe **seis fases secuenciales e iterativas** que cualquier
 | **Fase 6** | Cierre Prescriptivo, Anomalías y MLOps | Curvas `IC 95%` + reglas `rule_automations` | Contrastar pronósticos pasados contra verdad-terreno (`ml_forecast_evaluations`); fusionar 4 detectores (Residuo ML, Z-Score, Deriva OLS, CBM); emitir acciones y comandos MQTT *downlink*. | Tablero prescriptivo, métricas `live_mae` y registro *Champion/Challenger*. |
 
 ### 3.1 Protocolo Técnico de la Fase 5 (Prevención de Oscilaciones y Sesgos)
-Una contribución central de esta metodología es la formalización del pipeline predictivo para evitar tres patologías frecuentes en despliegues reales con capturas intermitentes:
+Una contribución central de esta metodología es la formalización del pipeline predictivo (Figura 2) para evitar tres patologías frecuentes en despliegues reales con capturas intermitentes:
+
+![Flujo del motor predictivo adaptativo multi-dominio y calibración conformal](docs/figuras/fig2_pipeline_ml_conformal.png)
+*Figura 2. Protocolo matemático de la Fase 5 y Fase 6: remuestreo por continuidad, interpolación climática UTC, selector adaptativo M(N) y Conformal Prediction AR(1).*
 1. **Interpolación climática sub-horaria en UTC:** Las covariables externas (temperatura exterior, irradiancia solar, humedad, nubosidad, precipitación) consultadas en UTC (`past_days=14&forecast_days=3`) se interpolan linealmente entre las horas $t_{\lfloor h \rfloor}$ y $t_{\lfloor h \rfloor + 1}$ con peso $w = \text{minuto}/60$. Esto elimina discontinuidades escalonadas cada cambio de hora en pronósticos de paso $\Delta t = 15\text{ min}$.
 2. **Ingeniería de retardos por segmentos contiguos:** Los retardos $y_{t-1}, y_{t-2}$ y medias móviles de 3 horas se calculan agrupando la serie por continuidad temporal ($\Delta t_{\text{obs}} \le 2.5\,\Delta t$, o $\le 6\text{ h}$ en series muy fragmentadas), prohibiendo retardos entre huecos de varios días. Asimismo, los armónicos circadianos ($\sin/\cos 24\text{h}$) requieren $\ge 6$ horas distintas observadas y los semanales $\ge 7$ días distintos.
 3. **Selección adaptativa $\mathcal{M}(N)$, amortiguamiento inercial y Conformal Prediction:**
@@ -71,7 +77,13 @@ Siguiendo las guías empíricas de Runeson y Höst [16] y Piattini et al. [22], 
 * **Nodos Instrumentados:** Estación multiparamétrica de aula `DHT11-AULA` (`temperature`, `humidity`, `occupancy`, `co2`, `lux`, `open_pct` y actuadores de luminarias/servo/alarma vía Raspberry Pi 5 + YOLOv8n + simulador térmico Lumped-Capacitance), inversor fotovoltaico `GROWATT-FACULTAD` (`total_power_w`) y bomba MEP `PUMP-01`.
 
 ### 4.2 Resultados Cuantitativos Verificados del Caso de Estudio
-La Tabla 2 reporta las mediciones reales extraídas tras ejecutar la suite de verificación end-to-end y auditar la base operacional saneada (`bim_iot.db` con `46,385` registros activos de telemetría):
+La Tabla 2 y las Figuras 3 y 4 reportan las mediciones reales extraídas tras ejecutar la suite de verificación end-to-end y auditar la base operacional saneada (`bim_iot.db` con `46,385` registros activos de telemetría):
+
+![Estabilización de pronóstico térmico +6h e importancia de variables](docs/figuras/fig3_pronostico_conformal_comparativa.png)
+*Figura 3. (a) Pronóstico térmico estabilizado v1.5 con Conformal IC 95% frente al ciclo límite previo; (b) importancia normalizada de covariables reales.*
+
+![Benchmarks verificados de compresión Open-BIM, Lakehouse Parquet y latencia MLOps](docs/figuras/fig4_compresion_bim_lakehouse.png)
+*Figura 4. Eficiencia técnica verificada en el caso de estudio: compresión `.frag`, reducción de huella en Apache Parquet y caching `.joblib`.*
 
 | Subsistema / Serie Evaluada | Instanciación Metodológica | Resultado Cuantitativo Verificado |
 |---|---|---|

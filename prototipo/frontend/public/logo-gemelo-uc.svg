@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="ucNavy" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#001F9E"/>
+      <stop offset="100%" stop-color="#00125E"/>
+    </linearGradient>
+    <linearGradient id="bimFacetL" x1="16" y1="24" x2="32" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#93C5FD" stop-opacity="0.72"/>
+    </linearGradient>
+    <linearGradient id="bimFacetR" x1="32" y1="24" x2="48" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#0284C7" stop-opacity="0.78"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Escudo institucional redondeado -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#ucNavy)"/>
+  <rect x="3" y="3" width="58" height="58" rx="13" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1"/>
+
+  <!-- Sombra de placa base isométrica -->
+  <polygon points="32,53 14,43 32,33 50,43" fill="#000A3D" fill-opacity="0.55"/>
+
+  <!-- Faceta izquierda y derecha del volumen BIM isométrico -->
+  <polygon points="16,24 32,33 32,50 16,41" fill="url(#bimFacetL)"/>
+  <polygon points="48,24 32,33 32,50 48,41" fill="url(#bimFacetR)"/>
+  <!-- Cubierta superior arquitectónica -->
+  <polygon points="32,15 48,24 32,33 16,24" fill="#FFFFFF"/>
+
+  <!-- Líneas estructurales BIM + corte de entrepiso -->
+  <path d="M16 32.5 L32 41.5 L48 32.5" stroke="#001781" stroke-opacity="0.45" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M32 15 L16 24 L16 41 L32 50 L48 41 L48 24 Z" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="1.3" stroke-linejoin="round"/>
+  <line x1="32" y1="33" x2="32" y2="50" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="1.2"/>
+
+  <!-- Enlaces ciber-físicos hacia el nodo IoT central -->
+  <line x1="32" y1="15" x2="32" y2="24" stroke="#0284C7" stroke-width="1.4" stroke-dasharray="2 1.5"/>
+  <circle cx="32" cy="24" r="3.4" fill="#0284C7" stroke="#FFFFFF" stroke-width="1.4"/>
+
+  <!-- Onda de telemetría IoT + acento carmesí institucional UCuenca -->
+  <path d="M44 14 A 9 9 0 0 1 51 21" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M46.5 10.5 A 13 13 0 0 1 54.5 19" stroke="#38BDF8" stroke-opacity="0.65" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="32" cy="15" r="2.6" fill="#D2070F" stroke="#FFFFFF" stroke-width="1.1"/>
+</svg>

@@ -1,3 +1,5 @@
+![Gemelo Digital UCuenca](docs/figuras/logo_gemelo_digital_ucuenca.png)
+
 # Gemelo Digital Open-BIM + IoT (Universidad de Cuenca)
 
 Plataforma de código abierto para la implementación de **Gemelos Digitales Predictivos y Prescriptivos** en edificaciones universitarias bajo estándares **Open-BIM (`ISO 16739-1` / `.frag`)**, ingesta multiprotocolo (**MQTT**, REST Webhook, ThingsBoard Poll), persistencia políglota (**SQLite WAL / PostgreSQL 16 + Data Lakehouse Medallón en Apache Parquet**), trazabilidad ciber-física **BLIR por códigos QR** y analítica predictiva con **Conformal Prediction**.
@@ -6,7 +8,11 @@ Caso de estudio institucional: **Facultad de Arquitectura y Urbanismo — Univer
 
 ---
 
-## Arquitectura en 4 Capas
+## Arquitectura en 4 Capas y Flujo Predictivo
+
+![Arquitectura en 4 capas y 6 fases metodológicas](docs/figuras/fig1_metodologia_arquitectura.png)
+
+![Protocolo predictivo adaptativo y Conformal Prediction](docs/figuras/fig2_pipeline_ml_conformal.png)
 
 1. **Capa Física & Borde IoT:** Nodos ambientales/ocupación (Raspberry Pi 5 + DHT11 + YOLOv8n en `gemelo_digital_raspberry.py`), simulador físico térmico (`prototipo/simulador_nodo_iot.py`), inversores solares (`GROWATT-FACULTAD`) y etiquetas QR vinculadas al `GlobalId` IFC.
 2. **Capa de Ingesta Canónica y Reglas (`prototipo/backend/unified_ingestion.py`):** Normalización de magnitudes continuas vs. estados booleanos, motor de reglas IF-THEN reactivas/cinéticas y difusión en tiempo real por WebSocket (`/ws/telemetry`).

@@ -51,20 +51,14 @@ Grieves y Vickers~\cite{grieves2017} definieron el enlace bidireccional del Geme
 En el plano tecnol\'ogico abierto, That Open Engine~\cite{thatopen2024} transpila archivos STEP a buffers binarios fragmentados (\texttt{.frag}) compatibles con renderizado instanciado WebGL, y Armbrust et al.~\cite{armbrust2021} proponen el patr\'on \textit{Data Lakehouse} sobre Apache Parquet para unificar datos hist\'oricos y \textit{Feature Stores}. Para la anal\'itica edilicia, de Wilde~\cite{dewilde2023} y Hosamo et al.~\cite{hosamo2023} destacan modelos supervisados asistidos por clima ex\'ogeno, donde \texttt{XGBoost}~\cite{chen2016xgboost}, \texttt{RidgeCV}~\cite{hoerl1970ridge} y \textit{Conformal Prediction}~\cite{angelopoulos2023} permiten adaptar la complejidad al tama\~no muestral con intervalos cuant\'ilicos libres de supuestos gaussianos.
 
 \section{Metodolog\'ia Propuesta en Seis Fases}
-La metodolog\'ia prescribe seis fases constructivas (Fig.~\ref{fig:metodologia}), detalladas con sus entradas, reglas t\'ecnicas y artefactos verificables en la Tabla~\ref{tab:metodologia}.
+La metodolog\'ia prescribe seis fases constructivas distribuidas en una arquitectura pol\'iglota de cuatro capas (Fig.~\ref{fig:metodologia}), detalladas con sus reglas t\'ecnicas y artefactos verificables en la Tabla~\ref{tab:metodologia}.
 
-\begin{figure}[!ht]
+\begin{figure*}[!t]
 \centering
-\fbox{\parbox{0.94\columnwidth}{\centering \footnotesize
-\textbf{F1. Auditor\'ia IFC \& Fragmentaci\'on \texttt{.frag}} $\rightarrow$ \textbf{F2. Trazabilidad QR (\texttt{GlobalId})}\\[3pt]
-$\downarrow$ \textit{Vinculaci\'on Espacial Bidireccional (WebGL $\leftrightarrow$ Sitio)} \\[3pt]
-\textbf{F3. Ingesta Can\'onica Multi-M\'etrica} $\rightarrow$ \textbf{F4. OLTP + Lakehouse Medall\'on Parquet}\\[3pt]
-$\downarrow$ \textit{Cubos Uniformes Plata + Feature Store Oro} \\[3pt]
-\textbf{F5. ML Adaptativo + Clima Interpolado + Conformal IC 95\%} $\rightarrow$ \textbf{F6. Lazo Prescriptivo \& MLOps}
-}}
-\caption{Flujo metodol\'ogico constructivo en seis fases para Gemelos Digitales Open-BIM.}
+\includegraphics[width=0.92\textwidth]{docs/figuras/fig1_metodologia_arquitectura.pdf}
+\caption{Arquitectura de referencia en cuatro capas y trazabilidad de las seis fases metodol\'ogicas (F1--F6).}
 \label{fig:metodologia}
-\end{figure}
+\end{figure*}
 
 \begin{table}[!ht]
 \caption{Definici\'on operativa de la metodolog\'ia en seis fases.}
@@ -87,7 +81,14 @@ F6. Lazo Prescriptivo & Evaluaci\'on \textit{ground-truth}, 4 detectores prevent
 \end{table}
 
 \subsection{Protocolo Matem\'atico de la Fase 5 (Anti-Oscilaci\'on y Calibraci\'on)}
-Para prevenir inestabilidades recurrentes al modelar telemetr\'ia edilicia real, la Fase~5 impone tres reglas obligatorias:
+Para prevenir inestabilidades recurrentes al modelar telemetr\'ia edilicia real, la Fase~5 impone tres reglas obligatorias resumidas en el flujo de la Fig.~\ref{fig:ml_pipeline}:
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{docs/figuras/fig2_pipeline_ml_conformal.pdf}
+\caption{Flujo metodol\'ogico del motor predictivo adaptativo multi-dominio, control anti-oscilaci\'on y calibraci\'on conformal.}
+\label{fig:ml_pipeline}
+\end{figure*}
 \begin{enumerate}
     \item \textbf{Interpolaci\'on clim\'atica sub-horaria en UTC:} Los datos externos horarios (Open-Meteo, \texttt{past\_days=14\&forecast\_days=3})~\cite{weather} se interpolan linealmente entre las horas $t_{\lfloor h \rfloor}$ y $t_{\lfloor h \rfloor + 1}$ con peso $w = \text{min}/60$, evitando saltos escalonados cada cambio de hora.
     \item \textbf{Retardos restringidos a segmentos contiguos:} Los retardos $y_{t-1}, y_{t-2}$ y medias m\'oviles de 3~h se calculan \'unicamente dentro de segmentos continuos ($\Delta t_{\text{obs}} \le 2.5\,\Delta t$, o $\le 6$~h en capturas intermitentes), prohibiendo propagar diferencias a trav\'es de huecos multi-d\'ia. Los arm\'onicos diurnos exigen $\ge 6$ horas distintas y los semanales $\ge 7$ d\'ias distintos.
@@ -109,7 +110,21 @@ Durante la proyecci\'on recursiva en dominios con inercia (\texttt{THERMAL\_COMF
 \section{Caso de Estudio: Facultad de Arquitectura — Universidad de Cuenca}
 Siguiendo los lineamientos de Runeson y H\"ost~\cite{runeson2009} y Piattini et al.~\cite{piattini2014}, la metodolog\'ia se instanci\'o en el edificio principal de la Facultad de Arquitectura y Urbanismo (Cuenca, Ecuador, \texttt{UTC-5}) con Python~3.12 (FastAPI, SQLAlchemy, PyArrow, Scikit-Learn, XGBoost), React~19, That Open Engine y despliegue reproducible mediante Docker Compose (PostgreSQL~16 + EMQX).
 
-Se instrumentaron la estaci\'on multiparam\'etrica de aula \texttt{DHT11-AULA} (\texttt{temperature}, \texttt{humidity}, \texttt{occupancy}, \texttt{co2}, \texttt{lux}, \texttt{open\_pct} y actuadores MQTT), el inversor fotovoltaico \texttt{GROWATT-FACULTAD} y la bomba \texttt{PUMP-01}. La Tabla~\ref{tab:resultados} resume los resultados verificados tras sanear `46,385` lecturas activas en \texttt{bim\_iot.db}.
+Se instrumentaron la estaci\'on multiparam\'etrica de aula \texttt{DHT11-AULA} (\texttt{temperature}, \texttt{humidity}, \texttt{occupancy}, \texttt{co2}, \texttt{lux}, \texttt{open\_pct} y actuadores MQTT), el inversor fotovoltaico \texttt{GROWATT-FACULTAD} y la bomba \texttt{PUMP-01}. La Tabla~\ref{tab:resultados} y las Figs.~\ref{fig:pronostico} y~\ref{fig:benchmarks} presentan los resultados verificados tras sanear `46,385` lecturas activas en \texttt{bim\_iot.db}.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{docs/figuras/fig3_pronostico_conformal_comparativa.pdf}
+\caption{(a) Estabilizaci\'on de pron\'ostico t\'ermico +6~h con banda Conformal al 95\% frente al ciclo l\'imite previo sin segmentaci\'on; (b) pesos normalizados reales en \texttt{DHT11-AULA::temperature}.}
+\label{fig:pronostico}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{docs/figuras/fig4_compresion_bim_lakehouse.pdf}
+\caption{Resultados cuantitativos verificados de eficiencia del prototipo: (a) compresi\'on geom\'etrica \texttt{.ifc} $\rightarrow$ \texttt{.frag}, (b) huella del Data Lakehouse Parquet frente a SQLite y (c) reducci\'on de latencia mediante cach\'e \texttt{.joblib}.}
+\label{fig:benchmarks}
+\end{figure*}
 
 \begin{table}[!ht]
 \caption{Resultados verificados del caso de estudio en la Universidad de Cuenca.}

@@ -49,10 +49,12 @@ export default function Header({
             </span>
           </button>
 
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-md bg-uc-blue flex items-center justify-center font-bold text-white text-[10px] sm:text-xs shadow-sm shrink-0">
-              UC
-            </div>
+          <div className="flex items-center gap-2.5">
+            <img
+              src="/logo-gemelo-uc.svg"
+              alt="Logo Gemelo Digital Open-BIM Universidad de Cuenca"
+              className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg shadow-xs shrink-0"
+            />
             <div className="flex flex-col justify-center leading-none">
               <span className="font-semibold text-xs sm:text-sm text-text tracking-tight">
                 Gemelo Digital
@@ -199,10 +201,12 @@ export default function Header({
             {/* Drawer header */}
             <div className="p-4 border-b border-border bg-uc-blue text-white">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-md bg-white/15 flex items-center justify-center font-bold text-white text-xs">
-                    UC
-                  </div>
+                <div className="flex items-center gap-2.5">
+                  <img
+                    src="/logo-gemelo-uc.svg"
+                    alt="Logo Gemelo Digital"
+                    className="w-8 h-8 rounded-lg border border-white/25 shrink-0"
+                  />
                   <div>
                     <div className="text-sm font-bold">Gemelo Digital BIM-IoT</div>
                     <div className="text-[10px] text-white/70">Universidad de Cuenca</div>
