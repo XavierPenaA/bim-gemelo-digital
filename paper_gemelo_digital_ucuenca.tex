@@ -74,7 +74,7 @@ F2. Trazabilidad QR & Enlace activo/sensor al \texttt{GlobalId} y planillas QR (
 F3. Ingesta Can\'onica & Separar magnitudes continuas vs.\ booleanos; unidad propia por variable. & Flujo \texttt{/ws/telemetry} + cat\'alogo \texttt{metrics\_detail}. \\
 F4. Lakehouse Medall\'on & OLTP \texttt{WAL}/PostgreSQL~16 + \textit{watermark} Bronce y \textit{upsert} idempotente en Plata (\texttt{15m}/\texttt{1h}). & Particiones Parquet Bronce, Plata (hasta 180~d) y Oro. \\
 F5. Motor Predictivo & Hidrataci\'on h\'ibrida Plata Parquet + delta SQL, clima UTC interpolado, segmentos contiguos, $\mathcal{M}(N)$ y Conformal 95\%. & Pron\'osticos sin oscilaci\'on, \texttt{data\_lineage} y \texttt{.joblib}. \\
-F6. Lazo MLOps y Prescriptivo & Scheduler aut\'onomo (\textit{TTL 30m}, $+15\%$ datos o \textit{Concept Drift} $>1.6\times\text{RMSE}$~\cite{gama2014}), 4 detectores y MQTT. & M\'etricas \texttt{live\_mae}, acciones y \textit{Champion/Challenger}. \\
+F6. Lazo MLOps y Prescriptivo & Auditor\'ia cada 60~min (\textit{TTL 24~h}, $+15\%$ datos o \textit{Concept Drift} $>1.6\times\text{RMSE}$~\cite{gama2014}), 4 detectores y MQTT. & M\'etricas \texttt{live\_mae}, acciones y \textit{Champion/Challenger}. \\
 \bottomrule
 \end{tabular}%
 }
@@ -106,7 +106,7 @@ Durante la proyecci\'on recursiva en dominios con inercia (\texttt{THERMAL\_COMF
 \begin{equation}
 \text{IC}_{95\%}(t+h) = \hat{y}(t+h) \pm q_{0.95}\sqrt{\sum_{k=0}^{h-1} \rho^{2k}}, \quad \rho = 0.75
 \end{equation}
-Asimismo, la fase de entrenamiento consume de forma h\'ibrida el hist\'orico columnar en Capa Plata Apache Parquet fusionado con el delta caliente OLTP, gobernado por un \textit{scheduler} as\'incrono que reentrena ante expiraci\'on TTL (30~min), crecimiento muestral $>15\%$ o \textit{Concept Drift} supervisado ($\text{RMSE}_{\text{vivo}} > 1.6\times\text{RMSE}_{\text{CV}}$ sobre $\ge 4$ evaluaciones \textit{ground-truth} recientes)~\cite{gama2014}.
+Asimismo, la fase de entrenamiento consume de forma h\'ibrida el hist\'orico columnar en Capa Plata Apache Parquet fusionado con el delta caliente OLTP, gobernado por un \textit{scheduler} de doble velocidad (sincronizaci\'on y auditor\'ia cada 60~min) que reentrena ante expiraci\'on TTL diaria (24~h), crecimiento muestral $>15\%$ o \textit{Concept Drift} supervisado ($\text{RMSE}_{\text{vivo}} > 1.6\times\text{RMSE}_{\text{CV}}$ sobre $\ge 4$ evaluaciones \textit{ground-truth} recientes)~\cite{gama2014}.
 
 \section{Caso de Estudio: Facultad de Arquitectura — Universidad de Cuenca}
 Siguiendo los lineamientos de Runeson y H\"ost~\cite{runeson2009} y Piattini et al.~\cite{piattini2014}, la metodolog\'ia se instanci\'o en el edificio principal de la Facultad de Arquitectura y Urbanismo (Cuenca, Ecuador, \texttt{UTC-5}) con Python~3.12 (FastAPI, SQLAlchemy, PyArrow, Scikit-Learn, XGBoost), React~19, That Open Engine y despliegue reproducible mediante Docker Compose (PostgreSQL~16 + EMQX).

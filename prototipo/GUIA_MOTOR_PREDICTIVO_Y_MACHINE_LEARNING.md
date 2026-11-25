@@ -88,10 +88,10 @@ $$\text{IC}_{95\%}(t+h) = \hat{y}(t+h) \pm q_{0.95} \cdot \sqrt{\sum_{k=0}^{h-1}
 
 ### 3.5 Gobernanza MLOps en Ciclo Cerrado, Concept Drift y Verificación Ground-Truth
 * **Política triple de reentrenamiento en `get_or_train_forecaster` (`MODEL_SCHEMA_VERSION = "1.6"`):**
-  1. **Expiración temporal (`TTL_EXPIRED`):** cada **30 minutos** (`MODEL_CACHE_TTL_SECONDS = 1800`) el artefacto `.joblib` activo se renueva si existen nuevas consultas o ciclos.
+  1. **Expiración temporal diaria (`TTL_EXPIRED`):** cada **24 horas** (`MODEL_CACHE_TTL_SECONDS = 86400`, configurable vía `MODEL_RETRAIN_TTL_SECONDS`) el artefacto `.joblib` activo se renueva sobre el ciclo diurno completo de 96 cubos (`15min`), evitando *model thrashing* y consumo innecesario de CPU.
   2. **Crecimiento muestral (`DATA_GROWTH_15PCT`):** si los cubos válidos crecen $> 15\%$ respecto al entrenamiento previo, se invalida la caché para aprovechar nueva densidad muestral (p. ej., escalar de `RidgeCV` a `XGBoost` al alcanzar $N \ge 64$).
-  3. **Detección de *Concept Drift* (`CONCEPT_DRIFT`, Gama et al., 2014):** `_detect_concept_drift` audita las evaluaciones *ground-truth* posteriores a `trained_at` (`>= 4` muestras) y dispara reentrenamiento inmediato antes del TTL si $\text{RMSE}_{\text{vivo}} > 1.6 \times \text{RMSE}_{\text{CV}}$.
-* **Scheduler Autónomo (`mlops_background_loop`):** ejecuta periódicamente `run_mlops_maintenance_cycle` en un hilo trabajador (`asyncio.to_thread`), sincronizando Bronce/Plata en Parquet, auditando `ml_forecast_evaluations`, refrescando el *Feature Store* Oro y promoviendo modelos *Champion/Challenger* (`ACTIVE` / `ARCHIVED`) en `ml_models_registry` (`/api/analytics/mlops-status`, `/api/analytics/mlops/run-cycle`).
+  3. **Detección de *Concept Drift* (`CONCEPT_DRIFT`, Gama et al., 2014):** `_detect_concept_drift` audita las evaluaciones *ground-truth* posteriores a `trained_at` (`>= 4` muestras) y dispara reentrenamiento inmediato antes de las 24 h si $\text{RMSE}_{\text{vivo}} > 1.6 \times \text{RMSE}_{\text{CV}}$.
+* **Scheduler Autónomo de Doble Velocidad (`mlops_background_loop`):** ejecuta cada **60 minutos** (`MLOPS_SYNC_INTERVAL_SECONDS = 3600`) una auditoría liviana (`run_mlops_maintenance_cycle`) en hilo trabajador (`asyncio.to_thread`), sincronizando Bronce/Plata en Parquet, evaluando `ml_forecast_evaluations` y reentrenando únicamente cuando expira el TTL de 24 h, crecen $> 15\%$ los datos o aparece *Concept Drift* (`/api/analytics/mlops-status`, `/api/analytics/mlops/run-cycle`).
 
 ---
 

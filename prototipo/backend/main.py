@@ -187,7 +187,7 @@ async def mlops_background_loop():
     sincroniza Parquet (Bronce/Plata/Oro), audita verdad-terreno y reentrena modelos
     cuando expira el TTL, crecen >15% los datos o aparece Concept Drift.
     """
-    interval_sec = max(120, int(os.getenv("MLOPS_SYNC_INTERVAL_SECONDS", "1800")))
+    interval_sec = max(120, int(os.getenv("MLOPS_SYNC_INTERVAL_SECONDS", "3600")))
     await asyncio.sleep(30)
     while True:
         try:

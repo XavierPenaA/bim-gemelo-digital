@@ -1,25 +1,22 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Database, HardDrive, Layers, Cpu, RefreshCw, Play, CheckCircle2, 
-  AlertCircle, ArrowRight, Sparkles, Clock, Activity, TrendingUp, 
-  BarChart2, FileCode, Folder, Calendar, Zap, ShieldCheck, Check, 
+import {
+  Database, HardDrive, Layers, Cpu, RefreshCw, Play, CheckCircle2,
+  AlertCircle, ArrowRight, Sparkles, Clock, Activity, TrendingUp,
+  BarChart2, FileCode, Folder, Calendar, Zap, ShieldCheck, Check,
   Sliders, ChevronRight, Info, AlertTriangle, ArrowDownToLine
 } from 'lucide-react';
-import { 
-  fetchDataLakeSummary, syncDataLake, fetchAnalyticsModels, 
-  backfillTelemetryAggregates, fetchPredictiveForecast, fetchAnalyticsSensors,
-  fetchMlopsStatus, runMlopsCycle
+import {
+  fetchDataLakeSummary, syncDataLake, fetchAnalyticsModels,
+  backfillTelemetryAggregates, fetchPredictiveForecast, fetchAnalyticsSensors
 } from '../services/api';
 
 export default function DataLakehouseView() {
   const [lakeSummary, setLakeSummary] = useState(null);
   const [models, setModels] = useState([]);
   const [sensors, setSensors] = useState([]);
-  const [mlopsStatus, setMlopsStatus] = useState(null);
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const [backfilling, setBackfilling] = useState(false);
-  const [runningCycle, setRunningCycle] = useState(false);
   const [notification, setNotification] = useState(null);
 
   // Playground de prueba de pronósticos en vivo
@@ -37,16 +34,14 @@ export default function DataLakehouseView() {
   const loadAllData = async () => {
     setLoading(true);
     try {
-      const [lake, mlModels, sensorList, mlops] = await Promise.all([
+      const [lake, mlModels, sensorList] = await Promise.all([
         fetchDataLakeSummary().catch(() => null),
         fetchAnalyticsModels().catch(() => []),
-        fetchAnalyticsSensors().catch(() => []),
-        fetchMlopsStatus().catch(() => null)
+        fetchAnalyticsSensors().catch(() => [])
       ]);
       setLakeSummary(lake);
       setModels(mlModels || []);
       setSensors(sensorList || []);
-      setMlopsStatus(mlops);
       if (sensorList && sensorList.length > 0 && !testSensor) {
         setTestSensor(sensorList[0].sensor_code);
         setTestMetric(sensorList[0].metrics?.[0] || 'temperature');
@@ -55,27 +50,6 @@ export default function DataLakehouseView() {
       console.error("Error cargando metadatos del Lakehouse:", err);
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleRunMlopsCycle = async () => {
-    setRunningCycle(true);
-    try {
-      const res = await runMlopsCycle(testCadence, false);
-      setNotification({
-        type: 'success',
-        title: 'Ciclo Automático Lakehouse + MLOps Completado',
-        message: `Evaluados ${res.pairs_evaluated || 0} pares continuos, ${res.bronze_new_rows || 0} filas nuevas en Bronce, ${res.silver_total_buckets || 0} cubos Plata y ${res.retrained_count || 0} modelos reentrenados (${res.cycle_duration_seconds || 0} s).`
-      });
-      await loadAllData();
-    } catch (err) {
-      setNotification({
-        type: 'error',
-        title: 'Error en Ciclo MLOps',
-        message: err.message
-      });
-    } finally {
-      setRunningCycle(false);
     }
   };
 
@@ -207,16 +181,6 @@ export default function DataLakehouseView() {
           </button>
 
           <button
-            onClick={handleRunMlopsCycle}
-            disabled={runningCycle}
-            className="px-3.5 py-2 bg-surface-alt hover:bg-blue-50 text-uc-blue border border-blue-200 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-            title="Sincronizar Lakehouse + auditar Concept Drift y reentrenar si aplica"
-          >
-            <Cpu size={14} className={runningCycle ? "animate-spin" : ""} />
-            <span>{runningCycle ? 'Ejecutando MLOps...' : 'Ciclo MLOps + Drift'}</span>
-          </button>
-
-          <button
             onClick={handleSyncLake}
             disabled={syncing}
             className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-xs transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
@@ -235,7 +199,8 @@ export default function DataLakehouseView() {
               SCHEDULER MLOps ACTIVO
             </span>
             <span className="text-text-muted font-mono text-[11px]">
-              Cadencia: <b>{Math.round((mlopsStatus.scheduler_interval_seconds || 1800) / 60)} min</b>
+              Reentreno TTL: <b>{Math.round((mlopsStatus.policy?.cache_ttl_seconds || 86400) / 3600)} h</b>
+              {' · '}Auditoría Lakehouse/Drift: <b>cada {Math.round((mlopsStatus.scheduler_interval_seconds || 3600) / 60)} min</b>
               {' · '}Crecimiento datos: <b>&gt;{mlopsStatus.policy?.data_growth_threshold_pct ?? 15}%</b>
               {' · '}Concept Drift: <b>RMSE &gt; {mlopsStatus.policy?.concept_drift_rmse_ratio ?? 1.6}×</b>
               {' · '}Fuente: <b>Lakehouse Plata Parquet + Delta SQL</b>
@@ -251,11 +216,10 @@ export default function DataLakehouseView() {
 
       {/* Notificación Toast */}
       {notification && (
-        <div className={`p-4 rounded-xl border flex items-start justify-between gap-3 animate-fadeIn ${
-          notification.type === 'success' 
-            ? 'bg-emerald-50 border-emerald-200 text-emerald-900' 
-            : 'bg-rose-50 border-rose-200 text-rose-900'
-        }`}>
+        <div className={`p-4 rounded-xl border flex items-start justify-between gap-3 animate-fadeIn ${notification.type === 'success'
+          ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+          : 'bg-rose-50 border-rose-200 text-rose-900'
+          }`}>
           <div className="flex items-start gap-2.5">
             {notification.type === 'success' ? (
               <CheckCircle2 size={18} className="text-emerald-600 shrink-0 mt-0.5" />
@@ -267,7 +231,7 @@ export default function DataLakehouseView() {
               <p className="text-xs mt-0.5 opacity-90">{notification.message}</p>
             </div>
           </div>
-          <button 
+          <button
             onClick={() => setNotification(null)}
             className="text-xs opacity-60 hover:opacity-100 font-bold px-1"
           >
@@ -378,7 +342,7 @@ export default function DataLakehouseView() {
                 <span className="font-mono font-bold">{lakeSummary?.layers?.bronze?.size_mb || 0} MB</span>
               </div>
               <div className="text-[10px] text-text-muted font-mono bg-surface-alt p-2 rounded-lg mt-2 truncate">
-                bronze/sensor_code=&#123;id&#125;/year=&#123;YYYY&#125;/month=&#123;MM&#125;/part.parquet
+                bronze/sensor_code=&#123;id&#125;/raw.parquet
               </div>
             </div>
           </div>
@@ -412,7 +376,7 @@ export default function DataLakehouseView() {
                 <span className="font-mono font-bold">{lakeSummary?.layers?.silver?.size_mb || 0} MB</span>
               </div>
               <div className="text-[10px] text-text-muted font-mono bg-surface-alt p-2 rounded-lg mt-2 truncate">
-                silver/sensor_code=&#123;id&#125;/metric_key=&#123;k&#125;/aggregates_15min.parquet
+                silver/sensor_code=&#123;id&#125;/metric=&#123;k&#125;/agg_15min.parquet
               </div>
             </div>
           </div>
@@ -502,12 +466,6 @@ export default function DataLakehouseView() {
                       <span className="font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200 text-[11px]">
                         {MODEL_LABELS[m.algorithm] || m.algorithm}
                       </span>
-                      {m.hyperparameters?.retrain_reason && (
-                        <div className="text-[10px] text-text-muted mt-1 font-mono">
-                          Trigger: <b>{m.hyperparameters.retrain_reason}</b>
-                          {m.hyperparameters?.data_source ? ` · ${m.hyperparameters.data_source}` : ''}
-                        </div>
-                      )}
                     </td>
                     <td className="py-3 px-4 font-mono text-[11px]">
                       {m.metrics ? (
@@ -654,8 +612,6 @@ export default function DataLakehouseView() {
                   </div>
                   <span className="text-xs font-semibold text-indigo-800">
                     Modelo: <b>{MODEL_LABELS[testResult.model_used] || testResult.model_used}</b>
-                    {testResult.retrain_reason ? ` · ${testResult.retrain_reason}` : ''}
-                    {testResult.data_lineage?.source ? ` · ${testResult.data_lineage.source}` : ''}
                   </span>
                 </div>
 

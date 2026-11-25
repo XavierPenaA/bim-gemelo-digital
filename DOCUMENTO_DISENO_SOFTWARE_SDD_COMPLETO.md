@@ -695,8 +695,8 @@ $$\text{IC}_{95\%}(t+h) = \hat{y}(t+h) \pm q_{0.95} \cdot \sqrt{\sum_{k=0}^{h-1}
 
 #### 6. MLOps en Ciclo Cerrado, Concept Drift y Scheduler Asíncrono:
 * Persistencia de artefactos `.joblib` (`MODEL_SCHEMA_VERSION = "1.6"`) con registro *Champion/Challenger* (`ACTIVE`/`ARCHIVED`) en `ml_models_registry`, trazabilidad de origen (`data_source`, `retrain_reason`) y linaje en `PREDICTIVE` API.
-* **Triple disparador automático de reentrenamiento:** (1) expiración TTL de 30 min (`TTL_EXPIRED`), (2) crecimiento de muestras $> 15\%$ (`DATA_GROWTH_15PCT`) y (3) **Concept Drift supervisado** (`CONCEPT_DRIFT`, $\text{RMSE}_{\text{vivo}} > 1.6 \times \text{RMSE}_{\text{CV}}$ sobre $\ge 4$ evaluaciones *ground-truth* posteriores al entrenamiento).
-* **Worker Autónomo (`mlops_background_loop`):** Sincroniza periódicamente Bronce/Plata en Apache Parquet, actualiza *Feature Store* Oro, evalúa `ml_forecast_evaluations` y dispara reentrenamientos no bloqueantes vía `asyncio.to_thread` (`/api/analytics/mlops-status`, `/api/analytics/mlops/run-cycle`).
+* **Triple disparador automático de reentrenamiento:** (1) expiración TTL rutinaria de **24 h** (`86,400 s`, ciclo diurno completo para evitar *thrashing*), (2) crecimiento de muestras $> 15\%$ (`DATA_GROWTH_15PCT`) y (3) **Concept Drift supervisado** (`CONCEPT_DRIFT`, $\text{RMSE}_{\text{vivo}} > 1.6 \times \text{RMSE}_{\text{CV}}$ sobre $\ge 4$ evaluaciones *ground-truth* posteriores al entrenamiento).
+* **Worker Autónomo de Doble Velocidad (`mlops_background_loop`):** Sincroniza Bronce/Plata en Apache Parquet y audita `ml_forecast_evaluations` / *Concept Drift* cada **60 min** (`3,600 s`), disparando reentrenamientos no bloqueantes vía `asyncio.to_thread` solo cuando corresponde (`/api/analytics/mlops-status`, `/api/analytics/mlops/run-cycle`).
 
 
 ---

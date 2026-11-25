@@ -9,8 +9,9 @@ Características científicas implementadas:
    - Ventanas móviles escaladas a la cadencia real (3h = 12 pasos a 15min, 3 pasos a 1h)
    - Calendario lectivo local de la Universidad de Cuenca (UTC-5, 07:00-19:00)
    - Covariables meteorológicas reales históricas + futuras interpoladas (Open-Meteo `past_days=14`)
-3. Caching de modelos en `.joblib` + MLOps Champion/Challenger (`ml_models_registry`) con triple
-   disparador automático: TTL 30 min, crecimiento muestral >15% o Concept Drift (>1.6x RMSE).
+3. Caching de modelos en `.joblib` + MLOps Champion/Challenger (`ml_models_registry`) con doble
+   velocidad: auditoría Lakehouse/Drift cada 60 min y reentrenamiento por TTL 24 h,
+   crecimiento muestral >15% o Concept Drift (>1.6x RMSE).
 4. Validación cruzada temporal (`TimeSeriesSplit` para XGBoost, `RidgeCV` para muestras limitadas)
    e intervalos de incertidumbre calibrados mediante Split/OOF Conformal Prediction al 95%.
 5. Auditoría continua contra verdad-terreno (`ml_forecast_evaluations`) y ciclo MLOps automático.
@@ -50,14 +51,14 @@ from weather_service import DEFAULT_LONGITUDE, get_weather_features_for_datetime
 BACKEND_DIR = os.path.dirname(os.path.abspath(__file__))
 ARTIFACTS_DIR = os.path.join(BACKEND_DIR, "ml_artifacts")
 os.makedirs(ARTIFACTS_DIR, exist_ok=True)
-MODEL_CACHE_TTL_SECONDS = 1800  # 30 minutos
+MODEL_CACHE_TTL_SECONDS = int(os.getenv("MODEL_RETRAIN_TTL_SECONDS", "86400"))  # 24 horas (ciclo diurno completo)
 MODEL_SCHEMA_VERSION = "1.6"
 CONCEPT_DRIFT_RATIO = 1.6  # Reentrenamiento anticipado si RMSE en vivo > 1.6x RMSE de validación
 CONCEPT_DRIFT_MIN_EVALS = 4
 
 _mlops_state: Dict[str, Any] = {
     "scheduler_enabled": True,
-    "scheduler_interval_seconds": int(os.getenv("MLOPS_SYNC_INTERVAL_SECONDS", "1800")),
+    "scheduler_interval_seconds": int(os.getenv("MLOPS_SYNC_INTERVAL_SECONDS", "3600")),
     "cycles_completed": 0,
     "last_cycle_at": None,
     "last_cycle_duration_seconds": None,
@@ -783,7 +784,7 @@ def get_or_train_forecaster(
     data_lineage: Optional[Dict[str, Any]] = None,
 ) -> Tuple[Any, str, Dict[str, Any], float, float, Dict[str, float], List[str], str]:
     """
-    Recupera un artefacto .joblib vigente (TTL 30m, crecimiento muestral <=15% y sin
+    Recupera un artefacto .joblib vigente (TTL 24h, crecimiento muestral <=15% y sin
     Concept Drift) o entrena uno nuevo archivando el campeón anterior en `ml_models_registry`.
     """
     now = utc_now_naive()
@@ -1599,7 +1600,7 @@ def run_mlops_maintenance_cycle(
     1. Sincronización incremental Lakehouse Medallón (SQL -> Bronce & Plata Parquet).
     2. Hidratación híbrida (Plata Parquet + SQL delta) de todas las series continuas activas.
     3. Auditoría ground-truth (`evaluate_past_forecasts_against_truth`).
-    4. Refresco de Feature Store en Capa Oro y reentrenamiento proactivo por TTL (30m),
+    4. Refresco de Feature Store en Capa Oro y reentrenamiento proactivo por TTL (24h),
        crecimiento de datos (>15%) o Concept Drift (>1.6x RMSE).
     """
     import time as _time

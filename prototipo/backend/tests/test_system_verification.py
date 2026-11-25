@@ -330,6 +330,7 @@ def test_fastapi_endpoints():
     mlops_json = r_mlops.json()
     assert mlops_json["policy"]["lakehouse_hybrid_enabled"] is True
     assert mlops_json["policy"]["concept_drift_rmse_ratio"] == 1.6
+    assert mlops_json["policy"]["cache_ttl_seconds"] == 86400
     print("[PASS] test_fastapi_endpoints")
 
 
