@@ -1702,10 +1702,20 @@ function WidgetPredictiveForecast({ widget, sensors, onEdit, onRemove }) {
     const histRange = horizonHours <= 6 ? '6h' : '24h';
     const histResample = horizonHours <= 6 ? '5m' : '15m';
     try {
-      const [fc, hist] = await Promise.all([
+      const [fc, rawHist] = await Promise.all([
         fetchPredictiveForecast(selectedSensor, selectedMetric, horizonHours, { force_retrain: forceRetrain }),
         fetchAnalyticsHistory(selectedSensor, selectedMetric, histRange, histResample)
       ]);
+      let hist = rawHist;
+      if (!hist?.points || hist.points.length === 0) {
+        let fallback = await fetchAnalyticsHistory(selectedSensor, selectedMetric, '30d', '15m');
+        if (!fallback?.points || fallback.points.length === 0) {
+          fallback = await fetchAnalyticsHistory(selectedSensor, selectedMetric, 'all', '15m');
+        }
+        if (fallback?.points && fallback.points.length > 0) {
+          hist = { ...fallback, points: fallback.points.slice(-24) };
+        }
+      }
       setForecast(fc);
       setHistoricalData(hist);
 

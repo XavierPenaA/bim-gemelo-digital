@@ -12,6 +12,7 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.image as mpimg
 from matplotlib.patches import FancyBboxPatch, Polygon, Circle, FancyArrowPatch
 
 ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -192,7 +193,7 @@ def build_fig2_ml_pipeline():
 
     draw_box(ax, 0.25, 3.12, 3.25, 1.98,
              "1. Cubos Regulares & Segmentos",
-             "Upsert continuo en telemetry_aggregates\nΔt = 15min (≤6h) ó 1h (>6h)\nLags agrupados por continuidad temporal\n(gap ≤ 2.5·Δt; cero saltos multi-día)\nArmónicos horarios solo si ≥6h únicas",
+             "Hidratación híbrida: Plata Parquet + SQL\nΔt = 15min (≤6h) ó 1h (>6h)\nLags agrupados por continuidad temporal\n(gap ≤ 2.5·Δt; cero saltos multi-día)\nArmónicos horarios solo si ≥6h únicas",
              fc=ICE, ec=NAVY, title_color=NAVY)
 
     draw_box(ax, 0.25, 0.72, 3.25, 1.95,
@@ -222,7 +223,7 @@ def build_fig2_ml_pipeline():
 
     draw_box(ax, 7.85, 0.72, 3.30, 1.98,
              "5. Lazo Prescriptivo & MLOps",
-             "Cotejo contra rule_automations (MQTT)\nVerificación Ground-Truth (live_mae)\n4 Detectores: RESIDUAL_ANOMALY,\nOUTLIER_SPIKE, TREND_DRIFT, CBM\nCaché .joblib v1.5 (TTL 30m)",
+             "Cotejo contra rule_automations (MQTT)\nVerificación Ground-Truth (live_mae)\n4 Detectores: RESIDUAL_ANOMALY,\nOUTLIER_SPIKE, TREND_DRIFT, CBM\nCaché .joblib v1.6 (TTL 24h · Drift 60m)",
              fc=SLATE_PALE, ec=ROYAL, title_color=ROYAL)
 
     draw_arrow(ax, 1.87, 2.67, 1.87, 3.12, "", color=ROYAL)
@@ -235,7 +236,7 @@ def build_fig2_ml_pipeline():
     draw_arrow(ax, 7.25, 1.38, 7.85, 3.45, "", color=NAVY)
     draw_arrow(ax, 9.50, 3.05, 9.50, 2.70, "IC 95%", color=NAVY)
 
-    ax.text(5.7, 0.24, "Nota: Cada artefacto entrenado versiona schema_version='1.5' en ml_models_registry (política Champion/Challenger).",
+    ax.text(5.7, 0.24, "Nota: Cada artefacto versiona schema_version='1.6' (TTL 24h, crecimiento >15% o auditoría Concept Drift cada 60m).",
             ha="center", va="center", fontsize=8.0, color=SLATE_500, style="italic")
 
     save_both(fig, "fig2_pipeline_ml_conformal")
@@ -267,7 +268,7 @@ def build_fig3_forecast_plot():
     ax1.plot(steps_t, y_prev_cycle, ":", color=SLATE_500, lw=1.6, marker="x", markersize=3.5,
              label="Comportamiento previo sin segmentación (ciclo límite)")
     ax1.plot(steps_t, y_pred, "-", color=NAVY, lw=2.3, marker="o", markersize=3.8,
-             label="Trayectoria estabilizada v1.5 (RidgeCV contiguo + inercia)")
+             label="Trayectoria estabilizada v1.6 (RidgeCV contiguo + inercia)")
 
     ax1.set_title("(a) Pronóstico térmico +6h (DHT11-AULA :: temperature)", fontsize=9.8, fontweight="bold", color=SLATE_900, pad=8)
     ax1.set_xlabel("Horizonte futuro (horas desde t₀)", fontsize=8.5, color=SLATE_700)
@@ -345,10 +346,34 @@ def build_fig4_benchmarks():
     save_both(fig, "fig4_compresion_bim_lakehouse")
 
 
+def build_fig5_platform_screenshots():
+    cap_dir = os.path.join(OUT_DIR, "capturas")
+    panels = [
+        (os.path.join(cap_dir, "cap1_monitor_3d.png"), "(a) Visor WebGL Open-BIM (.frag) a 105 FPS"),
+        (os.path.join(cap_dir, "cap2_analitica_predictiva.png"), "(b) Tablero Predictivo Conformal IC 95%"),
+        (os.path.join(cap_dir, "cap3_lakehouse_mlops.png"), "(c) Data Lakehouse Medallón y MLOps (24h / 60m)"),
+        (os.path.join(cap_dir, "cap4_activos_blir_qr.png"), "(d) Repositorio BLIR, Préstamos y Códigos QR"),
+    ]
+    fig, axes = plt.subplots(2, 2, figsize=(11.4, 7.1), facecolor="#FFFFFF",
+                             gridspec_kw={"wspace": 0.08, "hspace": 0.16})
+    for ax, (img_path, title) in zip(axes.flat, panels):
+        img = mpimg.imread(img_path)
+        ax.imshow(img)
+        ax.set_title(title, fontsize=8.4, fontweight="bold", color=NAVY, pad=6)
+        ax.set_xticks([])
+        ax.set_yticks([])
+        for sp in ax.spines.values():
+            sp.set_edgecolor(BORDER)
+            sp.set_linewidth(1.1)
+
+    save_both(fig, "fig5_capturas_plataforma_real")
+
+
 if __name__ == "__main__":
     build_brand_logo_png()
     build_fig1_architecture()
     build_fig2_ml_pipeline()
     build_fig3_forecast_plot()
     build_fig4_benchmarks()
+    build_fig5_platform_screenshots()
     print("\nALL MONOCHROMATIC BLUE FIGURES GENERATED CLEANLY.")

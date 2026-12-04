@@ -19,7 +19,7 @@
 
 \begin{document}
 
-\title{Metodolog\'ia Abierta para el Dise\~no e Implementaci\'on de Gemelos Digitales Predictivos en Edificaciones Universitarias: Caso de Estudio Open-BIM en la Universidad de Cuenca}
+\title{Metodolog\'ia Constructiva Abierta para el Dise\~no e Implementaci\'on de Aplicaciones Web de Gemelos Digitales Predictivos: Caso de Estudio Open-BIM en la Universidad de Cuenca}
 
 \author{
     \IEEEauthorblockN{Xavier Pe\~na, Ra\'ul Ortiz-Gaona, Priscila Cedillo}
@@ -31,43 +31,67 @@
 \maketitle
 
 \begin{abstract}
-La adopci\'on de Gemelos Digitales (GD) predictivos sobre edificaciones existentes suele carecer de una gu\'ia metodol\'ogica constructiva libre de licencias propietarias. Este art\'iculo propone una \textbf{metodolog\'ia de ingenier\'ia en seis fases}, estructurada bajo \textit{Design Science Research} (DSR) y alineada con el marco institucional de Ortiz-Gaona y Cedillo (2025), para transformar modelos \textit{Building Information Modeling} est\'aticos (\texttt{ISO 16739-1}) en gemelos ciber-f\'isicos de Nivel~4. Cada fase define entradas formales, reglas de dise\~no y artefactos verificables: (1) auditor\'ia sem\'antica IFC y fragmentaci\'on binaria WebGL (\texttt{.frag}); (2) trazabilidad bidireccional campo-modelo mediante c\'odigos QR vinculados al \texttt{GlobalId}; (3) ingesta can\'onica multi-m\'etrica con inferencia individual de unidades; (4) persistencia pol\'iglota SQLite~WAL / PostgreSQL~16 y Data Lakehouse Medall\'on incremental en Apache Parquet; (5) modelado predictivo adaptativo (\texttt{Cold-Start}, \texttt{RidgeCV}, \texttt{XGBoost}) con interpolaci\'on clim\'atica sub-horaria en UTC, retardos restringidos por segmentos contiguos y calibraci\'on por \textit{Conformal Prediction}; y (6) lazo prescriptivo cerrado con auditor\'ia \textit{ground-truth}. La metodolog\'ia se valida mediante un \textbf{caso de estudio} en la Facultad de Arquitectura y Urbanismo de la Universidad de Cuenca, comprimiendo el modelo de 102.2~MB a 18.4~MB (-82.0\%), reduciendo la huella hist\'orica en un 95.6\% (0.406~MB en Parquet Bronce frente a 9.14~MB en SQLite) y estabilizando pron\'osticos con latencia cacheada de $\sim$105--125~ms.
+Construir una aplicaci\'on web operativa de Gemelo Digital (GD) sobre edificaciones existentes suele fracasar por la ausencia de una gu\'ia de ingenier\'ia de software reproducible libre de licencias propietarias. Este art\'iculo presenta una \textbf{metodolog\'ia constructiva abierta en seis fases}, fundamentada en \textit{Design Science Research} (DSR), especificada bajo \textit{Spec-Driven Development} (\texttt{IEEE Std 1016-2009}) y alineada con el marco institucional de Ortiz-Gaona y Cedillo (2025), para dise\~nar y desarrollar aplicaciones web de Gemelos Digitales predictivos sobre est\'andares Open-BIM (\texttt{ISO 16739-1}). Se formalizan cinco Decisiones Arquitect\'onicas de Dise\~no (ADR-1 a ADR-5) que justifican: (1) compilaci\'on geom\'etrica \textit{non-blocking} \texttt{.ifc} $\rightarrow$ \texttt{.frag} en WebGL; (2) trazabilidad ciber-f\'isica mediante c\'odigos QR vinculados al \texttt{GlobalId} (BLIR); (3) ingesta can\'onica multi-m\'etrica con inferencia individual de unidades; (4) persistencia pol\'iglota \texttt{SQLite WAL/PostgreSQL 16} acoplada a un \textit{Data Lakehouse Medall\'on} en Apache Parquet; y (5) modelado predictivo adaptativo (\texttt{Cold-Start}, \texttt{RidgeCV}, \texttt{XGBoost}) con \textit{Conformal Prediction} al 95\% y un lazo MLOps de doble velocidad (reentreno rutinario cada 24~h y auditor\'ia de \textit{Concept Drift} cada 60~min). La metodolog\'ia se valida construyendo e instrumentando la plataforma web abierta para la Facultad de Arquitectura y Urbanismo de la Universidad de Cuenca, comprimiendo el edificio de 102.2~MB a 18.4~MB (-82.0\%), reduciendo la huella hist\'orica en un 95.6\% (0.406~MB en Parquet Bronce frente a 9.14~MB en SQLite) y sirviendo inferencias en $\sim$105--125~ms con interfaz unificada 3D, anal\'itica e inventario QR.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Metodolog\'ia Open-BIM, Gemelo Digital, Design Science Research, Data Lakehouse, Conformal Prediction, Trazabilidad QR, Caso de Estudio Universitario.
+Arquitectura de Software, Aplicaci\'on Web Open-BIM, Gemelo Digital, Design Science Research, Spec-Driven Development, Data Lakehouse, Conformal Prediction.
 \end{IEEEkeywords}
 
 \section{Introducci\'on}
-Las instituciones de educaci\'on superior gestionan complejos edilicios heterog\'eneos cuya operaci\'on y mantenimiento (O\&M) depende con frecuencia de inventarios aislados y planos est\'aticos~\cite{lu2020, boje2020}. Aunque el est\'andar abierto ISO~16739-1:2024 (IFC)~\cite{iso16739} formaliza la representaci\'on geom\'etrica y sem\'antica de una edificaci\'on, un archivo BIM no capta la din\'amica operativa ni anticipa fallos sin instrumentaci\'on ciber-f\'isica~\cite{grieves2017, sepasgozar2021, deng2021}.
+Las instituciones de educaci\'on superior gestionan infraestructuras acad\'emicas heterog\'eneas cuya operaci\'on y mantenimiento (O\&M) concentra entre el 70\% y el 80\% del costo total del ciclo de vida, pero sigue apoy\'andose en inventarios desconectados y planos est\'aticos~\cite{lu2020, boje2020}. Aunque el est\'andar abierto ISO~16739-1:2024 (IFC)~\cite{iso16739} modela la geometr\'ia y jerarqu\'ia espacial del edificio, un repositorio BIM pasivo no captura variables ambientales en vivo ni anticipa fallos operativos~\cite{grieves2017, sepasgozar2021, deng2021}.
 
-En la pr\'actica, quienes buscan construir un Gemelo Digital abierto enfrentan la ausencia de un procedimiento reproducible que resuelva cuatro problemas acoplados: (1) saturaci\'on de memoria en navegadores al parsear archivos STEP $>100$~MB~\cite{tang2019}; (2) degradaci\'on de bases transaccionales al mezclar telemetr\'ia continua, estados booleanos y unidades heterog\'eneas~\cite{huang2023}; (3) inestabilidad y oscilaci\'on en modelos predictivos alimentados con datos intermitentes, clima por escalones horarios y cotas sin calibraci\'on~\cite{dewilde2023, hosamo2023}; y (4) desconexi\'on entre los activos f\'isicos en aula y su entidad virtual 3D.
+Una revisi\'on sistem\'atica previa conducida sobre 65 estudios indexados (2019--2025) evidenci\'o que m\'as del 70\% de la literatura corresponde a revisiones conceptuales o marcos taxon\'omicos, existiendo escasez de gu\'ias de ingenier\'ia orientadas al ``c\'omo construir'' una aplicaci\'on web completa de Gemelo Digital sin bloqueo tecnol\'ogico (\textit{vendor lock-in}). En la pr\'actica, los desarrolladores enfrentan cinco obst\'aculos acoplados: (1) saturaci\'on de memoria en navegadores al parsear archivos STEP $>100$~MB~\cite{tang2019}; (2) desacoplamiento entre la gesti\'on f\'isica de bienes en aulas y sus entidades virtuales 3D; (3) mezcla de telemetr\'ia continua, banderas booleanas y unidades incompatibles~\cite{huang2023}; (4) inestabilidad y ciclos l\'imite en pron\'osticos entrenados con capturas intermitentes y clima escalonado~\cite{dewilde2023, hosamo2023}; y (5) ausencia de contratos formales de datos entre capas web, base operacional y aprendizaje autom\'atico.
 
-Siguiendo la ciencia del dise\~no (\textit{Design Science Research}, DSR) de Hevner et al.~\cite{hevner2004} y Peffers et al.~\cite{peffers2007}, y partiendo del marco conceptual de Ortiz-Gaona y Cedillo~\cite{ortiz2025}, este trabajo presenta: (i) una \textbf{metodolog\'ia constructiva de seis fases} orientada al ``c\'omo hacer'' t\'ecnico de un Gemelo Digital Open-BIM; y (ii) su \textbf{validaci\'on aplicada mediante un caso de estudio} en la Facultad de Arquitectura y Urbanismo de la Universidad de Cuenca.
+Siguiendo la ciencia del dise\~no (\textit{Design Science Research}, DSR) de Hevner et al.~\cite{hevner2004} y Peffers et al.~\cite{peffers2007}, y tomando como base el marco institucional de Ortiz-Gaona y Cedillo~\cite{ortiz2025}, este trabajo aporta: (i) una \textbf{metodolog\'ia constructiva en seis fases con cinco ADRs justificados} para construir aplicaciones web de Gemelos Digitales Open-BIM; y (ii) su \textbf{validaci\'on mediante un prototipo web completo y reproducible} en la Facultad de Arquitectura y Urbanismo de la Universidad de Cuenca.
 
-\section{Marco Te\'orico y Trabajos Relacionados}
-Grieves y Vickers~\cite{grieves2017} definieron el enlace bidireccional del Gemelo Digital. Sepasgozar~\cite{sepasgozar2021} y Deng et al.~\cite{deng2021} delimitan la transici\'on desde modelos est\'aticos hacia gemelos aut\'onomos, mientras Huang et al.~\cite{huang2023} revisan la fusi\'on BIM-IoT. Normas como ISO~19650-1~\cite{iso19650} e ISO~23247-1~\cite{iso23247} establecen principios organizacionales y arquitecturas de referencia, sin descender al detalle algor\'itmico de persistencia y aprendizaje autom\'atico sobre capturas reales ruidosas.
+\section{Estado del Arte y Brecha Constructiva}
+Grieves y Vickers~\cite{grieves2017} y Tao et al.~\cite{tao2019} formalizaron la arquitectura ciber-f\'isica del Gemelo Digital, mientras Sepasgozar~\cite{sepasgozar2021} y Deng et al.~\cite{deng2021} delimitan la evoluci\'on desde la sombra digital unidireccional hacia el gemelo predictivo autónomo. En la fusi\'on BIM--IoT, Tang et al.~\cite{tang2019} y Huang et al.~\cite{huang2023} identifican la brecha de interoperabilidad entre esquemas IFC est\'aticos y flujos temporales de sensores; sin embargo, est\'andares como ISO~19650-1~\cite{iso19650} e ISO~23247-1~\cite{iso23247} describen marcos organizacionales sin precisar patrones concretos de dise\~no web, persistencia ni calibraci\'on de modelos.
 
-En el plano tecnol\'ogico abierto, That Open Engine~\cite{thatopen2024} transpila archivos STEP a buffers binarios fragmentados (\texttt{.frag}) compatibles con renderizado instanciado WebGL, y Armbrust et al.~\cite{armbrust2021} proponen el patr\'on \textit{Data Lakehouse} sobre Apache Parquet para unificar datos hist\'oricos y \textit{Feature Stores}. Para la anal\'itica edilicia, de Wilde~\cite{dewilde2023} y Hosamo et al.~\cite{hosamo2023} destacan modelos supervisados asistidos por clima ex\'ogeno, donde \texttt{XGBoost}~\cite{chen2016xgboost}, \texttt{RidgeCV}~\cite{hoerl1970ridge} y \textit{Conformal Prediction}~\cite{angelopoulos2023} permiten adaptar la complejidad al tama\~no muestral con intervalos cuant\'ilicos libres de supuestos gaussianos.
+En implementaciones aplicadas destacan cinco referentes. Lu et al.~\cite{lu2020} demostraron la gesti\'on de campus en West Cambridge, aunque apoyada en infraestructura acoplada y sin canal abierto de fragmentaci\'on geom\'etrica \texttt{.frag}. Boje et al.~\cite{boje2020} formularon lineamientos sem\'anticos centrados en construcci\'on sin artefacto web operativo de inventarios QR. Hosamo et al.~\cite{hosamo2023} integraron detecci\'on autom\'atica de fallos y predicci\'on t\'ermica en edificios noruegos mediante herramientas especializadas, mientras Ma, Flanigan y Berg\'es~\cite{ma2024} propusieron una hoja de ruta estandarizada de mantenimiento predictivo sin descender a patrones de cach\'e columnar o \textit{Conformal Prediction}. En el ecosistema de software abierto, \textit{OpenTwins} de Robles, Mart\'in y D\'iaz~\cite{robles2023} orquesta Apache Kafka, Eclipse Ditto e InfluxDB con visualizaci\'on Unity/Grafana, pero no aborda el est\'andar constructivo IFC~\cite{iso16739}, la compresi\'on WebGL de mallas arquitect\'onicas ni la calibraci\'on conformal adaptada a series intermitentes.
 
-\section{Metodolog\'ia Propuesta en Seis Fases}
-La metodolog\'ia prescribe seis fases constructivas distribuidas en una arquitectura pol\'iglota de cuatro capas (Fig.~\ref{fig:metodologia}), detalladas con sus reglas t\'ecnicas y artefactos verificables en la Tabla~\ref{tab:metodologia}.
+Frente a plataformas comerciales (Autodesk Tandem/APS, Azure Digital Twins o AWS IoT TwinMaker) que imponen costos recurrentes y dependencia de nube, las tecnolog\'ias abiertas That Open Engine (\texttt{.frag})~\cite{thatopen2024}, Data Lakehouse sobre Apache Parquet~\cite{armbrust2021}, \texttt{XGBoost}~\cite{chen2016xgboost}/\texttt{RidgeCV}~\cite{hoerl1970ridge}, \textit{Conformal Prediction}~\cite{angelopoulos2023} y la especificaci\'on \texttt{IEEE Std 1016-2009}~\cite{ieee1016} permiten ensamblar una aplicaci\'on web \textit{on-premise} verificable. La Tabla~\ref{tab:sota} sintetiza c\'omo la metodolog\'ia propuesta cierra las brechas identificadas respecto al estado del arte.
+
+\begin{table*}[!t]
+\caption{Comparativa de enfoques del estado del arte para construir aplicaciones de Gemelo Digital en edificaciones.}
+\label{tab:sota}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Trabajo / Enfoque} & \textbf{Tipo de Aporte} & \textbf{Open-BIM WebGL} & \textbf{Trazabilidad} & \textbf{Lakehouse} & \textbf{ML Conformal +} & \textbf{Control MQTT} & \textbf{100\% Open-Source} \\
+ & & \textbf{(\texttt{.frag} / IFC)} & \textbf{BLIR-QR (\texttt{GlobalId})} & \textbf{Parquet + OLTP} & \textbf{\textit{Concept Drift}} & \textbf{Bidireccional} & \textbf{/ \textit{On-Premise}} \\
+\midrule
+Lu et al. (2020)~\cite{lu2020} & Caso Campus & Parcial (IFC/3D) & -- & -- & -- & Parcial & Parcial \\
+Boje et al. (2020)~\cite{boje2020} & Marco Sem\'antico & -- & -- & -- & -- & -- & Te\'orico \\
+Hosamo et al. (2023)~\cite{hosamo2023} & FDD + Confort ML & Parcial (BIM) & -- & -- & ML sin Conformal & -- & Parcial \\
+OpenTwins (Robles et al., 2023)~\cite{robles2023} & Framework 3D-IoT-AI & -- (Unity/glTF) & -- & InfluxDB & ML sin Conformal & \checkmark (Ditto) & \checkmark \\
+Ma, Flanigan y Berg\'es (2024)~\cite{ma2024} & Roadmap PdM & Conceptual & -- & -- & Conceptual & Conceptual & N/A \\
+Cloud Propietario (APS/ADT/TwinMaker) & PaaS Comercial & SVF2 / glTF & Parcial & Cloud Propietario & MLOps externo & \checkmark & -- (Vendor lock-in) \\
+\textbf{Esta Propuesta (UCuenca)} & \textbf{Metodolog\'ia + App Web} & \textbf{\checkmark (\texttt{.frag} WebGL)} & \textbf{\checkmark (QR + Time-Travel)} & \textbf{\checkmark (Bronce/Plata/Oro)} & \textbf{\checkmark (IC 95\% + Drift)} & \textbf{\checkmark (MQTT/WS)} & \textbf{\checkmark (Docker / Apache-MIT)} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\section{Metodolog\'ia Constructiva y Decisiones de Dise\~no}
+La metodolog\'ia prescribe seis fases constructivas distribuidas en una arquitectura web pol\'iglota de cuatro capas (Fig.~\ref{fig:metodologia}), resumidas con sus reglas de ingenier\'ia y artefactos verificables en la Tabla~\ref{tab:metodologia}.
 
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=0.92\textwidth]{docs/figuras/fig1_metodologia_arquitectura.pdf}
-\caption{Arquitectura de referencia en cuatro capas y trazabilidad de las seis fases metodol\'ogicas (F1--F6).}
+\caption{Arquitectura de referencia en cuatro capas de la aplicaci\'on web y trazabilidad de las seis fases metodol\'ogicas (F1--F6).}
 \label{fig:metodologia}
 \end{figure*}
 
 \begin{table}[!ht]
-\caption{Definici\'on operativa de la metodolog\'ia en seis fases.}
+\caption{Definici\'on operativa de la metodolog\'ia constructiva en seis fases.}
 \label{tab:metodologia}
 \centering
 \resizebox{\columnwidth}{!}{%
 \begin{tabular}{lp{3.4cm}p{3.6cm}}
 \toprule
-\textbf{Fase} & \textbf{Regla T\'ecnica Principal} & \textbf{Artefacto Verificable} \\
+\textbf{Fase} & \textbf{Regla Constructiva de Software} & \textbf{Artefacto Verificable} \\
 \midrule
 F1. Open-BIM WebGL & Extracci\'on jer\'arquica (\texttt{IfcSpace}) y transpilaci\'on \textit{non-blocking} a \texttt{.frag}. & \'Arbol espacial JSON y binario \texttt{.frag} instanciado. \\
 F2. Trazabilidad QR & Enlace activo/sensor al \texttt{GlobalId} y planillas QR (\texttt{?asset=GUID}). & Cat\'alogo \texttt{bim\_assets} + reversi\'on \textit{Time-Travel}. \\
@@ -80,8 +104,18 @@ F6. Lazo MLOps y Prescriptivo & Auditor\'ia cada 60~min (\textit{TTL 24~h}, $+15
 }
 \end{table}
 
-\subsection{Protocolo Matem\'atico de la Fase 5 (Anti-Oscilaci\'on y Calibraci\'on)}
-Para prevenir inestabilidades recurrentes al modelar telemetr\'ia edilicia real, la Fase~5 impone tres reglas obligatorias resumidas en el flujo de la Fig.~\ref{fig:ml_pipeline}:
+\subsection{Decisiones Arquitect\'onicas de Dise\~no (ADR-1 a ADR-5)}
+Para guiar a equipos de ingenier\'ia en la construcci\'on pr\'actica de la aplicaci\'on web, cada subsistema responde a una decisi\'on arquitect\'onica justificada frente a sus alternativas:
+\begin{itemize}
+    \item \textbf{ADR-1 (Transpilaci\'on WebGL \texttt{.frag} en hilo separado):} En lugar de parsear STEP en el cliente (colapso de RAM) o convertir a \texttt{glTF} perdiendo metadatos constructivos, el backend ejecuta \texttt{@thatopen/fragments} en \texttt{asyncio.to\_thread()}, conservando el \texttt{GlobalId} IFC sin bloquear WebSockets.
+    \item \textbf{ADR-2 (Ingesta can\'onica e inferencia de unidades por m\'etrica):} Las tramas IoT heterog\'eneas (MQTT, REST, ThingsBoard) mezclan magnitudes y banderas binarias; el normalizador separa series num\'ericas de estados booleanos (\texttt{*\_status}) e infiere unidades por variable (\texttt{metrics\_detail}), impidiendo gr\'aficas mezcladas en los tableros BI.
+    \item \textbf{ADR-3 (Persistencia pol\'iglota OLTP + Data Lakehouse Medall\'on):} Para evitar bloqueos por concurrencia en SQLite y lecturas lentas multi-mes, se emplea modo \texttt{WAL}/PostgreSQL~16 para el estado operacional y Apache Parquet Snappy~\cite{armbrust2021} para anal\'itica columnar (Bronce por \textit{watermark} e historial Plata curado por \textit{upsert}).
+    \item \textbf{ADR-4 (ML adaptativo + MLOps de doble velocidad 24~h / 60~min):} Reentrenar un modelo en cada petici\'on o cada pocos minutos provoca \textit{model thrashing} y satura CPU al escalar a decenas de sensores; fijar reentreno rutinario cada 24~h (ciclo diurno de 96 cubos de 15~min) y una auditor\'ia liviana cada 60~min que solo dispara reentrenamiento anticipado ante crecimiento $>15\%$ o \textit{Concept Drift}~\cite{gama2014} equilibra precisi\'on y sostenibilidad computacional.
+    \item \textbf{ADR-5 (Contratos SDD y trazabilidad f\'isica BLIR-QR):} La implementaci\'on completa se rige por contratos Pydantic/OpenAPI bajo \texttt{IEEE Std 1016-2009}~\cite{ieee1016} y verificaci\'on automatizada, conectando cada elemento f\'isico en aula mediante rutas profundas \texttt{?asset=<GlobalId>} con historial reversible de traslados.
+\end{itemize}
+
+\subsection{Protocolo Matem\'atico de las Fases 5 y 6 (Anti-Oscilaci\'on y Calibraci\'on)}
+Para prevenir inestabilidades recurrentes al modelar telemetr\'ia edilicia real en la aplicaci\'on web, la Fase~5 impone tres reglas obligatorias resumidas en el flujo de la Fig.~\ref{fig:ml_pipeline}:
 
 \begin{figure*}[!t]
 \centering
@@ -97,21 +131,28 @@ Para prevenir inestabilidades recurrentes al modelar telemetr\'ia edilicia real,
 \begin{equation}
 \mathcal{M}(N) =
 \begin{cases}
-\text{XGBoost regularizado} + \text{TimeSeriesSplit}, & N \ge 64 \\
-\text{StandardScaler} + \text{RidgeCV walk-forward}, & 6 \le N < 64 \\
-\text{L\'inea Base Estacional Anclada a } t_0, & N < 6
+\text{XGBoost reg.} + \text{TS-Split}, & N \ge 64 \\
+\text{Scaler} + \text{RidgeCV walk-fwd}, & 6 \le N < 64 \\
+\text{Baseline Estacional } (t_0), & N < 6
 \end{cases}
 \end{equation}
 Durante la proyecci\'on recursiva en dominios con inercia (\texttt{THERMAL\_COMFORT}, \texttt{OCCUPANCY\_IAQ}), se aplica filtrado de primer orden y amortiguamiento de velocidad ($0.55$) con restricci\'on f\'isica de dominio. El cuantil conformal al 95\% $q_{0.95}$~\cite{angelopoulos2023} sobre residuos fuera de muestra se propaga al paso $h$ como:
 \begin{equation}
 \text{IC}_{95\%}(t+h) = \hat{y}(t+h) \pm q_{0.95}\sqrt{\sum_{k=0}^{h-1} \rho^{2k}}, \quad \rho = 0.75
 \end{equation}
-Asimismo, la fase de entrenamiento consume de forma h\'ibrida el hist\'orico columnar en Capa Plata Apache Parquet fusionado con el delta caliente OLTP, gobernado por un \textit{scheduler} de doble velocidad (sincronizaci\'on y auditor\'ia cada 60~min) que reentrena ante expiraci\'on TTL diaria (24~h), crecimiento muestral $>15\%$ o \textit{Concept Drift} supervisado ($\text{RMSE}_{\text{vivo}} > 1.6\times\text{RMSE}_{\text{CV}}$ sobre $\ge 4$ evaluaciones \textit{ground-truth} recientes)~\cite{gama2014}.
+Asimismo, la fase de entrenamiento consume de forma h\'ibrida el hist\'orico columnar en Capa Plata Apache Parquet fusionado con el delta caliente OLTP, gobernado por el \textit{scheduler} de doble velocidad (auditor\'ia cada 60~min y TTL diario de 24~h) que reentrena ante crecimiento muestral $>15\%$ o \textit{Concept Drift} supervisado ($\text{RMSE}_{\text{vivo}} > 1.6\times\text{RMSE}_{\text{CV}}$ sobre $\ge 4$ evaluaciones \textit{ground-truth} recientes)~\cite{gama2014}.
 
 \section{Caso de Estudio: Facultad de Arquitectura — Universidad de Cuenca}
-Siguiendo los lineamientos de Runeson y H\"ost~\cite{runeson2009} y Piattini et al.~\cite{piattini2014}, la metodolog\'ia se instanci\'o en el edificio principal de la Facultad de Arquitectura y Urbanismo (Cuenca, Ecuador, \texttt{UTC-5}) con Python~3.12 (FastAPI, SQLAlchemy, PyArrow, Scikit-Learn, XGBoost), React~19, That Open Engine y despliegue reproducible mediante Docker Compose (PostgreSQL~16 + EMQX).
+Siguiendo los lineamientos de Runeson y H\"ost~\cite{runeson2009} y Piattini et al.~\cite{piattini2014}, la metodolog\'ia se instanci\'o construyendo una aplicaci\'on web operacional para el edificio principal de la Facultad de Arquitectura y Urbanismo (Cuenca, Ecuador, \texttt{UTC-5}) sobre Python~3.12 (FastAPI, SQLAlchemy, PyArrow, Scikit-Learn, XGBoost), React~19 y That Open Engine. La Fig.~\ref{fig:plataforma} muestra los cuatro m\'odulos principales capturados en operaci\'on real sobre el navegador.
 
-Se instrumentaron la estaci\'on multiparam\'etrica de aula \texttt{DHT11-AULA} (\texttt{temperature}, \texttt{humidity}, \texttt{occupancy}, \texttt{co2}, \texttt{lux}, \texttt{open\_pct} y actuadores MQTT), el inversor fotovoltaico \texttt{GROWATT-FACULTAD} y la bomba \texttt{PUMP-01}. La Tabla~\ref{tab:resultados} y las Figs.~\ref{fig:pronostico} y~\ref{fig:benchmarks} presentan los resultados verificados tras sanear `46,385` lecturas activas en \texttt{bim\_iot.db}.
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.96\textwidth]{docs/figuras/fig5_capturas_plataforma_real.pdf}
+\caption{Capturas reales de la aplicaci\'on web construida para la Facultad de Arquitectura: (a) visor WebGL \texttt{.frag} a 105~FPS; (b) tablero predictivo conformal con serie observada y proyecci\'on \texttt{RidgeCV}; (c) consola Data Lakehouse Medall\'on y pol\'itica MLOps \texttt{24h/60m}; y (d) inventario BLIR con pr\'estamos y c\'odigos QR.}
+\label{fig:plataforma}
+\end{figure*}
+
+Se instrumentaron la estaci\'on multiparam\'etrica de aula \texttt{DHT11-AULA} (\texttt{temperature}, \texttt{humidity}, \texttt{occupancy}, \texttt{co2}, \texttt{lux}, \texttt{open\_pct} y actuadores MQTT), el inversor fotovoltaico \texttt{GROWATT-FACULTAD} y la bomba \texttt{PUMP-01}. La Tabla~\ref{tab:resultados} y las Figs.~\ref{fig:pronostico} y~\ref{fig:benchmarks} presentan los resultados verificados tras sanear 46,385 lecturas activas iniciales en \texttt{bim\_iot.db}.
 
 \begin{figure*}[!t]
 \centering
@@ -149,16 +190,19 @@ F5--F6. Escalamiento & \texttt{XGBoost} ($72$ cubos) + \texttt{.joblib} & Latenc
 }
 \end{table}
 
+\subsection{Reproducibilidad, Despliegue Contenerizado y Artefacto Abierto}
+Para garantizar la replicabilidad constructiva en otras edificaciones universitarias, la plataforma completa se distribuye como artefacto abierto en \url{https://github.com/XavierPenaA/bim-gemelo-digital}, acompa\~nada de: (1) orquestaci\'on \texttt{docker-compose.yml} con PostgreSQL~16, broker privado EMQX~5.8, backend FastAPI y compilador Node.js de fragmentos; (2) Especificaci\'on de Dise\~no de Software (\texttt{IEEE Std 1016-2009}); y (3) la suite automatizada \texttt{test\_system\_verification.py}, que verifica en cuatro grupos deterministas los \texttt{PRAGMA WAL}, la interpolaci\'on UTC, la hidrataci\'on h\'ibrida Plata Parquet + SQL tras podas OLTP, el reentreno por \textit{Concept Drift} y los endpoints REST.
+
 \section{Discusi\'on y Amenazas a la Validez}
-La separaci\'on metodol\'ogica en seis fases permite replicar la plataforma en cualquier campus sin licencias comerciales, evitando el colapso de memoria del navegador y la mezcla de escalas en tableros BI. Como amenazas a la validez del caso de estudio piloto se reconocen: (1) el historial f\'isico acumulado en campo corresponde a sesiones intermitentes ($N=12\text{--}16$ cubos contiguos), quedando pendiente la captura continua multi-mes para validar cobertura conformal emp\'irica (PICP/MPIW) y estudios de ablaci\'on completos; (2) resta ejecutar la evaluaci\'on de usabilidad SUS/TAM con personal t\'ecnico~\cite{runeson2009, piattini2014}; y (3) activar autenticaci\'on institucional JWT/SSO sobre el esquema \texttt{users} ya modelado.
+La separaci\'on metodol\'ogica en seis fases y cinco ADRs expl\'icitos permite ensamblar aplicaciones web de Gemelos Digitales sobre cualquier archivo \texttt{.ifc} sin licencias comerciales, evitando el colapso de memoria del navegador y la mezcla de escalas en tableros BI. Como amenazas a la validez del estudio piloto se reconocen: (1) el historial f\'isico acumulado en campo corresponde a sesiones intermitentes ($N=12\text{--}16$ cubos contiguos), quedando pendiente la captura continua multi-mes para validar cobertura conformal emp\'irica (PICP/MPIW) y estudios de ablaci\'on completos; (2) resta ejecutar la evaluaci\'on de usabilidad SUS/TAM con personal t\'ecnico~\cite{runeson2009, piattini2014}; y (3) activar autenticaci\'on institucional JWT/SSO sobre el esquema \texttt{users} ya modelado.
 
 \section{Conclusiones}
-Se propuso una metodolog\'ia constructiva abierta en seis fases para implementar Gemelos Digitales Open-BIM predictivos, validada satisfactoriamente en el caso de estudio de la Facultad de Arquitectura de la Universidad de Cuenca. Las mejoras en interpolaci\'on clim\'atica, retardos por segmentos contiguos, regularizaci\'on adaptativa y generaci\'on multi-m\'etrica de tableros consolidan una base reproducible tanto para investigaci\'on emp\'irica longitudinal como para adopci\'on operativa universitaria.
+Se formul\'o y verific\'o una metodolog\'ia constructiva abierta en seis fases para dise\~nar e implementar aplicaciones web de Gemelos Digitales predictivos, validada en la Facultad de Arquitectura de la Universidad de Cuenca. Las decisiones de fragmentaci\'on \texttt{.frag}, ingesta can\'onica multi-m\'etrica, Lakehouse Medall\'on en Parquet, calibraci\'on conformal anti-oscilaci\'on y MLOps de doble velocidad conforman una referencia reproducible tanto para la ingenier\'ia pr\'actica de campus inteligentes como para futuras evaluaciones emp\'iricas longitudinales.
 
 \section*{Declaraci\'on de Uso de IA Generativa}
-Durante el desarrollo del software bajo la metodolog\'ia \textit{Spec-Driven Development} (SDD, IEEE~Std~1016-2009) y la preparaci\'on editorial de este manuscrito, los autores utilizaron asistencia de modelos de lenguaje acotada a contratos formales de datos y verificaci\'on automatizada. Todas las decisiones arquitect\'onicas, la formulaci\'on matem\'atica del motor conformal, la evaluaci\'on experimental y las afirmaciones cient\'ificas fueron dise\~nadas y validadas \'integramente por los autores humanos.
+Durante el desarrollo del software bajo la metodolog\'ia \textit{Spec-Driven Development} (SDD, IEEE~Std~1016-2009) y la preparaci\'on editorial de este manuscrito, los autores emplearon asistencia de modelos de lenguaje acotada a contratos formales de datos y verificaci\'on automatizada. Todas las decisiones arquitect\'onicas, los ADRs, la formulaci\'on matem\'atica del motor conformal, la evaluaci\'on experimental y las afirmaciones cient\'ificas fueron dise\~nadas y validadas \'integramente por los autores humanos.
 
-\begin{thebibliography}{24}
+\begin{thebibliography}{28}
 \bibitem{lu2020} Q.~Lu et al., ``Digital Twin-driven smart campus management: A case study of West Cambridge campus,'' \emph{IEEE Access}, vol.~8, pp. 151828--151841, 2020.
 \bibitem{boje2020} C.~Boje, A.~Guerriero, S.~Kubicki, y Y.~Rezgui, ``Towards a semantic Construction Digital Twin: Directions for future research,'' \emph{Automation in Construction}, vol.~114, p. 103179, 2020.
 \bibitem{iso16739} \emph{ISO 16739-1:2024: Industry Foundation Classes (IFC) --- Part 1: Data schema}, ISO, Ginebra, 2024.
@@ -183,6 +227,10 @@ Durante el desarrollo del software bajo la metodolog\'ia \textit{Spec-Driven Dev
 \bibitem{piattini2014} M.~Piattini, F.~Garc\'ia, M.~Genero, y F.~Ruiz, \emph{M\'etodos de Investigaci\'on en Ingenier\'ia del Software}, Editorial Ra-Ma, Madrid, 2014.
 \bibitem{openmeteo} P.~Zippenfenig, ``Open-Meteo.com Weather API,'' Zenodo, 2023. Disponible: \url{https://open-meteo.com}.
 \bibitem{gama2014} J.~Gama, I.~\v{Z}liobait\.{e}, A.~Bifet, M.~Pechenizkiy, y A.~Bouchachia, ``A survey on concept drift adaptation,'' \emph{ACM Computing Surveys}, vol.~46, no.~4, art.~44, pp. 1--37, 2014.
+\bibitem{tao2019} F.~Tao, H.~Zhang, A.~Liu, y A.~Y.~C. Nee, ``Digital Twin in Industry: State-of-the-Art,'' \emph{IEEE Transactions on Industrial Informatics}, vol.~15, no.~4, pp. 2405--2415, abr. 2019.
+\bibitem{robles2023} J.~Robles, C.~Mart\'in, y M.~D\'iaz, ``OpenTwins: An open-source framework for the development of next-gen compositional digital twins,'' \emph{Computers in Industry}, vol.~152, p. 104007, 2023.
+\bibitem{ma2024} S.~Ma, K.~A. Flanigan, y M.~Berg\'es, ``State-of-the-art review and synthesis: A requirement-based roadmap for standardized predictive maintenance automation using digital twin technologies,'' \emph{Advanced Engineering Informatics}, vol.~62, p. 102800, 2024.
+\bibitem{ieee1016} \emph{IEEE Std 1016-2009: IEEE Standard for Information Technology---Systems Design---Software Design Descriptions}, IEEE Computer Society, 2009.
 \end{thebibliography}
 
 \end{document}

@@ -7,16 +7,19 @@ import {
 } from 'lucide-react';
 import {
   fetchDataLakeSummary, syncDataLake, fetchAnalyticsModels,
-  backfillTelemetryAggregates, fetchPredictiveForecast, fetchAnalyticsSensors
+  backfillTelemetryAggregates, fetchPredictiveForecast, fetchAnalyticsSensors,
+  fetchMlopsStatus, runMlopsCycle
 } from '../services/api';
 
 export default function DataLakehouseView() {
   const [lakeSummary, setLakeSummary] = useState(null);
+  const [mlopsStatus, setMlopsStatus] = useState(null);
   const [models, setModels] = useState([]);
   const [sensors, setSensors] = useState([]);
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const [backfilling, setBackfilling] = useState(false);
+  const [runningCycle, setRunningCycle] = useState(false);
   const [notification, setNotification] = useState(null);
 
   // Playground de prueba de pronósticos en vivo
@@ -34,14 +37,16 @@ export default function DataLakehouseView() {
   const loadAllData = async () => {
     setLoading(true);
     try {
-      const [lake, mlModels, sensorList] = await Promise.all([
+      const [lake, mlModels, sensorList, mlops] = await Promise.all([
         fetchDataLakeSummary().catch(() => null),
         fetchAnalyticsModels().catch(() => []),
-        fetchAnalyticsSensors().catch(() => [])
+        fetchAnalyticsSensors().catch(() => []),
+        fetchMlopsStatus().catch(() => null)
       ]);
       setLakeSummary(lake);
       setModels(mlModels || []);
       setSensors(sensorList || []);
+      setMlopsStatus(mlops);
       if (sensorList && sensorList.length > 0 && !testSensor) {
         setTestSensor(sensorList[0].sensor_code);
         setTestMetric(sensorList[0].metrics?.[0] || 'temperature');
@@ -94,6 +99,27 @@ export default function DataLakehouseView() {
       });
     } finally {
       setBackfilling(false);
+    }
+  };
+
+  const handleRunMlopsCycle = async () => {
+    setRunningCycle(true);
+    try {
+      const res = await runMlopsCycle(testCadence, false);
+      setNotification({
+        type: 'success',
+        title: 'Ciclo MLOps + Drift Completado',
+        message: `Evaluados ${res.pairs_evaluated ?? 0} pares sensor/métrica, reentrenados ${res.retrained_count ?? 0} modelos (${res.cycle_duration_seconds ?? 0} s).`
+      });
+      await loadAllData();
+    } catch (err) {
+      setNotification({
+        type: 'error',
+        title: 'Error en Ciclo MLOps',
+        message: err.message
+      });
+    } finally {
+      setRunningCycle(false);
     }
   };
 
@@ -178,6 +204,16 @@ export default function DataLakehouseView() {
           >
             <Clock size={14} className={backfilling ? "animate-spin" : ""} />
             <span>{backfilling ? 'Regenerando...' : 'Regenerar Cubos Silver'}</span>
+          </button>
+
+          <button
+            onClick={handleRunMlopsCycle}
+            disabled={runningCycle}
+            className="px-3.5 py-2 bg-surface-alt hover:bg-blue-50 text-uc-blue border border-blue-200 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            title="Sincronizar Lakehouse + auditar Concept Drift y reentrenar si aplica"
+          >
+            <Cpu size={14} className={runningCycle ? "animate-spin" : ""} />
+            <span>{runningCycle ? 'Ejecutando MLOps...' : 'Ciclo MLOps + Drift'}</span>
           </button>
 
           <button
