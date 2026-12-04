@@ -27,7 +27,7 @@
 | **SDD Completo (IEEE Std 1016-2009)** | `DOCUMENTO_DISENO_SOFTWARE_SDD_COMPLETO.md` | Contrato maestro v1.6.1 (ERD, API, módulos, MLOps 24h/60m, ingesta batch CSV/JSON) | Actualizado (`v1.6.1`) |
 | **Declaración IA y Prompts SDD** | `docs/INFORME_DECLARACION_IA_Y_TRAZABILIDAD_SDD.md` | Sustento de auditoría ética, contraste SDD vs. *Vibe Coding*, protocolos SDD-01 a SDD-07 y taxonomía CRediT | Listo (ES/EN) |
 | **Guía Matemática ML y MLOps** | `GUIA_MOTOR_PREDICTIVO_Y_MACHINE_LEARNING.md` | Referencia detallada de $\mathcal{M}(N)$, segmentación contigua, Conformal AR(1) y *Concept Drift* | Sincronizado (`24h/60m`) |
-| **Manual Integral del Sistema** | `MANUAL_SISTEMA_COMPLETO_BIM_IOT.md` | Guía operativa de instalación, hardware Raspberry Pi 5, MQTT/ThingsBoard y flujo usuario | Disponible |
+| **Manual Integral del Sistema** | `MANUAL_SISTEMA_COMPLETO_BIM_IOT.md` | Guía operativa de instalación, hardware Raspberry Pi 5 + YOLOv8n, EMQX MQTT y flujo usuario | Disponible |
 | **Contratos Tipados Pydantic / OpenAPI** | `prototipo/backend/schemas.py` | Contratos formales entre backend, Lakehouse, ML y React (`PredictiveForecastResponse`, `HistoricalBatchImportResponse`, etc.) | Verificado |
 | **Orquestación Contenerizada** | `docker-compose.yml` | Despliegue reproducible multi-servicio (PostgreSQL 16 + EMQX 5.8 + FastAPI + Vite/Node) | Disponible |
 | **Suite Automatizada E2E** | `prototipo/backend/tests/test_system_verification.py` | 5 grupos deterministas: WAL/Postgres, Open-Meteo UTC, Lakehouse+Drift, REST API y **CSV 1 semana (672 cubos -> XGBoost)** | **5/5 PASS** |
@@ -35,6 +35,7 @@
 ### 2.2 Código Operativo de la Aplicación Web (Listo para Reproducción)
 | Capa | Archivo(s) Clave | Función Demostrable | Estado |
 |---|---|---|---|
+| **Nodo de Borde Físico (RP5)** | `gemelo_digital_raspberry.py` + `prototipo/simulador_nodo_iot.py` | Raspberry Pi 5 (DHT11 + cámara USB OpenCV/YOLOv8n + GPIO LEDs/servo/buzzer + Growatt HTTPS) sobre EMQX MQTT QoS 1; simuladores Python solo para pruebas cuando la RP5 está apagada | Compilación OK |
 | **Backend API + Lifespan** | `prototipo/backend/main.py` | FastAPI + WebSockets `/ws/telemetry` + *scheduler* MLOps cada 60 min + endpoints REST & Importador Batch | Compilación y tests OK |
 | **Ingesta Canónica + Batch** | `prototipo/backend/unified_ingestion.py` | Normalización continua/booleana, 1 Hz streaming y carga histórica idempotente CSV/JSON | Verificado E2E (1,344 filas 1W) |
 | **Lakehouse Medallón Parquet** | `prototipo/backend/data_lake_manager.py` | Exportación Bronce por *watermark*, *upsert* idempotente en Plata (`15m`/`1h`) e inspección Snappy | Verificado |
@@ -111,7 +112,8 @@
   * Explicar por qué fallaban los prototipos ingenuos (huecos temporales, clima horario escalonado, series con $N<64$) y cómo lo corrigen las ecuaciones (1) y (2).
 
 ### Sección 4 · Caso de Estudio e Implementación de la Aplicación Web (~20–25%)
-* **Contexto físico:** Edificio principal de la Facultad de Arquitectura y Urbanismo, Universidad de Cuenca (`UTC-5`, modelo IFC de `102.2 MB`).
+* **Contexto físico e instrumentación real:** Edificio principal de la Facultad de Arquitectura y Urbanismo, Universidad de Cuenca (`UTC-5`, modelo IFC de `102.2 MB`). Borde físico real sobre **Raspberry Pi 5** (Debian + Python multihilo) con **DHT11**, cámara USB (`640×480`) con **OpenCV + YOLOv8n** (ocupación real), GPIO (`gpiozero`: 3 LEDs, 4 pulsadores, buzzer, servomotor) y telemetría solar real **Growatt/ShinePhone** (HTTPS cada `60 s`).
+* **Qué excluir y cómo enmarcar los simuladores:** Excluir **ThingsBoard** del núcleo del paper (pertenecía a la maqueta previa sin 3D; el sistema actual conecta directo por **MQTT QoS 1** sobre **EMQX 5.8**) y explicar en una línea que `simulador_nodo_iot.py` se usa solo como banco de pruebas cuando la Raspberry Pi está apagada.
 * **Stack tecnológico real y contenerización:** Python 3.12 / FastAPI / PyArrow / Scikit-Learn / XGBoost + React 19 / Vite / That Open Engine + Docker Compose (`PostgreSQL 16` + `EMQX 5.8`).
 * **Recorrido por los módulos construidos con capturas reales (`Fig. 5`):**
   * **(a) Monitor 3D WebGL:** carga rápida `.frag`, mapa de calor por espacio IFC, selección de propiedades.
@@ -134,7 +136,7 @@
 * **Amenazas a la validez (transparencia obligatoria bajo Runeson & Höst / Piattini):**
   * *Validez interna/constructo:* El dataset de validación física corresponde a captura de **1 semana** cargada mediante ingesta histórica por lotes más sesiones piloto en vivo (suficiente para validar ciclo diurno y semanal en $15\text{ min}$, pero no variaciones estacionales multi-mes).
   * *Validez externa:* Instanciado en un edificio académico; transferencia a hospitales/plantas industriales requiere adaptar reglas físicas.
-  * *Usabilidad y seguridad operacional:* Evaluación formal SUS/TAM con personal de mantenimiento e integración JWT/SSO institucional planificadas como trabajo inmediato.
+  * *Usabilidad y seguridad operacional:* Evaluación formal SUS/TAM con personal de mantenimiento; en paso a producción campus, activar JWT/SSO sobre `users`, deshabilitar `EMQX_ALLOW_ANONYMOUS` y habilitar **MQTT sobre TLS (puerto 8883)**.
 * **Declaración de Uso de IA Generativa:** Usar el texto oficial listo de `docs/INFORME_DECLARACION_IA_Y_TRAZABILIDAD_SDD.md`.
 
 ### Sección 7 · Conclusiones (~5%)

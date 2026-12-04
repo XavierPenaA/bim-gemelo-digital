@@ -1,4 +1,5 @@
 import os
+import ssl
 import time
 import json
 import threading
@@ -11,11 +12,14 @@ import board
 import atexit
 
 # =========================================================
-# CONFIGURACIÓN DEL GEMELO DIGITAL (Sin ThingsBoard)
+# CONFIGURACIÓN DEL GEMELO DIGITAL (Sin ThingsBoard ni HiveMQ)
 # =========================================================
-# Broker MQTT configurable por variable de entorno (EMQX local o HiveMQ)
-MQTT_BROKER = os.getenv("MQTT_BROKER", "broker.hivemq.com")
+# Broker MQTT privado EMQX 5.8 configurable por variable de entorno
+MQTT_BROKER = os.getenv("MQTT_BROKER", "localhost")
 MQTT_PORT = int(os.getenv("MQTT_PORT", "1883"))
+MQTT_USERNAME = os.getenv("MQTT_USERNAME")
+MQTT_PASSWORD = os.getenv("MQTT_PASSWORD")
+MQTT_USE_TLS = os.getenv("MQTT_USE_TLS", "false").lower() == "true" or MQTT_PORT == 8883
 
 # Identificador único de este nodo / aula en el campus
 DEVICE_CODE = os.getenv("DEVICE_CODE", "DHT11-AULA")
@@ -62,7 +66,15 @@ atexit.register(cleanup_gpio)
 # =========================================================
 # MQTT Y SINCRONIZACIÓN BIDIRECCIONAL CON EL BIM
 # =========================================================
-mqtt_client = mqtt.Client()
+try:
+    mqtt_client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=f"rp5_edge_{DEVICE_CODE}")
+except AttributeError:
+    mqtt_client = mqtt.Client(client_id=f"rp5_edge_{DEVICE_CODE}")
+
+if MQTT_USERNAME:
+    mqtt_client.username_pw_set(MQTT_USERNAME, MQTT_PASSWORD or "")
+if MQTT_USE_TLS:
+    mqtt_client.tls_set_context(ssl.create_default_context())
 
 def sync_state_to_bim():
     """
@@ -109,7 +121,7 @@ btn_light2.when_pressed = lambda: toggle_light_and_sync(led2, "Luz 2")
 btn_light3.when_pressed = lambda: toggle_light_and_sync(led3, "Luz 3")
 btn_alarm_reset.when_pressed = reset_alarm_manually
 
-def on_connect(client, userdata, flags, rc):
+def on_connect(client, userdata, flags, rc, properties=None):
     if rc == 0:
         print(f"[MQTT ✓] Conectado al broker {MQTT_BROKER}:{MQTT_PORT}")
         # Suscribirse al canal de órdenes que envía el Gemelo Digital BIM
