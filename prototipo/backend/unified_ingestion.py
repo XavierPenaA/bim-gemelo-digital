@@ -12,6 +12,7 @@ Centraliza y normaliza la entrada de cualquier sensor IoT sin importar:
 import asyncio
 import json
 import math
+import os
 import time
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
@@ -29,6 +30,14 @@ _metric_velocity_tracker: Dict[Tuple[str, str], List[Tuple[float, float]]] = {}
 
 METADATA_KEYS = {
     "timestamp",
+    "datetime",
+    "date_time",
+    "fecha",
+    "fecha_hora",
+    "date",
+    "time",
+    "ts",
+    "created_at",
     "simulated_hour",
     "hour",
     "device_id",
@@ -38,6 +47,33 @@ METADATA_KEYS = {
     "room_empty",
     "yield",
 }
+
+TIMESTAMP_COLUMN_ALIASES = (
+    "timestamp",
+    "datetime",
+    "date_time",
+    "fecha_hora",
+    "fecha",
+    "date",
+    "time",
+    "ts",
+    "created_at",
+)
+
+_METRIC_UNIT_DEFAULTS = (
+    (("open_pct", "valve_pct", "ventilation_pct", "dimmer_pct", "power_level"), "%"),
+    (("temp", "clima", "termic"), "°C"),
+    (("hum", "rh"), "%"),
+    (("pressure", "presion", "hpa"), "hPa"),
+    (("co2",), "ppm"),
+    (("lux", "illum", "ilum"), "lx"),
+    (("total_power_w", "power_w", "watt"), "W"),
+    (("power", "kw"), "kW"),
+    (("energy", "kwh"), "kWh"),
+    (("volt",), "V"),
+    (("curr", "amp"), "A"),
+    (("occ", "people", "person", "aforo"), "personas"),
+)
 
 
 def _parse_payload_timestamp(raw_payload: Any) -> datetime:
@@ -438,4 +474,387 @@ def process_incoming_telemetry(
         "stored_metrics_count": stored_count,
         "evaluated_rules_count": len(all_alerts),
         "triggered_alerts": all_alerts,
+    }
+
+
+def _infer_unit_for_metric(metric_key: str, fallback_unit: str = "") -> str:
+    mk = (metric_key or "").lower()
+    for tokens, unit_val in _METRIC_UNIT_DEFAULTS:
+        if any(t in mk for t in tokens):
+            return unit_val
+    return fallback_unit or ""
+
+
+def _infer_sensor_type_for_metrics(metrics: List[str]) -> str:
+    joined = " ".join(m.lower() for m in metrics)
+    if any(t in joined for t in ("temp", "hum")):
+        return "Clima"
+    if any(t in joined for t in ("power", "volt", "curr", "energy", "solar")):
+        return "Solar"
+    if any(t in joined for t in ("co2", "occ", "people", "lux")):
+        return "IAQ / Ocupación"
+    return "Batch IoT"
+
+
+def _parse_flexible_timestamp(raw_val: Any) -> Optional[datetime]:
+    """Convierte epoch s/ms, ISO-8601 o formatos comunes de hoja de cálculo a UTC naive."""
+    if raw_val is None:
+        return None
+    if isinstance(raw_val, datetime):
+        if raw_val.tzinfo is not None:
+            return raw_val.astimezone(timezone.utc).replace(tzinfo=None)
+        return raw_val
+
+    if isinstance(raw_val, (int, float)) and math.isfinite(float(raw_val)):
+        num = float(raw_val)
+        if num > 1_000_000_000_000:
+            return datetime.fromtimestamp(num / 1000.0, tz=timezone.utc).replace(tzinfo=None)
+        if num > 1_000_000_000:
+            return datetime.fromtimestamp(num, tz=timezone.utc).replace(tzinfo=None)
+        return None
+
+    text = str(raw_val).strip()
+    if not text:
+        return None
+
+    # Cadena numérica (epoch s o ms)
+    try:
+        num = float(text)
+        if math.isfinite(num):
+            if num > 1_000_000_000_000:
+                return datetime.fromtimestamp(num / 1000.0, tz=timezone.utc).replace(tzinfo=None)
+            if num > 1_000_000_000:
+                return datetime.fromtimestamp(num, tz=timezone.utc).replace(tzinfo=None)
+    except ValueError:
+        pass
+
+    try:
+        dt = datetime.fromisoformat(text.replace("Z", "+00:00"))
+        if dt.tzinfo is not None:
+            dt = dt.astimezone(timezone.utc).replace(tzinfo=None)
+        return dt
+    except ValueError:
+        pass
+
+    for fmt in (
+        "%Y-%m-%d %H:%M:%S",
+        "%Y-%m-%d %H:%M",
+        "%d/%m/%Y %H:%M:%S",
+        "%d/%m/%Y %H:%M",
+        "%m/%d/%Y %H:%M:%S",
+        "%Y/%m/%d %H:%M:%S",
+        "%Y-%m-%d",
+        "%d/%m/%Y",
+    ):
+        try:
+            return datetime.strptime(text, fmt)
+        except ValueError:
+            continue
+    return None
+
+
+def _coerce_numeric_cell(val: Any) -> Any:
+    """Convierte celdas numéricas CSV/Excel (incluyendo coma decimal '21,5') a float si aplica."""
+    if isinstance(val, (bool, int, float)) or val is None:
+        return val
+    text = str(val).strip()
+    if not text:
+        return None
+    low = text.lower()
+    if low in ("true", "false"):
+        return low == "true"
+    candidate = text
+    if "," in text and "." not in text and text.count(",") == 1:
+        candidate = text.replace(",", ".")
+    try:
+        num = float(candidate)
+        if math.isfinite(num):
+            return num
+    except ValueError:
+        pass
+    return text
+
+
+def _upsert_aggregates_window(db, sensor_code: str, metric_key: str, min_ts: datetime, max_ts: datetime) -> int:
+    """Genera/actualiza cubos de 15min y 1h sobre la ventana histórica recién importada."""
+    from datetime import timedelta
+    import pandas as pd
+    from db_models import TelemetryAggregate
+
+    window_start = min_ts - timedelta(hours=1)
+    window_end = max_ts + timedelta(hours=1)
+    raw_rows = (
+        db.query(TelemetryRecord.timestamp, TelemetryRecord.value)
+        .filter(
+            TelemetryRecord.sensor_code == sensor_code,
+            TelemetryRecord.metric_key == metric_key,
+            TelemetryRecord.timestamp >= window_start,
+            TelemetryRecord.timestamp <= window_end,
+        )
+        .order_by(TelemetryRecord.timestamp.asc())
+        .all()
+    )
+    if not raw_rows:
+        return 0
+
+    df = pd.DataFrame(raw_rows, columns=["timestamp", "value"])
+    df["timestamp"] = pd.to_datetime(df["timestamp"])
+    df["value"] = pd.to_numeric(df["value"], errors="coerce")
+    df = df.dropna(subset=["timestamp", "value"]).set_index("timestamp").sort_index()
+    if df.empty:
+        return 0
+
+    total_upserted = 0
+    for cadence in ("15min", "1h"):
+        agg_df = (
+            df["value"]
+            .resample(cadence)
+            .agg(value="mean", min="min", max="max", std="std", count="count")
+            .dropna(subset=["value"])
+        )
+        if agg_df.empty:
+            continue
+        agg_df["std"] = agg_df["std"].fillna(0.0)
+        bucket_starts = [ts.to_pydatetime() for ts in agg_df.index]
+        existing_map = {
+            a.bucket_start: a
+            for a in db.query(TelemetryAggregate)
+            .filter(
+                TelemetryAggregate.sensor_code == sensor_code,
+                TelemetryAggregate.metric_key == metric_key,
+                TelemetryAggregate.bucket_interval == cadence,
+                TelemetryAggregate.bucket_start.in_(bucket_starts),
+            )
+            .all()
+        }
+        to_insert = []
+        for ts, row in agg_df.iterrows():
+            ts_dt = ts.to_pydatetime()
+            if ts_dt in existing_map:
+                obj = existing_map[ts_dt]
+                obj.avg_value = float(row["value"])
+                obj.min_value = float(row["min"])
+                obj.max_value = float(row["max"])
+                obj.std_value = float(row["std"])
+                obj.sample_count = int(row["count"])
+            else:
+                to_insert.append(
+                    TelemetryAggregate(
+                        sensor_code=sensor_code,
+                        metric_key=metric_key,
+                        bucket_interval=cadence,
+                        bucket_start=ts_dt,
+                        avg_value=float(row["value"]),
+                        min_value=float(row["min"]),
+                        max_value=float(row["max"]),
+                        std_value=float(row["std"]),
+                        sample_count=int(row["count"]),
+                    )
+                )
+            total_upserted += 1
+        if to_insert:
+            db.bulk_save_objects(to_insert)
+    db.commit()
+    return total_upserted
+
+
+def ingest_historical_batch(
+    sensor_identifier: str,
+    rows: List[Dict[str, Any]],
+    unit: str = "",
+    auto_sync_lake: bool = True,
+    create_if_missing: bool = True,
+) -> Dict[str, Any]:
+    """
+    Ingesta idempotente por lotes de series históricas offline (CSV/JSON, p. ej. 1 semana)
+    respetando la normalización canónica, regenerando cubos 15m/1h e indexando en Lakehouse Parquet.
+    """
+    rows_received = len(rows or [])
+    rows_skipped = 0
+    staged_points: Dict[Tuple[str, datetime], float] = {}
+    metrics_order: List[str] = []
+
+    for row in rows or []:
+        if not isinstance(row, dict):
+            rows_skipped += 1
+            continue
+
+        lower_map = {str(k).strip().lower(): k for k in row.keys() if k is not None}
+        ts_val = None
+        for alias in TIMESTAMP_COLUMN_ALIASES:
+            if alias in lower_map:
+                ts_val = row.get(lower_map[alias])
+                break
+
+        parsed_ts = _parse_flexible_timestamp(ts_val)
+        if parsed_ts is None:
+            rows_skipped += 1
+            continue
+
+        cleaned_row: Dict[str, Any] = {}
+        for k, v in row.items():
+            if k is None:
+                continue
+            k_str = str(k).strip()
+            k_low = k_str.lower()
+            if k_low in TIMESTAMP_COLUMN_ALIASES or k_low in METADATA_KEYS:
+                continue
+            coerced = _coerce_numeric_cell(v)
+            if coerced is not None:
+                cleaned_row[k_str] = coerced
+
+        metrics, _, _ = normalize_telemetry_payload(cleaned_row)
+        if not metrics:
+            rows_skipped += 1
+            continue
+
+        for mk, mv in metrics.items():
+            if mk not in metrics_order:
+                metrics_order.append(mk)
+            staged_points[(mk, parsed_ts)] = float(mv)
+
+    if not staged_points:
+        return {
+            "status": "empty_or_invalid",
+            "sensor_code": sensor_identifier,
+            "rows_received": rows_received,
+            "rows_skipped": rows_skipped,
+            "records_inserted": 0,
+            "duplicates_skipped": 0,
+            "metrics_discovered": [],
+            "start_timestamp": None,
+            "end_timestamp": None,
+            "duration_days": 0.0,
+            "lake_synced": False,
+        }
+
+    all_ts = [ts for _, ts in staged_points.keys()]
+    min_ts = min(all_ts)
+    max_ts = max(all_ts)
+    duration_days = round(max(0.0, (max_ts - min_ts).total_seconds() / 86400.0), 2)
+
+    records_inserted = 0
+    duplicates_skipped = 0
+    lake_synced = False
+    lake_summary: Optional[Dict[str, Any]] = None
+
+    with SessionLocal() as db:
+        sensor = (
+            db.query(Sensor)
+            .filter(or_(Sensor.sensor_code == sensor_identifier, Sensor.device_id == sensor_identifier))
+            .first()
+        )
+        primary_metric = metrics_order[0]
+        primary_unit = _infer_unit_for_metric(primary_metric, unit)
+
+        if not sensor:
+            if not create_if_missing:
+                return {
+                    "status": "sensor_not_found",
+                    "sensor_code": sensor_identifier,
+                    "rows_received": rows_received,
+                    "rows_skipped": rows_skipped,
+                    "records_inserted": 0,
+                    "duplicates_skipped": 0,
+                    "metrics_discovered": metrics_order,
+                    "start_timestamp": min_ts.isoformat() + "Z",
+                    "end_timestamp": max_ts.isoformat() + "Z",
+                    "duration_days": duration_days,
+                    "lake_synced": False,
+                }
+            sensor = Sensor(
+                sensor_code=sensor_identifier,
+                type=_infer_sensor_type_for_metrics(metrics_order),
+                description=f"Dataset Histórico ({sensor_identifier})",
+                status="ACTIVO",
+                protocol="BATCH_IMPORT",
+                endpoint="local-csv-json",
+                port=0,
+                topic_or_path=f"batch/{sensor_identifier}",
+                unit=primary_unit,
+                json_path=primary_metric,
+                selected_keys=list(metrics_order),
+            )
+            db.add(sensor)
+            db.commit()
+            db.refresh(sensor)
+        else:
+            existing_keys = list(sensor.selected_keys or [])
+            merged_keys = existing_keys + [mk for mk in metrics_order if mk not in existing_keys]
+            if merged_keys != existing_keys:
+                sensor.selected_keys = merged_keys
+                db.commit()
+
+        existing_pairs = set(
+            db.query(TelemetryRecord.metric_key, TelemetryRecord.timestamp)
+            .filter(
+                TelemetryRecord.sensor_code == sensor.sensor_code,
+                TelemetryRecord.timestamp >= min_ts,
+                TelemetryRecord.timestamp <= max_ts,
+            )
+            .all()
+        )
+
+        to_insert: List[TelemetryRecord] = []
+        for (mk, ts_dt), mv in sorted(staged_points.items(), key=lambda item: (item[0][1], item[0][0])):
+            if (mk, ts_dt) in existing_pairs:
+                duplicates_skipped += 1
+                continue
+            to_insert.append(
+                TelemetryRecord(
+                    sensor_code=sensor.sensor_code,
+                    metric_key=mk,
+                    value=float(mv),
+                    unit=_infer_unit_for_metric(mk, unit),
+                    timestamp=ts_dt,
+                )
+            )
+
+        for idx in range(0, len(to_insert), 1000):
+            chunk = to_insert[idx : idx + 1000]
+            db.bulk_save_objects(chunk)
+            db.commit()
+            records_inserted += len(chunk)
+
+        if records_inserted > 0:
+            for mk in metrics_order:
+                _upsert_aggregates_window(db, sensor.sensor_code, mk, min_ts, max_ts)
+
+            # Invalidar artefactos .joblib previos para que el próximo pronóstico entrene con el lote
+            try:
+                from analytics_engine import _artifact_filepath
+                for mk in metrics_order:
+                    for cad in ("15min", "1h"):
+                        art_path = _artifact_filepath(sensor.sensor_code, mk, cad)
+                        if os.path.exists(art_path):
+                            os.remove(art_path)
+            except Exception as inv_err:
+                print(f"[BATCH IMPORT] Nota invalidando caché ML: {inv_err}")
+
+            if auto_sync_lake:
+                try:
+                    from data_lake_manager import run_full_lake_sync
+                    lake_res = run_full_lake_sync(db)
+                    lake_synced = True
+                    lake_summary = {
+                        "lake_total_mb": lake_res.get("lake_total_mb"),
+                        "compression_savings_pct": lake_res.get("compression_savings_pct"),
+                        "total_rows": lake_res.get("total_rows"),
+                    }
+                except Exception as lake_err:
+                    print(f"[BATCH IMPORT] Nota sincronizando Data Lake: {lake_err}")
+
+    return {
+        "status": "success",
+        "sensor_code": sensor_identifier,
+        "rows_received": rows_received,
+        "rows_skipped": rows_skipped,
+        "records_inserted": records_inserted,
+        "duplicates_skipped": duplicates_skipped,
+        "metrics_discovered": metrics_order,
+        "start_timestamp": min_ts.isoformat() + "Z",
+        "end_timestamp": max_ts.isoformat() + "Z",
+        "duration_days": duration_days,
+        "lake_synced": lake_synced,
+        "lake_summary": lake_summary,
     }

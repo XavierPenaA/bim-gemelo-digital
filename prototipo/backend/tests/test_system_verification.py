@@ -334,9 +334,104 @@ def test_fastapi_endpoints():
     print("[PASS] test_fastapi_endpoints")
 
 
+def test_historical_batch_1week_csv_and_forecast():
+    """
+    Verifica carga histórica offline de 1 semana (672 cubos a 15 min) vía /api/telemetry/import-file,
+    idempotencia ante duplicados, indexación Lakehouse Bronce/Plata y entrenamiento XGBoost + Conformal 95%.
+    """
+    import glob
+    import math
+    from datetime import datetime, timedelta, timezone
+    from fastapi.testclient import TestClient
+    import analytics_engine
+    import data_lake_manager
+    import database
+    import db_models
+    import main
+
+    sensor_code = "TEST-BATCH-1W"
+    client = TestClient(main.app)
+
+    # Construir CSV realista de 7 días (672 pasos cada 15 min)
+    end_dt = datetime.now(timezone.utc).replace(tzinfo=None, minute=0, second=0, microsecond=0) - timedelta(hours=1)
+    start_dt = end_dt - timedelta(days=7) + timedelta(minutes=15)
+    csv_lines = ["timestamp,temperature,humidity"]
+    for i in range(672):
+        ts = start_dt + timedelta(minutes=15 * i)
+        phase = ((ts.hour + ts.minute / 60.0 - 9.0) / 24.0) * 2.0 * math.pi
+        temp = 19.5 + 3.2 * math.sin(phase) + 0.1 * ((i % 5) - 2)
+        hum = 58.0 - 7.5 * math.sin(phase)
+        csv_lines.append(f"{ts.isoformat()}Z,{temp:.3f},{hum:.2f}")
+    csv_bytes = "\n".join(csv_lines).encode("utf-8")
+
+    try:
+        r1 = client.post(
+            f"/api/telemetry/import-file/{sensor_code}?auto_sync_lake=true",
+            files={"file": ("semana_aula.csv", csv_bytes, "text/csv")},
+        )
+        assert r1.status_code == 200, f"Batch upload failed: {r1.text}"
+        d1 = r1.json()
+        assert d1["records_inserted"] == 1344, f"Expected 1344 inserted, got {d1}"
+        assert d1["duplicates_skipped"] == 0
+        assert d1["duration_days"] >= 6.9, f"Expected >= 6.9 days, got {d1['duration_days']}"
+        assert d1["lake_synced"] is True
+        assert set(d1["metrics_discovered"]) == {"temperature", "humidity"}
+
+        # Idempotencia al re-subir el mismo CSV
+        r2 = client.post(
+            f"/api/telemetry/import-file/{sensor_code}?auto_sync_lake=true",
+            files={"file": ("semana_aula.csv", csv_bytes, "text/csv")},
+        )
+        assert r2.status_code == 200, f"Second upload failed: {r2.text}"
+        d2 = r2.json()
+        assert d2["records_inserted"] == 0, f"Expected 0 new records on re-upload, got {d2}"
+        assert d2["duplicates_skipped"] == 1344
+
+        # Entrenamiento y pronóstico sobre la semana cargada (debe escalar a XGBoost SOTA)
+        r_fc = client.post(
+            "/api/analytics/forecast",
+            json={
+                "sensor_code": sensor_code,
+                "metric_key": "temperature",
+                "horizon_hours": 6,
+                "cadence": "15min",
+                "use_weather": True,
+            },
+        )
+        assert r_fc.status_code == 200, f"Forecast on 1W batch failed: {r_fc.text}"
+        fc = r_fc.json()
+        assert fc["model_used"] == "XGBOOST_WEATHER_AWARE_SOTA", f"Expected XGBoost, got {fc['model_used']}"
+        assert fc["training_sample_count"] >= 600, f"Expected >=600 samples, got {fc['training_sample_count']}"
+        assert len(fc["forecast_points"]) >= 24
+        for pt in fc["forecast_points"]:
+            assert pt["ci_lower"] <= pt["predicted"] <= pt["ci_upper"]
+        assert fc["metrics"]["rmse"] is not None and math.isfinite(fc["metrics"]["rmse"])
+        print("[PASS] test_historical_batch_1week_csv_and_forecast")
+    finally:
+        # Limpieza total para no contaminar la BD real ni el Data Lake productivo
+        with database.SessionLocal() as db:
+            db.query(db_models.TelemetryRecord).filter(db_models.TelemetryRecord.sensor_code == sensor_code).delete()
+            db.query(db_models.TelemetryAggregate).filter(db_models.TelemetryAggregate.sensor_code == sensor_code).delete()
+            db.query(db_models.TelemetryForecast).filter(db_models.TelemetryForecast.sensor_code == sensor_code).delete()
+            db.query(db_models.MLForecastEvaluation).filter(db_models.MLForecastEvaluation.sensor_code == sensor_code).delete()
+            db.query(db_models.MLModelRegistry).filter(db_models.MLModelRegistry.sensor_code == sensor_code).delete()
+            db.query(db_models.PreventiveAnomaly).filter(db_models.PreventiveAnomaly.sensor_code == sensor_code).delete()
+            db.query(db_models.Sensor).filter(db_models.Sensor.sensor_code == sensor_code).delete()
+            db.commit()
+
+        for layer_dir in (data_lake_manager.BRONZE_DIR, data_lake_manager.SILVER_DIR, data_lake_manager.GOLD_DIR):
+            shutil.rmtree(os.path.join(layer_dir, f"sensor_code={sensor_code}"), ignore_errors=True)
+        for art in glob.glob(os.path.join(analytics_engine.ARTIFACTS_DIR, f"{sensor_code}__*")):
+            try:
+                os.remove(art)
+            except OSError:
+                pass
+
+
 if __name__ == "__main__":
     test_sqlite_pragmas_indexes_and_postgres_engine()
     test_weather_service_historical_and_future_utc()
     test_isolated_ingestion_lakehouse_ml_and_anomalies()
     test_fastapi_endpoints()
+    test_historical_batch_1week_csv_and_forecast()
     print("\nALL SYSTEM VERIFICATION TESTS PASSED!")

@@ -115,8 +115,6 @@ class PredictiveForecastResponse(BaseModel):
     forecast_points: List[ForecastPoint] = []
     exogenous_summary: Optional[Dict[str, Any]] = None
     suggested_actions: Optional[List[Dict[str, Any]]] = None
-    retrain_reason: Optional[str] = None
-    data_lineage: Optional[Dict[str, Any]] = None
 
 
 class PreventiveAnomalyItem(BaseModel):
@@ -393,3 +391,25 @@ class AssetHistoryResponse(BaseModel):
     assigned_to: Optional[str] = None
     notes: Optional[str] = None
     created_at: datetime
+
+
+class HistoricalBatchImportRequest(BaseModel):
+    rows: List[Dict[str, Any]]
+    unit: Optional[str] = ""
+    auto_sync_lake: bool = True
+    create_if_missing: bool = True
+
+
+class HistoricalBatchImportResponse(BaseModel):
+    status: str
+    sensor_code: str
+    rows_received: int
+    rows_skipped: int
+    records_inserted: int
+    duplicates_skipped: int
+    metrics_discovered: List[str] = []
+    start_timestamp: Optional[str] = None
+    end_timestamp: Optional[str] = None
+    duration_days: float = 0.0
+    lake_synced: bool = False
+    lake_summary: Optional[Dict[str, Any]] = None

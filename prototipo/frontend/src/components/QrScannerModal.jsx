@@ -15,7 +15,6 @@ export default function QrScannerModal({ onAssetDetected, onClose }) {
   const [scannedResult, setScannedResult] = useState(null);
   const [cameras, setCameras] = useState([]);
   const [selectedCameraId, setSelectedCameraId] = useState('');
-  const [needsUserGesture, setNeedsUserGesture] = useState(false);
   const [isSecure, setIsSecure] = useState(true);
 
   const scannerInstanceRef = useRef(null);
@@ -72,7 +71,6 @@ export default function QrScannerModal({ onAssetDetected, onClose }) {
   // Solicitar permiso explícito e iniciar el escáner
   const initScanner = async () => {
     setScannerError(null);
-    setNeedsUserGesture(false);
 
     // Verificar si el navegador soporta mediaDevices
     const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
@@ -143,7 +141,6 @@ export default function QrScannerModal({ onAssetDetected, onClose }) {
           'Permiso de cámara denegado. Haz clic en "Permitir Cámara" o en el icono de candado/configuración de tu navegador para autorizarla.'
         );
       } else {
-        setNeedsUserGesture(true);
         setScannerError(
           'Se requiere presionar el botón "Activar Cámara" para otorgar permiso en tu dispositivo.'
         );

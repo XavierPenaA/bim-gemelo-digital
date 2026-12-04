@@ -222,7 +222,7 @@ export async function fetchNetworkInfo() {
   try {
     const res = await fetch(`${API_BASE}/system/network-info`);
     if (res.ok) return await res.json();
-  } catch (e) { }
+  } catch { }
   return { local_ip: 'localhost', phone_url: window.location.origin };
 }
 
@@ -553,6 +553,48 @@ export async function runMlopsCycle(cadence = "15min", forceRetrain = false) {
     method: 'POST'
   });
   if (!res.ok) throw new Error("Error ejecutando ciclo MLOps y sincronización Lakehouse");
+  return res.json();
+}
+
+export async function importTelemetryFile(sensorCode, file, autoSyncLake = true, unit = '') {
+  const formData = new FormData();
+  formData.append('file', file);
+  const params = new URLSearchParams({
+    auto_sync_lake: String(autoSyncLake),
+    unit: unit || '',
+  });
+  const res = await fetch(
+    `${API_BASE}/telemetry/import-file/${encodeURIComponent(sensorCode)}?${params.toString()}`,
+    {
+      method: 'POST',
+      body: formData,
+    }
+  );
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Error importando archivo histórico de telemetría");
+  }
+  return res.json();
+}
+
+export async function importTelemetryBatch(sensorCode, rows, autoSyncLake = true, unit = '') {
+  const res = await fetch(
+    `${API_BASE}/telemetry/import-batch/${encodeURIComponent(sensorCode)}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        rows,
+        unit: unit || '',
+        auto_sync_lake: autoSyncLake,
+        create_if_missing: true,
+      }),
+    }
+  );
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Error importando lote JSON histórico");
+  }
   return res.json();
 }
 

@@ -5,7 +5,7 @@
 ---
 
 * **Código de Proyecto:** UCUENCA-BIM-IOT-DT-2026
-* **Versión del Documento:** 1.6.0 (Ciclo Cerrado Lakehouse Silver + Hot SQL, Concept Drift MLOps y Scheduler Asíncrono)
+* **Versión del Documento:** 1.6.1 (Importación Histórica CSV/JSON Multi-Día, Ciclo Cerrado Lakehouse Silver + Hot SQL y MLOps 24h/60m)
 * **Metodología de Desarrollo:** Spec-Driven Development (SDD) & Open-BIM Standard
 * **Estándar de Documentación:** IEEE Std 1016-2009 / ISO/IEC/IEEE 42010
 * **Autores:** Xavier Peña, Raúl Ortiz-Gaona, Priscila Cedillo
@@ -29,6 +29,7 @@
 | **1.4.0** | 2026-11-25 | Xavier Peña et al. | **Saneamiento Políglota, Lakehouse Incremental y Motor ML Conformal**: SQLite WAL + PostgreSQL 16 en Docker, conversión `.ifc -> .frag` no bloqueante, Lakehouse Bronce particionado `year/month` por *watermark*, `XGBoost` / `RidgeCV` multi-dominio en hora local (UTC-5), Open-Meteo `past_days=14`, artefactos `.joblib`, intervalos conformales al 95%, auditoría *ground-truth* activa en `ml_forecast_evaluations` y anomalías contextuales `RESIDUAL_ANOMALY`. |
 | **1.5.0** | 2026-11-25 | Xavier Peña et al. | **Estabilización Conformal, Generador Multi-Métrica y Gobernanza SDD-IA**: Interpolación climática sub-horaria lineal en Open-Meteo UTC, retardos por segmentos contiguos y filtro inercial anti-oscilación (`N >= 64` para `XGBoost`), inferencia de unidad por variable (`metrics_detail`), BI separado por `(sensor_code, metric_key)`, constructor de tableros por plantillas, paleta `Ctrl+K`, figuras vectoriales en paleta azul e [Informe de Declaración de IA y Trazabilidad SDD](docs/INFORME_DECLARACION_IA_Y_TRAZABILIDAD_SDD.md). |
 | **1.6.0** | 2026-11-25 | Xavier Peña et al. | **Cierre SOTA Lakehouse-MLOps en Ciclo Cerrado**: Upsert idempotente en Capa Plata Parquet, hidratación híbrida (`LAKEHOUSE_SILVER+HOT_SQL`) en `sync_and_get_resampled_series`, detección automática de *Concept Drift* ($\text{RMSE}_{\text{vivo}} > 1.6\times \text{RMSE}_{\text{CV}}$ sobre evaluaciones posteriores al entrenamiento) y *scheduler* asíncrono periódico (`mlops_background_loop` + endpoints `/api/analytics/mlops-status` y `/api/analytics/mlops/run-cycle`). |
+| **1.6.1** | 2026-12-04 | Xavier Peña et al. | **Ingesta Histórica por Lotes (CSV/JSON) para Validación Offline Multi-Día**: Endpoints `/api/telemetry/import-batch/{sensor_code}` y `/api/telemetry/import-file/{sensor_code}`, normalización idempotente sin duplicados históricos, regeneración automática de cubos 15m/1h e indexación Bronce/Plata Parquet con panel gráfico en `DataLakehouseView.jsx` y prueba E2E de 1 semana (672 cubos). |
 
 > [!NOTE]
 > **Alcance de Seguridad en el Prototipo:** El esquema relacional incluye la tabla `users` con roles (`ADMIN`, `VIEWER`) preparada para futura integración con autenticación JWT/SSO institucional; la versión actual del prototipo opera en entorno de laboratorio/campus controlado sin muro de login obligatorio activo.
@@ -662,8 +663,8 @@ El sistema cierra la brecha entre el mundo digital y físico mediante un esquema
 Implementado en `prototipo/backend/unified_ingestion.py` y `prototipo/frontend/src/components/admin/DeviceDiscoveryWizard.jsx`.
 
 Centraliza y normaliza la entrada de cualquier sensor IoT sin acoplamiento a magnitudes específicas:
-* **Canales Integrados:** MQTT Paho, HTTP REST Push (`/api/telemetry/ingest`), HTTP Polling, ThingsBoard API y simuladores físicos.
-* **Normalización Multi-Métrica:** Extrae dinámicamente cualquier número de variables numéricas (`int`, `float`) y estados discretos (`bool`), persistiéndolos de forma eficiente en `telemetry_records` con filtro anti-saturación de 1 Hz.
+* **Canales Integrados:** MQTT Paho, HTTP REST Push (`/api/telemetry/ingest`), HTTP Polling, ThingsBoard API, simuladores físicos e **importación histórica por lotes** (`POST /api/telemetry/import-batch/{sensor_code}` y `POST /api/telemetry/import-file/{sensor_code}` para archivos `.csv`/`.json` multi-día capturados fuera de línea, con panel en `DataLakehouseView.jsx`).
+* **Normalización Multi-Métrica:** Extrae dinámicamente cualquier número de variables numéricas (`int`, `float`) y estados discretos (`bool`), persistiéndolos de forma eficiente en `telemetry_records` con filtro anti-saturación de 1 Hz (y deduplicación idempotente por `(metric_key, timestamp)` + regeneración automática de cubos `15m`/`1h` y Lakehouse Parquet en cargas históricas por lote).
 * **Evaluación en Caliente:** Ejecuta el motor de reglas IF-THEN de borde en memoria y difunde el estado optimista a los clientes 3D conectados mediante WebSockets en menos de 50 ms.
 
 ---

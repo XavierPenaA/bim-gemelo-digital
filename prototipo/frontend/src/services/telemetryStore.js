@@ -10,13 +10,6 @@ export function createTelemetryStore() {
   let alarms = [];
   const ALARM_MAX = 200;
 
-  // Umbrales para detección automática de alarmas
-  const THRESHOLDS = {
-    panel_temperature_c: { warn: 45, critical: 55, label: 'Temperatura de panel' },
-    irradiance_w_m2: { low: 100, label: 'Irradiancia baja' },
-    inverter_efficiency_pct: { low: 90, label: 'Eficiencia del inversor' }
-  };
-
   function addReading(data) {
     const reading = {
       ...data,

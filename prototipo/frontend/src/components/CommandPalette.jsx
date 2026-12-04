@@ -16,10 +16,15 @@ export default function CommandPalette({
   const [query, setQuery] = useState('');
   const inputRef = useRef(null);
 
+  const handleClose = () => {
+    setQuery('');
+    onClose();
+  };
+
   useEffect(() => {
     if (isOpen) {
-      setQuery('');
-      setTimeout(() => inputRef.current?.focus(), 40);
+      const timer = setTimeout(() => inputRef.current?.focus(), 40);
+      return () => clearTimeout(timer);
     }
   }, [isOpen]);
 
@@ -54,7 +59,7 @@ export default function CommandPalette({
   return (
     <div
       className="fixed inset-0 z-[80] bg-slate-950/45 backdrop-blur-xs flex items-start justify-center pt-16 sm:pt-24 px-4 animate-fadeIn"
-      onClick={onClose}
+      onClick={handleClose}
     >
       <div
         className="bg-white w-full max-w-xl rounded-2xl border border-border shadow-2xl overflow-hidden"
@@ -68,16 +73,16 @@ export default function CommandPalette({
             value={query}
             onChange={e => setQuery(e.target.value)}
             onKeyDown={e => {
-              if (e.key === 'Escape') onClose();
+              if (e.key === 'Escape') handleClose();
               if (e.key === 'Enter' && filteredNav.length > 0) {
                 filteredNav[0].run();
-                onClose();
+                handleClose();
               }
             }}
             placeholder="Ir a vista, sensor o variable (ej. DHT11, Lakehouse, CO2, Reglas)..."
             className="flex-1 bg-transparent text-xs sm:text-sm text-text placeholder:text-text-muted focus:outline-none"
           />
-          <button onClick={onClose} className="p-1 text-text-muted hover:text-text rounded">
+          <button onClick={handleClose} className="p-1 text-text-muted hover:text-text rounded">
             <X size={16} />
           </button>
         </div>
@@ -95,7 +100,7 @@ export default function CommandPalette({
                     <button
                       key={item.id}
                       type="button"
-                      onClick={() => { item.run(); onClose(); }}
+                      onClick={() => { item.run(); handleClose(); }}
                       className="w-full flex items-center justify-between gap-3 px-3 py-2 rounded-xl hover:bg-surface-alt text-left transition-colors cursor-pointer group"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
@@ -137,8 +142,8 @@ export default function CommandPalette({
                             key={m.key}
                             type="button"
                             onClick={() => {
-                              onAnalyzeSensor && onAnalyzeSensor(s.sensor_code, m.key);
-                              onClose();
+                              if (onAnalyzeSensor) onAnalyzeSensor(s.sensor_code, m.key);
+                              handleClose();
                             }}
                             className="px-2 py-0.5 rounded-md bg-white border border-border hover:border-uc-blue text-[10px] font-mono text-text hover:text-uc-blue cursor-pointer transition"
                           >

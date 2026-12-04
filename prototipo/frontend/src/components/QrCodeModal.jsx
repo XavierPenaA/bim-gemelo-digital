@@ -27,7 +27,6 @@ export default function QrCodeModal({ asset, onClose }) {
   const assetName = asset?.name || 'Mueble / Equipo Universitario';
   const originSpace = asset?.origin_space || asset?.properties?.['Espacio'] || 'Aula por Defecto';
   const currentSpace = asset?.current_space || originSpace;
-  const assetStatus = asset?.status || 'DISPONIBLE';
   const category = asset?.type || asset?.category || 'IfcBuildingElement';
 
   // URL generada para que al escanear desde un celular abra el objeto directamente

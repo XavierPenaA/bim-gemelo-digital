@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from 'react';
-import { createTelemetryStore } from '../services/telemetryStore';
+import React from 'react';
 
 // Instancia compartida importada desde App.jsx (idealmente se pasaría por Context o Props, 
 // para este prototipo usaremos un prop directo o la misma importación)

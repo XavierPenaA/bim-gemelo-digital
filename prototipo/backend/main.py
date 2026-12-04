@@ -351,6 +351,99 @@ async def ingest_telemetry_webhook(sensor_code: str, payload: dict, db: Session 
     return result
 
 
+@app.post("/api/telemetry/import-batch/{sensor_code}", response_model=schemas.HistoricalBatchImportResponse)
+async def import_telemetry_batch(sensor_code: str, payload: schemas.HistoricalBatchImportRequest):
+    """
+    Importación idempotente por lotes JSON para datasets históricos multi-día (ej. 1 semana)
+    respetando normalización canónica, cubos 15m/1h e indexación Lakehouse Parquet.
+    """
+    from unified_ingestion import ingest_historical_batch
+    if not payload.rows:
+        raise HTTPException(status_code=400, detail="El lote 'rows' no puede estar vacío.")
+    result = await asyncio.to_thread(
+        ingest_historical_batch,
+        sensor_identifier=sensor_code,
+        rows=payload.rows,
+        unit=payload.unit or "",
+        auto_sync_lake=payload.auto_sync_lake,
+        create_if_missing=payload.create_if_missing,
+    )
+    if result.get("status") == "empty_or_invalid":
+        raise HTTPException(status_code=400, detail="No se detectaron filas válidas con columna de fecha/hora y métricas numéricas.")
+    return result
+
+
+@app.post("/api/telemetry/import-file/{sensor_code}", response_model=schemas.HistoricalBatchImportResponse)
+async def import_telemetry_file(
+    sensor_code: str,
+    file: UploadFile = File(...),
+    auto_sync_lake: bool = True,
+    unit: str = "",
+):
+    """
+    Carga directa de archivos históricos CSV o JSON (ej. capturas offline de 1 semana)
+    para alimentar Bronce/Plata Parquet y modelos predictivos sin streaming en vivo.
+    """
+    import csv
+    import io
+    from unified_ingestion import ingest_historical_batch
+
+    raw_bytes = await file.read()
+    if not raw_bytes:
+        raise HTTPException(status_code=400, detail="El archivo cargado está vacío.")
+
+    try:
+        text = raw_bytes.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        text = raw_bytes.decode("latin-1")
+
+    text_stripped = text.strip()
+    if not text_stripped:
+        raise HTTPException(status_code=400, detail="El archivo no contiene registros.")
+
+    filename_low = (file.filename or "").lower()
+    rows: List[Dict[str, Any]] = []
+
+    if filename_low.endswith(".json") or text_stripped.startswith("[") or text_stripped.startswith("{"):
+        try:
+            parsed = json.loads(text_stripped)
+            if isinstance(parsed, dict) and isinstance(parsed.get("rows"), list):
+                rows = [r for r in parsed["rows"] if isinstance(r, dict)]
+            elif isinstance(parsed, list):
+                rows = [r for r in parsed if isinstance(r, dict)]
+        except Exception as json_err:
+            raise HTTPException(status_code=400, detail=f"JSON inválido: {json_err}")
+    else:
+        sample = text_stripped[:4096]
+        delimiter = ","
+        try:
+            dialect = csv.Sniffer().sniff(sample, delimiters=",;\t|")
+            delimiter = dialect.delimiter
+        except Exception:
+            first_line = text_stripped.splitlines()[0]
+            if first_line.count(";") > first_line.count(","):
+                delimiter = ";"
+            elif first_line.count("\t") > first_line.count(","):
+                delimiter = "\t"
+        reader = csv.DictReader(io.StringIO(text_stripped), delimiter=delimiter)
+        rows = [dict(r) for r in reader if r]
+
+    if not rows:
+        raise HTTPException(status_code=400, detail="No se pudieron extraer filas tabulares del archivo.")
+
+    result = await asyncio.to_thread(
+        ingest_historical_batch,
+        sensor_identifier=sensor_code,
+        rows=rows,
+        unit=unit,
+        auto_sync_lake=auto_sync_lake,
+        create_if_missing=True,
+    )
+    if result.get("status") == "empty_or_invalid":
+        raise HTTPException(status_code=400, detail="El archivo no contiene marcas de tiempo reconocibles ni columnas numéricas.")
+    return result
+
+
 # =====================================================================
 # GEMELO PREDICTIVO & PREVENTIVO (Spec v1.1.0)
 # =====================================================================

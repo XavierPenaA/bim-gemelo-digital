@@ -1,14 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import {
   Database, HardDrive, Layers, Cpu, RefreshCw, Play, CheckCircle2,
-  AlertCircle, ArrowRight, Sparkles, Clock, Activity, TrendingUp,
-  BarChart2, FileCode, Folder, Calendar, Zap, ShieldCheck, Check,
-  Sliders, ChevronRight, Info, AlertTriangle, ArrowDownToLine
+  AlertCircle, Sparkles, Clock, TrendingUp,
+  FileCode, Zap, ShieldCheck, Check,
+  ChevronRight, Info, ArrowDownToLine,
+  Upload, FileSpreadsheet, Download
 } from 'lucide-react';
 import {
   fetchDataLakeSummary, syncDataLake, fetchAnalyticsModels,
   backfillTelemetryAggregates, fetchPredictiveForecast, fetchAnalyticsSensors,
-  fetchMlopsStatus, runMlopsCycle
+  fetchMlopsStatus, runMlopsCycle, importTelemetryFile
 } from '../services/api';
 
 export default function DataLakehouseView() {
@@ -30,6 +31,15 @@ export default function DataLakehouseView() {
   const [testRunning, setTestRunning] = useState(false);
   const [testResult, setTestResult] = useState(null);
 
+  // Importador histórico por lotes (CSV / JSON - ej. 1 semana)
+  const [batchSensorMode, setBatchSensorMode] = useState('EXISTING');
+  const [batchSensorCode, setBatchSensorCode] = useState('');
+  const [batchCustomCode, setBatchCustomCode] = useState('SENS-AULA-1W');
+  const [batchFile, setBatchFile] = useState(null);
+  const [batchAutoSync, setBatchAutoSync] = useState(true);
+  const [batchImporting, setBatchImporting] = useState(false);
+  const [batchResult, setBatchResult] = useState(null);
+
   useEffect(() => {
     loadAllData();
   }, []);
@@ -50,6 +60,9 @@ export default function DataLakehouseView() {
       if (sensorList && sensorList.length > 0 && !testSensor) {
         setTestSensor(sensorList[0].sensor_code);
         setTestMetric(sensorList[0].metrics?.[0] || 'temperature');
+      }
+      if (sensorList && sensorList.length > 0 && !batchSensorCode) {
+        setBatchSensorCode(sensorList[0].sensor_code);
       }
     } catch (err) {
       console.error("Error cargando metadatos del Lakehouse:", err);
@@ -120,6 +133,57 @@ export default function DataLakehouseView() {
       });
     } finally {
       setRunningCycle(false);
+    }
+  };
+
+  const handleDownloadSampleCsv = () => {
+    const now = new Date();
+    const lines = ['timestamp,temperature,humidity,co2'];
+    // 24 horas de ejemplo cada 15 min (96 filas)
+    for (let i = 95; i >= 0; i--) {
+      const ts = new Date(now.getTime() - i * 15 * 60 * 1000);
+      const hour = ts.getHours() + ts.getMinutes() / 60;
+      const temp = (19.5 + 3.2 * Math.sin(((hour - 9) / 24) * 2 * Math.PI)).toFixed(2);
+      const hum = (58 - 8 * Math.sin(((hour - 9) / 24) * 2 * Math.PI)).toFixed(1);
+      const co2 = Math.round(hour >= 7 && hour <= 19 ? 540 + 210 * Math.sin(((hour - 7) / 12) * Math.PI) : 415);
+      lines.push(`${ts.toISOString()},${temp},${hum},${co2}`);
+    }
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'plantilla_telemetria_historica.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleBatchImport = async () => {
+    const targetCode = (batchSensorMode === 'CUSTOM' ? batchCustomCode : batchSensorCode).trim();
+    if (!targetCode || !batchFile) return;
+    setBatchImporting(true);
+    setBatchResult(null);
+    try {
+      const res = await importTelemetryFile(targetCode, batchFile, batchAutoSync, '');
+      setBatchResult(res);
+      setNotification({
+        type: 'success',
+        title: `Dataset Histórico Importado (${res.sensor_code})`,
+        message: `${res.records_inserted} registros nuevos indexados (${res.duration_days} días). Duplicados omitidos: ${res.duplicates_skipped}.`
+      });
+      await loadAllData();
+      setTestSensor(res.sensor_code);
+      if (res.metrics_discovered && res.metrics_discovered.length > 0) {
+        setTestMetric(res.metrics_discovered[0]);
+      }
+    } catch (err) {
+      setBatchResult({ error: err.message });
+      setNotification({
+        type: 'error',
+        title: 'Error en Importación Histórica',
+        message: err.message || 'No se pudo procesar el archivo CSV/JSON.'
+      });
+    } finally {
+      setBatchImporting(false);
     }
   };
 
@@ -430,7 +494,7 @@ export default function DataLakehouseView() {
               </span>
             </div>
             <p className="text-xs text-text-muted mb-4 min-h-[36px]">
-              Matrices de características para entrenamiento rápido de XGBoost: retardos temporales ($t-1, t-2, t-24$), clima Open-Meteo y horario de clases UCuenca.
+              Matrices de características para entrenamiento rápido de XGBoost: retardos temporales (t-1, t-2, t-24), clima Open-Meteo y horario de clases UCuenca.
             </p>
             <div className="space-y-2 border-t border-border pt-3 text-xs">
               <div className="flex justify-between py-1">
@@ -535,7 +599,143 @@ export default function DataLakehouseView() {
         )}
       </div>
 
-      {/* 5. Playground Interactivo de Prueba de Predicción */}
+      {/* 5. Importador Histórico por Lotes (CSV / JSON - ej. 1 Semana) */}
+      <div className="bg-white rounded-2xl border border-border p-5 shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-3 border-b border-border">
+          <div className="flex items-center gap-2">
+            <FileSpreadsheet size={18} className="text-emerald-600" />
+            <div>
+              <h3 className="font-bold text-sm text-text">
+                Importador Histórico por Lotes (CSV / JSON — Validación Offline 1 Semana+)
+              </h3>
+              <p className="text-[11px] text-text-muted">
+                Carga series capturadas fuera de línea con normalización canónica idempotente, cubos 15m/1h e indexación Bronce/Plata Parquet.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={handleDownloadSampleCsv}
+            className="px-3 py-1.5 rounded-xl border border-border bg-surface-alt hover:bg-slate-100 text-[11px] font-semibold text-text flex items-center gap-1.5 cursor-pointer shrink-0"
+          >
+            <Download size={13} />
+            <span>Descargar Plantilla CSV</span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div>
+            <label className="font-semibold text-text block mb-1">Destino del Sensor:</label>
+            <select
+              value={batchSensorMode}
+              onChange={(e) => setBatchSensorMode(e.target.value)}
+              className="w-full bg-surface-alt border border-border rounded-xl p-2 font-mono text-xs cursor-pointer"
+            >
+              <option value="EXISTING">Sensor existente</option>
+              <option value="CUSTOM">Crear / código nuevo</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="font-semibold text-text block mb-1">Código de Sensor:</label>
+            {batchSensorMode === 'EXISTING' ? (
+              <select
+                value={batchSensorCode}
+                onChange={(e) => setBatchSensorCode(e.target.value)}
+                className="w-full bg-surface-alt border border-border rounded-xl p-2 font-mono text-xs cursor-pointer"
+              >
+                {sensors.map(s => (
+                  <option key={s.id || s.sensor_code} value={s.sensor_code}>
+                    {s.sensor_code} ({s.name || s.type})
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input
+                type="text"
+                value={batchCustomCode}
+                onChange={(e) => setBatchCustomCode(e.target.value)}
+                placeholder="ej. SENS-AULA-1W"
+                className="w-full bg-surface-alt border border-border rounded-xl p-2 font-mono text-xs"
+              />
+            )}
+          </div>
+
+          <div className="sm:col-span-2">
+            <label className="font-semibold text-text block mb-1">Archivo de Telemetría (.csv o .json):</label>
+            <input
+              type="file"
+              accept=".csv,.json,text/csv,application/json"
+              onChange={(e) => setBatchFile(e.target.files?.[0] || null)}
+              className="w-full bg-surface-alt border border-border rounded-xl p-1.5 text-xs file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer"
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pt-1">
+          <label className="flex items-center gap-2 text-xs text-text cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={batchAutoSync}
+              onChange={(e) => setBatchAutoSync(e.target.checked)}
+              className="rounded border-border text-indigo-600 focus:ring-indigo-500"
+            />
+            <span>Sincronizar automáticamente Lakehouse Medallón (Bronce/Plata) y cubos 15m/1h</span>
+          </label>
+
+          <button
+            type="button"
+            onClick={handleBatchImport}
+            disabled={batchImporting || !batchFile || !(batchSensorMode === 'CUSTOM' ? batchCustomCode.trim() : batchSensorCode)}
+            className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs transition flex items-center gap-2 cursor-pointer disabled:opacity-50"
+          >
+            <Upload size={14} className={batchImporting ? 'animate-pulse' : ''} />
+            <span>{batchImporting ? 'Importando e Indexando...' : 'Importar Dataset Histórico'}</span>
+          </button>
+        </div>
+
+        {batchResult && (
+          <div className="mt-2 p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/60 text-xs space-y-2 animate-fadeIn">
+            {batchResult.error ? (
+              <div className="flex items-center gap-2 text-rose-700 font-semibold">
+                <AlertCircle size={15} />
+                <span>{batchResult.error}</span>
+              </div>
+            ) : (
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-bold text-emerald-900">
+                    Carga completada para {batchResult.sensor_code} · Ventana cubierta: {batchResult.duration_days} días
+                  </span>
+                  <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-200 text-emerald-900 font-bold">
+                    {batchResult.lake_synced ? 'BRONZE + SILVER SYNC OK' : 'OLTP ONLY'}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono">
+                  <div className="bg-white p-2 rounded-lg border border-emerald-100">
+                    <span className="text-text-muted text-[10px] block">Filas Leídas</span>
+                    <span className="font-bold text-slate-800">{batchResult.rows_received}</span>
+                  </div>
+                  <div className="bg-white p-2 rounded-lg border border-emerald-100">
+                    <span className="text-text-muted text-[10px] block">Registros Nuevos</span>
+                    <span className="font-bold text-emerald-700">{batchResult.records_inserted}</span>
+                  </div>
+                  <div className="bg-white p-2 rounded-lg border border-emerald-100">
+                    <span className="text-text-muted text-[10px] block">Duplicados Omitidos</span>
+                    <span className="font-bold text-slate-600">{batchResult.duplicates_skipped}</span>
+                  </div>
+                  <div className="bg-white p-2 rounded-lg border border-emerald-100">
+                    <span className="text-text-muted text-[10px] block">Métricas</span>
+                    <span className="font-bold text-indigo-700 truncate block">{(batchResult.metrics_discovered || []).join(', ')}</span>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* 6. Playground Interactivo de Prueba de Predicción */}
       <div className="bg-white rounded-2xl border border-border p-5 shadow-xs space-y-4">
         <div className="flex items-center justify-between pb-3 border-b border-border">
           <div className="flex items-center gap-2">
@@ -604,7 +804,7 @@ export default function DataLakehouseView() {
           </div>
 
           <div>
-            <label className="font-semibold text-text block mb-1">Cadencia ($\Delta t$):</label>
+            <label className="font-semibold text-text block mb-1">Cadencia (Δt):</label>
             <select
               value={testCadence}
               onChange={(e) => setTestCadence(e.target.value)}
@@ -702,30 +902,37 @@ export default function DataLakehouseView() {
         )}
       </div>
 
-      {/* 6. Diagrama de Linaje Científico */}
+      {/* 7. Diagrama de Linaje Científico */}
       <div className="bg-white rounded-2xl border border-border p-5 shadow-xs">
         <h3 className="text-xs font-bold text-text uppercase tracking-wider mb-3 flex items-center gap-2">
           <Info size={14} className="text-indigo-600" />
           <span>Flujo de Datos e Integración con Gemelo Digital 3D</span>
         </h3>
-        <div className="grid grid-cols-1 sm:grid-cols-5 gap-3 text-center text-xs">
-          <div className="bg-surface-alt p-3 rounded-xl border border-border flex flex-col items-center justify-center">
-            <span className="font-bold text-text">1. Sensores IoT</span>
-            <span className="text-[10px] text-text-muted mt-1">Facultad de Arquitectura (DHT11, CO2, Aforo)</span>
+        <div className="grid grid-cols-1 sm:grid-cols-7 gap-2.5 text-center text-xs items-center">
+          <div className="bg-surface-alt p-3 rounded-xl border border-border flex flex-col items-center justify-center h-full">
+            <span className="font-bold text-text">1. IoT Vivo / Batch CSV</span>
+            <span className="text-[10px] text-text-muted mt-1">MQTT, REST o lotes históricos (1 semana+)</span>
           </div>
           <div className="hidden sm:flex items-center justify-center text-indigo-400">
-            <ChevronRight size={20} />
+            <ChevronRight size={18} />
           </div>
-          <div className="bg-amber-50/70 p-3 rounded-xl border border-amber-200 flex flex-col items-center justify-center">
+          <div className="bg-amber-50/70 p-3 rounded-xl border border-amber-200 flex flex-col items-center justify-center h-full">
             <span className="font-bold text-amber-900">2. Bronce (Parquet)</span>
-            <span className="text-[10px] text-amber-700 mt-1">Micro-lotes inalterables de alta velocidad</span>
+            <span className="text-[10px] text-amber-700 mt-1">Particiones inmutables por watermark</span>
           </div>
           <div className="hidden sm:flex items-center justify-center text-indigo-400">
-            <ChevronRight size={20} />
+            <ChevronRight size={18} />
           </div>
-          <div className="bg-slate-100 p-3 rounded-xl border border-slate-300 flex flex-col items-center justify-center">
-            <span className="font-bold text-slate-800">3. Plata (15m Cubos)</span>
-            <span className="text-[10px] text-slate-600 mt-1">Series limpias sin outliers ni desfase temporal</span>
+          <div className="bg-slate-100 p-3 rounded-xl border border-slate-300 flex flex-col items-center justify-center h-full">
+            <span className="font-bold text-slate-800">3. Plata (15m / 1h Upsert)</span>
+            <span className="text-[10px] text-slate-600 mt-1">Cubos curados e hidratación híbrida</span>
+          </div>
+          <div className="hidden sm:flex items-center justify-center text-indigo-400">
+            <ChevronRight size={18} />
+          </div>
+          <div className="bg-indigo-50/70 p-3 rounded-xl border border-indigo-200 flex flex-col items-center justify-center h-full">
+            <span className="font-bold text-indigo-900">4. MLOps 24h / 60m</span>
+            <span className="text-[10px] text-indigo-700 mt-1">Conformal 95% + auditoría Drift</span>
           </div>
         </div>
       </div>
