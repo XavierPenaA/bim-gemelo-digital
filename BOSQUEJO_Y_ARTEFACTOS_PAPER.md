@@ -136,7 +136,7 @@
 * **Amenazas a la validez (transparencia obligatoria bajo Runeson & Höst / Piattini):**
   * *Validez interna/constructo:* El dataset de validación física corresponde a captura de **1 semana** cargada mediante ingesta histórica por lotes más sesiones piloto en vivo (suficiente para validar ciclo diurno y semanal en $15\text{ min}$, pero no variaciones estacionales multi-mes).
   * *Validez externa:* Instanciado en un edificio académico; transferencia a hospitales/plantas industriales requiere adaptar reglas físicas.
-  * *Usabilidad y seguridad operacional:* Evaluación formal SUS/TAM con personal de mantenimiento; en paso a producción campus, activar JWT/SSO sobre `users`, deshabilitar `EMQX_ALLOW_ANONYMOUS` y habilitar **MQTT sobre TLS (puerto 8883)**.
+  * *Usabilidad y seguridad operacional:* Evaluación formal SUS/TAM con personal de mantenimiento; a nivel de transporte IoT, el cliente MQTT ya implementa credenciales y **TLS (puerto 8883)** (ejecutado en LAN aislada por 1883 en piloto), requiriendo en campus solo configurar certificados TLS/SSL + modo no anónimo en EMQX y JWT/SSO sobre `users`.
 * **Declaración de Uso de IA Generativa:** Usar el texto oficial listo de `docs/INFORME_DECLARACION_IA_Y_TRAZABILIDAD_SDD.md`.
 
 ### Sección 7 · Conclusiones (~5%)

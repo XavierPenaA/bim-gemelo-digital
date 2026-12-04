@@ -132,7 +132,7 @@ El código fuente, los diagramas vectoriales, la especificación SDD (`IEEE Std 
 Al desacoplar la construcción de software en seis fases y cinco ADRs explícitos, cualquier universidad o municipio que disponga de un archivo `.ifc` puede replicar el despliegue en contenedores Docker sin licencias comerciales. Con transparencia científica se identifican tres limitaciones actuales del piloto:
 1. **Validez estadística por tamaño muestral piloto:** Aunque el motor está verificado con series continuas sintéticas de $N=72$ cubos (`XGBoost`) y poda OLTP hidratada desde Parquet Plata, los registros reales acumulados en campo presentan sesiones intermitentes ($N=12\text{--}16$ cubos contiguos), quedando pendiente la captura continua multi-mes para evaluar cobertura conformal empírica (*PICP/MPIW*) y ablación multi-semana.
 2. **Validez externa y factores humanos:** Resta completar la evaluación formal de usabilidad (**SUS** y **TAM**) con personal técnico de mantenimiento siguiendo a Runeson y Höst [16] y Piattini et al. [22].
-3. **Seguridad operacional:** El esquema relacional contempla la entidad `users` y roles administrativos, pero el prototipo de laboratorio opera en red controlada sin autenticación JWT/SSO activa; en despliegue institucional debe desactivarse el acceso anónimo en EMQX y habilitarse **MQTT sobre TLS (puerto 8883)**.
+3. **Seguridad operacional:** El cliente MQTT (backend y nodo Raspberry Pi 5) ya implementa autenticación y **MQTT sobre TLS (puerto 8883)**, operando en LAN aislada (puerto 1883) durante el piloto; el paso a producción en campus solo requiere configurar certificados TLS/SSL y modo no anónimo en EMQX, además de activar JWT/SSO sobre el esquema `users`.
 
 ---
 
