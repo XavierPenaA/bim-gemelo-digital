@@ -126,8 +126,8 @@ Para prevenir inestabilidades recurrentes al modelar telemetr\'ia edilicia real 
 \end{figure*}
 \begin{enumerate}
     \item \textbf{Alineaci\'on sub-horaria de covariables ex\'ogenas (UTC):} Cuando el dominio f\'isico requiere variables externas (p.\ ej.\ clima exterior o calendario operativo), las series horarias hist\'oricas y prospectivas de la misma fuente se interpolan linealmente entre $t_{\lfloor h \rfloor}$ y $t_{\lfloor h \rfloor + 1}$ con peso $w = \text{min}/60$, evitando saltos escalonados y sesgo entrenamiento--inferencia.
-    \item \textbf{Retardos restringidos a segmentos contiguos:} Los retardos $y_{t-1}, y_{t-2}$ y medias m\'oviles de 3~h se calculan \'unicamente dentro de segmentos continuos ($\Delta t_{\text{obs}} \le 2.5\,\Delta t$, o $\le 6$~h en capturas intermitentes), prohibiendo propagar diferencias a trav\'es de huecos multi-d\'ia. Los arm\'onicos diurnos exigen $\ge 6$ horas distintas y los semanales $\ge 7$ d\'ias distintos.
-    \item \textbf{Selecci\'on adaptativa $\mathcal{M}(N)$ e incertidumbre Conformal AR(1):}
+    \item \textbf{Retardos restringidos a segmentos contiguos:} Los retardos $y_{t-1}, y_{t-2}$ y medias m\'oviles de 3~h se calculan \'unicamente dentro de segmentos continuos ($\Delta t_{\text{obs}} \le 2.5\,\Delta t$ ---tolerancia configurable de un paso perdido--- o $\le 6$~h como cuarto de ciclo diurno en capturas intermitentes), prohibiendo propagar diferencias a trav\'es de huecos multi-d\'ia. Por identificabilidad trigonom\'etrica y de ciclo completo, los arm\'onicos diurnos exigen $\ge 6$ horas distintas (evitando colinealidad en arcos cortos) y los semanales $\ge 7$ d\'ias distintos.
+    \item \textbf{Selecci\'on adaptativa $\mathcal{M}(N)$ e incertidumbre Conformal AR(1):} El umbral $N \ge 64$ garantiza capacidad muestral para \texttt{TimeSeriesSplit} sobre $\sim$12--15 predictores, mientras \texttt{RidgeCV}~\cite{hoerl1970ridge} regulariza muestras reducidas ($6 \le N < 64$):
 \end{enumerate}
 \begin{equation}
 \mathcal{M}(N) =
@@ -137,7 +137,7 @@ Para prevenir inestabilidades recurrentes al modelar telemetr\'ia edilicia real 
 \text{Baseline Estacional } (t_0), & N < 6
 \end{cases}
 \end{equation}
-Durante la proyecci\'on recursiva en dominios con inercia (\texttt{THERMAL\_COMFORT}, \texttt{OCCUPANCY\_IAQ}), se aplica filtrado de primer orden y amortiguamiento de velocidad ($0.55$) con restricci\'on f\'isica de dominio. El cuantil conformal al 95\% $q_{0.95}$~\cite{angelopoulos2023} sobre residuos fuera de muestra se propaga al paso $h$ como:
+Durante la proyecci\'on recursiva en dominios con inercia (\texttt{THERMAL\_COMFORT}, \texttt{OCCUPANCY\_IAQ}), se aplica filtrado de primer orden con amortiguamiento configurable ($0.55 < 1$) para evitar oscilaciones y restricci\'on f\'isica de dominio. El cuantil conformal al 95\% $q_{0.95}$~\cite{angelopoulos2023} sobre residuos fuera de muestra se propaga al paso $h$ con factor AR(1) configurable ($\rho = 0.75$):
 \begin{equation}
 \text{IC}_{95\%}(t+h) = \hat{y}(t+h) \pm q_{0.95}\sqrt{\sum_{k=0}^{h-1} \rho^{2k}}, \quad \rho = 0.75
 \end{equation}
