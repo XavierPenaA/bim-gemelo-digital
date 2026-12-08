@@ -6,9 +6,16 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage{placeins}
 \usepackage{url}
 \usepackage{hyperref}
 \usepackage{cite}
+
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\dbltopfraction}{0.88}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.75}
+\renewcommand{\dblfloatpagefraction}{0.75}
 
 \hypersetup{
     colorlinks=true,
@@ -46,16 +53,12 @@ Una revisi\'on sistem\'atica previa conducida sobre 65 estudios indexados (2019-
 Siguiendo la ciencia del dise\~no (\textit{Design Science Research}, DSR) de Hevner et al.~\cite{hevner2004} y Peffers et al.~\cite{peffers2007}, este trabajo aporta: (i) una \textbf{metodolog\'ia constructiva en seis fases con cinco ADRs justificados} para construir aplicaciones web de Gemelos Digitales Open-BIM; y (ii) su \textbf{validaci\'on mediante un prototipo web completo y reproducible} en la Facultad de Arquitectura y Urbanismo de la Universidad de Cuenca.
 
 \section{Estado del Arte y Brecha Constructiva}
-Grieves y Vickers~\cite{grieves2017} y Tao et al.~\cite{tao2019} formalizaron la arquitectura ciber-f\'isica del Gemelo Digital, mientras Sepasgozar~\cite{sepasgozar2021} y Deng et al.~\cite{deng2021} delimitan su evoluci\'on desde la sombra digital hasta el gemelo predictivo. Revisiones recientes de alto alcance ---como AlBalkhy et al.~\cite{albalkhy2024} sobre 228 estudios (arquitectura en cuatro capas) y Parracho et al.~\cite{parracho2025} en 2025--- confirman tres brechas vigentes: ambig\"uedad pr\'actica sobre \textbf{c\'omo construir y mantener} aplicaciones operativas, escasa adopci\'on conjunta de \texttt{openBIM/IFC}~\cite{iso16739, tang2019, huang2023} y marcada subrepresentaci\'on en Sudam\'erica; normas como ISO~19650-1~\cite{iso19650} e ISO~23247-1~\cite{iso23247} tampoco descienden a patrones web ni persistencia.
-
-Entre implementaciones recientes (2020--2024) destacan seis referentes. Lu et al.~\cite{lu2020} demostraron la gesti\'on de campus en West Cambridge sin canal abierto \texttt{.frag}. Hosamo et al.~\cite{hosamo2023} integraron detecci\'on de fallos y predicci\'on t\'ermica sin calibraci\'on conformal. En 2024, Kang y Mo~\cite{kang2024} propusieron un marco BIM ambiental en tiempo real con ML pero sin QR de activos ni Lakehouse Parquet, mientras Hu y Assaad~\cite{hu2024} integraron BIM, IoT y rob\'otica/LiDAR con alta complejidad de hardware y sin fragmentos WebGL abiertos; paralelamente, Ma, Flanigan y Berg\'es~\cite{ma2024} definieron un roadmap conceptual de mantenimiento predictivo. En software libre, \textit{OpenTwins} de Robles, Mart\'in y D\'iaz~\cite{robles2023} orquesta Kafka, Ditto e InfluxDB en Unity/Grafana, pero prescinde de IFC~\cite{iso16739}, compresi\'on WebGL arquitect\'onica y Conformal Prediction.
-
-Frente a plataformas comerciales (Autodesk Tandem/APS, Azure Digital Twins, AWS IoT TwinMaker) con bloqueo de nube, la combinaci\'on abierta That Open Engine (\texttt{.frag})~\cite{thatopen2024}, Data Lakehouse Parquet~\cite{armbrust2021}, \texttt{XGBoost}~\cite{chen2016xgboost}/\texttt{RidgeCV}~\cite{hoerl1970ridge}, Conformal Prediction~\cite{angelopoulos2023} e \texttt{IEEE Std 1016-2009}~\cite{ieee1016} habilita una aplicaci\'on web \textit{on-premise} verificable (Tabla~\ref{tab:sota}).
-
 \begin{table*}[!t]
 \caption{Comparativa de enfoques del estado del arte (2020--2025) para construir aplicaciones de Gemelo Digital en edificaciones.}
 \label{tab:sota}
 \centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lccccccc}
 \toprule
@@ -75,34 +78,40 @@ Cloud Propietario (APS/ADT/TwinMaker) & PaaS Comercial & SVF2 / glTF & Parcial &
 }
 \end{table*}
 
+Grieves y Vickers~\cite{grieves2017} y Tao et al.~\cite{tao2019} formalizaron la arquitectura ciber-f\'isica del Gemelo Digital, mientras Sepasgozar~\cite{sepasgozar2021} y Deng et al.~\cite{deng2021} delimitan su evoluci\'on desde la sombra digital hasta el gemelo predictivo. Revisiones recientes de alto alcance ---como AlBalkhy et al.~\cite{albalkhy2024} sobre 228 estudios (arquitectura en cuatro capas) y Parracho et al.~\cite{parracho2025} en 2025--- confirman tres brechas vigentes: ambig\"uedad pr\'actica sobre \textbf{c\'omo construir y mantener} aplicaciones operativas, escasa adopci\'on conjunta de \texttt{openBIM/IFC}~\cite{iso16739, tang2019, huang2023} y marcada subrepresentaci\'on en Sudam\'erica; normas como ISO~19650-1~\cite{iso19650} e ISO~23247-1~\cite{iso23247} tampoco descienden a patrones web ni persistencia.
+
+Entre implementaciones recientes (2020--2024) destacan seis referentes. Lu et al.~\cite{lu2020} demostraron la gesti\'on de campus en West Cambridge sin canal abierto \texttt{.frag}. Hosamo et al.~\cite{hosamo2023} integraron detecci\'on de fallos y predicci\'on t\'ermica sin calibraci\'on conformal. En 2024, Kang y Mo~\cite{kang2024} propusieron un marco BIM ambiental en tiempo real con ML pero sin QR de activos ni Lakehouse Parquet, mientras Hu y Assaad~\cite{hu2024} integraron BIM, IoT y rob\'otica/LiDAR con alta complejidad de hardware y sin fragmentos WebGL abiertos; paralelamente, Ma, Flanigan y Berg\'es~\cite{ma2024} definieron un roadmap conceptual de mantenimiento predictivo. En software libre, \textit{OpenTwins} de Robles, Mart\'in y D\'iaz~\cite{robles2023} orquesta Kafka, Ditto e InfluxDB en Unity/Grafana, pero prescinde de IFC~\cite{iso16739}, compresi\'on WebGL arquitect\'onica y Conformal Prediction.
+
+Frente a plataformas comerciales (Autodesk Tandem/APS, Azure Digital Twins, AWS IoT TwinMaker) con bloqueo de nube, la combinaci\'on abierta That Open Engine (\texttt{.frag})~\cite{thatopen2024}, Data Lakehouse Parquet~\cite{armbrust2021}, \texttt{XGBoost}~\cite{chen2016xgboost}/\texttt{RidgeCV}~\cite{hoerl1970ridge}, Conformal Prediction~\cite{angelopoulos2023} e \texttt{IEEE Std 1016-2009}~\cite{ieee1016} habilita una aplicaci\'on web \textit{on-premise} verificable (Tabla~\ref{tab:sota}).
+
 \section{Metodolog\'ia Constructiva y Decisiones de Dise\~no}
 La metodolog\'ia prescribe seis fases constructivas distribuidas en una arquitectura web pol\'iglota de cuatro capas (Fig.~\ref{fig:metodologia}), resumidas con sus reglas de ingenier\'ia y artefactos verificables en la Tabla~\ref{tab:metodologia}.
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.92\textwidth]{docs/figuras/fig1_metodologia_arquitectura.pdf}
+\includegraphics[width=0.78\textwidth]{docs/figuras/fig1_metodologia_arquitectura.pdf}
 \caption{Arquitectura de referencia en cuatro capas de la aplicaci\'on web y trazabilidad de las seis fases metodol\'ogicas (F1--F6).}
 \label{fig:metodologia}
 \end{figure*}
 
-\begin{table}[!ht]
+\begin{table}[!htbp]
 \caption{Definici\'on operativa de la metodolog\'ia constructiva en seis fases.}
 \label{tab:metodologia}
 \centering
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{lp{3.4cm}p{3.6cm}}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{1.95cm}p{3.25cm}p{2.55cm}}
 \toprule
 \textbf{Fase} & \textbf{Regla Constructiva de Software} & \textbf{Artefacto Verificable} \\
 \midrule
-F1. Open-BIM WebGL & Extracci\'on jer\'arquica (\texttt{IfcSpace}) y transpilaci\'on \textit{non-blocking} a \texttt{.frag}. & \'Arbol espacial JSON y binario \texttt{.frag} instanciado. \\
+F1. Open-BIM WebGL & Extracci\'on jer\'arquica (\texttt{IfcSpace}) y compilaci\'on as\'incrona a \texttt{.frag}. & \'Arbol espacial JSON y binario \texttt{.frag} instanciado. \\
 F2. Trazabilidad QR & Enlace activo/sensor al \texttt{GlobalId} y planillas QR por aula. & Cat\'alogo de activos + reversi\'on \textit{Time-Travel}. \\
-F3. Ingesta Can\'onica & Streaming MQTT/REST + carga hist\'orica CSV/JSON; separa escalares/booleanos e infiere unidad. & Canal WebSocket en vivo + metadatos por variable. \\
-F4. Lakehouse Medall\'on & OLTP \texttt{WAL}/PostgreSQL~16 + \textit{watermark} Bronce y \textit{upsert} idempotente en Plata (\texttt{15m}/\texttt{1h}). & Particiones Parquet Bronce, Plata (hasta 180~d) y Oro. \\
-F5. Motor Predictivo & Hidrataci\'on h\'ibrida Plata Parquet + delta SQL, clima UTC interpolado, segmentos contiguos, $\mathcal{M}(N)$ y Conformal 95\%. & Pron\'osticos acotados, trazabilidad de origen y artefactos ML. \\
-F6. Lazo MLOps y Prescriptivo & Auditor\'ia cada 60~min (\textit{TTL 24~h}, $+15\%$ datos o \textit{Concept Drift} $>1.6\times\text{RMSE}$~\cite{gama2014}), 4 detectores y MQTT. & Error en l\'inea, acciones y \textit{Champion/Challenger}. \\
+F3. Ingesta Can\'onica & Streaming MQTT/REST + carga CSV/JSON; separa escalares/booleanos e infiere unidad. & Canal WebSocket en vivo + metadatos por variable. \\
+F4. Lakehouse Medall\'on & OLTP \texttt{WAL}/PostgreSQL~16 + \textit{watermark} Bronce y \textit{upsert} Plata (\texttt{15m}/\texttt{1h}). & Particiones Parquet Bronce, Plata (hasta 180~d) y Oro. \\
+F5. M\'odulo Predictivo & Series limpias Plata + SQL, contexto opcional y selector adaptativo con banda Conformal 95\%. & Pron\'osticos acotados, trazabilidad y artefactos ML. \\
+F6. Lazo MLOps & Auditor\'ia cada 60~min (reentreno 24~h, $+15\%$ datos o \textit{Drift}~\cite{gama2014}), 4 detectores y alertas MQTT. & Error en l\'inea, acciones y \textit{Champion/Challenger}. \\
 \bottomrule
-\end{tabular}%
-}
+\end{tabular}
 \end{table}
 
 \subsection{Decisiones Arquitect\'onicas de Dise\~no (ADR-1 a ADR-5)}
@@ -115,40 +124,28 @@ Para guiar a equipos de ingenier\'ia en la construcci\'on pr\'actica de la aplic
     \item \textbf{ADR-5 (Contratos SDD y trazabilidad f\'isica BLIR-QR):} La implementaci\'on completa se rige por contratos tipados OpenAPI bajo \texttt{IEEE Std 1016-2009}~\cite{ieee1016} y verificaci\'on automatizada, conectando cada elemento f\'isico en aula mediante rutas profundas por \texttt{GlobalId} con historial reversible de traslados.
 \end{itemize}
 
-\subsection{Protocolo Matem\'atico de las Fases 5 y 6 (Anti-Oscilaci\'on y Calibraci\'on)}
-Para prevenir inestabilidades recurrentes al modelar telemetr\'ia edilicia real en la aplicaci\'on web, la Fase~5 impone tres reglas obligatorias resumidas en el flujo de la Fig.~\ref{fig:ml_pipeline}:
+\subsection{Integraci\'on del M\'odulo Predictivo y MLOps (Fases 5 y 6)}
+En aplicaciones reales de edificaci\'on, las series de sensores suelen fallar al entrenar modelos complejos porque sufren desconexiones temporales o arrancan con pocos datos. Para resolverlo sin complicar la operaci\'on web, el m\'odulo predictivo aplica cuatro reglas pr\'acticas (Fig.~\ref{fig:ml_pipeline}):
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.92\textwidth]{docs/figuras/fig2_pipeline_ml_conformal.pdf}
-\caption{Flujo metodol\'ogico del motor predictivo adaptativo multi-dominio, control anti-oscilaci\'on y calibraci\'on conformal.}
+\includegraphics[width=0.78\textwidth]{docs/figuras/fig2_pipeline_ml_conformal.pdf}
+\caption{Flujo simplificado del m\'odulo predictivo adaptativo, control anti-oscilaci\'on y mantenimiento MLOps.}
 \label{fig:ml_pipeline}
 \end{figure*}
 \begin{enumerate}
-    \item \textbf{Alineaci\'on sub-horaria de covariables ex\'ogenas (UTC):} Cuando el dominio f\'isico requiere variables externas (p.\ ej.\ clima exterior o calendario operativo), las series horarias hist\'oricas y prospectivas de la misma fuente se interpolan linealmente entre $t_{\lfloor h \rfloor}$ y $t_{\lfloor h \rfloor + 1}$ con peso $w = \text{min}/60$, evitando saltos escalonados y sesgo entrenamiento--inferencia.
-    \item \textbf{Retardos restringidos a segmentos contiguos:} Los retardos $y_{t-1}, y_{t-2}$ y medias m\'oviles de 3~h se calculan \'unicamente dentro de segmentos continuos ($\Delta t_{\text{obs}} \le 2.5\,\Delta t$ ---tolerancia configurable de un paso perdido--- o $\le 6$~h como cuarto de ciclo diurno en capturas intermitentes), prohibiendo propagar diferencias a trav\'es de huecos multi-d\'ia. Por identificabilidad trigonom\'etrica y de ciclo completo, los arm\'onicos diurnos exigen $\ge 6$ horas distintas (evitando colinealidad en arcos cortos) y los semanales $\ge 7$ d\'ias distintos.
-    \item \textbf{Selecci\'on adaptativa $\mathcal{M}(N)$ e incertidumbre Conformal AR(1):} El umbral $N \ge 64$ garantiza capacidad muestral para \texttt{TimeSeriesSplit} sobre $\sim$12--15 predictores, mientras \texttt{RidgeCV}~\cite{hoerl1970ridge} regulariza muestras reducidas ($6 \le N < 64$):
+    \item \textbf{Resoluci\'on uniforme y contexto opcional:} Agrupa las lecturas en cubos regulares (\texttt{15~min} para control inmediato o \texttt{1~h} para horizontes largos) y, cuando el dominio f\'isico lo requiere (p.\ ej.\ clima exterior o calendario), interpola linealmente las variables externas de la misma fuente para evitar saltos horarios y sesgos entre entrenamiento e inferencia.
+    \item \textbf{Continuidad temporal sin huecos:} Las tendencias recientes se calculan solo dentro de tramos continuos, evitando mezclar lecturas separadas por desconexiones de varios d\'ias; adem\'as, los patrones diarios o semanales se activan \'unicamente cuando existe suficiente cobertura de horas o d\'ias observados.
+    \item \textbf{Selecci\'on autom\'atica del modelo seg\'un datos:} El sistema se adapta al volumen disponible sin fallar en arranque en fr\'io: usa una l\'inea base estacional con muy pocos registros ($< 6$ cubos), regresi\'on regularizada \texttt{RidgeCV}~\cite{hoerl1970ridge} durante la etapa piloto ($6\text{--}63$ cubos) y \texttt{XGBoost}~\cite{chen2016xgboost} con validaci\'on temporal cuando supera $64$ cubos.
+    \item \textbf{Incertidumbre confiable y MLOps sostenible:} Cada predicci\'on incorpora un suavizado anti-oscilaci\'on, l\'imites f\'isicos reales y una banda de confianza al 95\% mediante \textit{Conformal Prediction}~\cite{angelopoulos2023}. Para no saturar CPU, el sistema sincroniza Parquet y verifica el error en l\'inea cada 60~min, pero solo reentrena cada 24~h (o antes ante crecimiento $>15\%$ o degradaci\'on por \textit{Concept Drift}~\cite{gama2014}).
 \end{enumerate}
-\begin{equation}
-\mathcal{M}(N) =
-\begin{cases}
-\text{XGBoost reg.} + \text{TS-Split}, & N \ge 64 \\
-\text{Scaler} + \text{RidgeCV walk-fwd}, & 6 \le N < 64 \\
-\text{Baseline Estacional } (t_0), & N < 6
-\end{cases}
-\end{equation}
-Durante la proyecci\'on recursiva en dominios con inercia (\texttt{THERMAL\_COMFORT}, \texttt{OCCUPANCY\_IAQ}), se aplica filtrado de primer orden con amortiguamiento configurable ($0.55 < 1$) para evitar oscilaciones y restricci\'on f\'isica de dominio. El cuantil conformal al 95\% $q_{0.95}$~\cite{angelopoulos2023} sobre residuos fuera de muestra se propaga al paso $h$ con factor AR(1) configurable ($\rho = 0.75$):
-\begin{equation}
-\text{IC}_{95\%}(t+h) = \hat{y}(t+h) \pm q_{0.95}\sqrt{\sum_{k=0}^{h-1} \rho^{2k}}, \quad \rho = 0.75
-\end{equation}
-Asimismo, la fase de entrenamiento consume de forma h\'ibrida el hist\'orico columnar en Capa Plata Apache Parquet fusionado con el delta caliente OLTP, gobernado por el \textit{scheduler} de doble velocidad (auditor\'ia cada 60~min y TTL diario de 24~h) que reentrena ante crecimiento muestral $>15\%$ o \textit{Concept Drift} supervisado ($\text{RMSE}_{\text{vivo}} > 1.6\times\text{RMSE}_{\text{CV}}$ sobre $\ge 4$ evaluaciones \textit{ground-truth} recientes)~\cite{gama2014}.
 
 \section{Caso de Estudio: Facultad de Arquitectura — Universidad de Cuenca}
 Siguiendo los lineamientos de Runeson y H\"ost~\cite{runeson2009} y Piattini et al.~\cite{piattini2014}, la metodolog\'ia se instanci\'o construyendo una aplicaci\'on web operacional para el edificio principal de la Facultad de Arquitectura y Urbanismo (Cuenca, Ecuador, \texttt{UTC-5}) sobre Python~3.12 (FastAPI, SQLAlchemy, PyArrow, Scikit-Learn, XGBoost), React~19 y That Open Engine. La Fig.~\ref{fig:plataforma} muestra los cuatro m\'odulos principales capturados en operaci\'on real sobre el navegador.
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.96\textwidth]{docs/figuras/fig5_capturas_plataforma_real.pdf}
+\includegraphics[width=0.80\textwidth]{docs/figuras/fig5_capturas_plataforma_real.pdf}
 \caption{Capturas reales de la aplicaci\'on web construida para la Facultad de Arquitectura: (a) visor WebGL \texttt{.frag} a 105~FPS; (b) tablero predictivo conformal con serie observada y proyecci\'on \texttt{RidgeCV}; (c) consola Data Lakehouse Medall\'on y pol\'itica MLOps \texttt{24h/60m}; y (d) inventario BLIR con pr\'estamos y c\'odigos QR.}
 \label{fig:plataforma}
 \end{figure*}
@@ -157,38 +154,38 @@ El nodo f\'isico opera sobre \textbf{Raspberry Pi~5} (Python multihilo) con sens
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.92\textwidth]{docs/figuras/fig3_pronostico_conformal_comparativa.pdf}
+\includegraphics[width=0.78\textwidth]{docs/figuras/fig3_pronostico_conformal_comparativa.pdf}
 \caption{(a) Estabilizaci\'on de pron\'ostico t\'ermico +6~h con banda Conformal al 95\% frente al ciclo l\'imite previo sin segmentaci\'on; (b) pesos normalizados reales en \texttt{DHT11-AULA::temperature}.}
 \label{fig:pronostico}
 \end{figure*}
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.92\textwidth]{docs/figuras/fig4_compresion_bim_lakehouse.pdf}
-\caption{Resultados cuantitativos verificados de eficiencia del prototipo: (a) compresi\'on geom\'etrica \texttt{.ifc} $\rightarrow$ \texttt{.frag}, (b) huella del Data Lakehouse Parquet frente a SQLite y (c) reducci\'on de latencia mediante cach\'e \texttt{.joblib}.}
+\includegraphics[width=0.78\textwidth]{docs/figuras/fig4_compresion_bim_lakehouse.pdf}
+\caption{Resultados cuantitativos verificados de eficiencia del prototipo: (a) compresi\'on geom\'etrica \texttt{.ifc} $\rightarrow$ \texttt{.frag}, (b) huella del Data Lakehouse Parquet frente a SQLite y (c) reducci\'on de latencia mediante cach\'e de modelo.}
 \label{fig:benchmarks}
 \end{figure*}
 
-\begin{table}[!ht]
+\begin{table}[!htbp]
 \caption{Resultados verificados del caso de estudio en la Universidad de Cuenca.}
 \label{tab:resultados}
 \centering
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{lll}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{2.60cm}p{2.25cm}p{2.85cm}}
 \toprule
-\textbf{Fase / Serie del Caso de Estudio} & \textbf{Instanciaci\'on T\'ecnica} & \textbf{M\'etrica Verificada} \\
+\textbf{Fase / Serie Evaluada} & \textbf{Instanciaci\'on} & \textbf{M\'etrica Verificada} \\
 \midrule
-F1. Compresi\'on \texttt{.ifc} $\rightarrow$ \texttt{.frag} & That Open Fragments & 102.2 MB $\rightarrow$ 18.4 MB (\textbf{-82.0\%}) \\
-F4. Lakehouse Bronce & Parquet Snappy (46,385 filas) & 0.406 MB vs 9.14 MB SQLite (\textbf{-95.6\%}) \\
-F4. Lakehouse Total & Capas Bronce + Plata (43 arch.) & 0.662 MB (46,639 filas totales) \\
-F5. \texttt{DHT11::temperature} & \texttt{RidgeCV} contiguo ($N=16$) & MAE 0.920\,$^\circ$C, RMSE 1.014\,$^\circ$C \\
-F5. \texttt{DHT11::humidity} & \texttt{RidgeCV} contiguo ($N=12$) & MAE 1.754\%, RMSE 2.169\% \\
-F5. \texttt{DHT11::occupancy} & \texttt{RidgeCV} contiguo ($N=12$) & MAE 0.861 pers., RMSE 1.086 \\
-F5. \texttt{CO2} y \texttt{GROWATT::power} & \texttt{COLD\_START\_SEASONAL} ($N<6$) & 688.55 ppm y 26,919.5 W acotados \\
-F5--F6. Escalamiento & \texttt{XGBoost} ($72$ cubos) + \texttt{.joblib} & Latencia 1,299 ms $\rightarrow$ \textbf{105--125 ms} \\
+F1. Compresi\'on BIM & \texttt{.ifc} $\rightarrow$ \texttt{.frag} & 102.2~MB $\rightarrow$ 18.4~MB (\textbf{-82.0\%}) \\
+F4. Lakehouse Bronce & Parquet (46,385 filas) & 0.406~MB vs 9.14~MB SQLite (\textbf{-95.6\%}) \\
+F4. Lakehouse Total & Bronce + Plata (43 arch.) & 0.662~MB (46,639 filas totales) \\
+F5. \texttt{DHT11} Temp. & \texttt{RidgeCV} ($N=16$) & MAE 0.920\,$^\circ$C, RMSE 1.014\,$^\circ$C \\
+F5. \texttt{DHT11} Humedad & \texttt{RidgeCV} ($N=12$) & MAE 1.754\%, RMSE 2.169\% \\
+F5. \texttt{DHT11} Ocupaci\'on & \texttt{RidgeCV} ($N=12$) & MAE 0.861 pers., RMSE 1.086 \\
+F5. \texttt{CO2} y \texttt{GROWATT} & L\'inea base ($N<6$) & 688.55~ppm y 26,919.5~W acotados \\
+F5--F6. Escalamiento & \texttt{XGBoost} ($72$ c.) + cach\'e & Latencia 1,299~ms $\rightarrow$ \textbf{105--125~ms} \\
 \bottomrule
-\end{tabular}%
-}
+\end{tabular}
 \end{table}
 
 \subsection{Reproducibilidad, Despliegue Contenerizado y Artefacto Abierto}
@@ -201,7 +198,7 @@ Desacoplar la construcci\'on en seis fases y cinco ADRs permite desplegar aplica
 Se formul\'o y verific\'o una metodolog\'ia constructiva abierta en seis fases para dise\~nar e implementar aplicaciones web de Gemelos Digitales predictivos, validada en la Facultad de Arquitectura de la Universidad de Cuenca. Las decisiones de fragmentaci\'on \texttt{.frag}, ingesta can\'onica multi-m\'etrica, Lakehouse Medall\'on en Parquet, calibraci\'on conformal anti-oscilaci\'on y MLOps de doble velocidad conforman una referencia reproducible tanto para la ingenier\'ia pr\'actica de campus inteligentes como para futuras evaluaciones emp\'iricas longitudinales.
 
 \section*{Declaraci\'on de Uso de IA Generativa}
-Durante el desarrollo del software bajo la metodolog\'ia \textit{Spec-Driven Development} (SDD, IEEE~Std~1016-2009) y la preparaci\'on editorial de este manuscrito, los autores emplearon asistencia de modelos de lenguaje acotada a contratos formales de datos y verificaci\'on automatizada. Todas las decisiones arquitect\'onicas, los ADRs, la formulaci\'on matem\'atica del motor conformal, la evaluaci\'on experimental y las afirmaciones cient\'ificas fueron dise\~nadas y validadas \'integramente por los autores humanos.
+Durante el desarrollo del software bajo la metodolog\'ia \textit{Spec-Driven Development} (SDD, IEEE~Std~1016-2009) y la preparaci\'on editorial de este manuscrito, el autor emple\'o asistencia de modelos de lenguaje acotada a contratos formales de datos y verificaci\'on automatizada. Todas las decisiones arquitect\'onicas, los ADRs, la l\'ogica del m\'odulo predictivo, la evaluaci\'on experimental y las afirmaciones cient\'ificas fueron dise\~nadas y validadas \'integramente por el autor.
 
 \begin{thebibliography}{32}
 \bibitem{lu2020} Q.~Lu et al., ``Digital Twin-driven smart campus management: A case study of West Cambridge campus,'' \emph{IEEE Access}, vol.~8, pp. 151828--151841, 2020.

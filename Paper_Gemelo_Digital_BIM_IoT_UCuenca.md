@@ -75,17 +75,15 @@ Cada subsistema clave de la aplicación web responde a una decisión justificada
 * **ADR-4 (ML adaptativo + MLOps de doble velocidad 24 h / 60 min):** Reentrenar en cada consulta o cada pocos minutos genera *model thrashing* y satura CPU al escalar a decenas de sensores; fijar reentrenamiento rutinario cada **24 h** (ciclo diurno de 96 cubos de 15 min) y una auditoría liviana cada **60 min** que solo anticipa el reentrenamiento ante crecimiento $>15\%$ o *Concept Drift* [23] equilibra precisión y sostenibilidad.
 * **ADR-5 (Contratos SDD y trazabilidad física BLIR-QR):** La construcción completa se rige por contratos tipados OpenAPI bajo `IEEE Std 1016-2009` [28] y pruebas deterministas, vinculando bienes en aula mediante rutas profundas por `GlobalId` con historial reversible de movimientos.
 
-### 3.2 Protocolo Matemático de las Fases 5 y 6 (Anti-Oscilación y Calibración)
-Una contribución central de esta metodología es la formalización del pipeline predictivo (Figura 2) para evitar oscilaciones y sesgos en capturas reales:
+### 3.2 Integración del Módulo Predictivo y MLOps (Fases 5 y 6)
+En aplicaciones reales de edificación, las series de sensores suelen fallar al entrenar modelos complejos porque sufren desconexiones temporales o arrancan con pocos datos. Para resolverlo sin complicar la operación web, el módulo predictivo aplica cuatro reglas prácticas (Figura 2):
 
-![Flujo del motor predictivo adaptativo multi-dominio y calibración conformal](docs/figuras/fig2_pipeline_ml_conformal.png)
-*Figura 2. Protocolo matemático de la Fase 5 y Fase 6: hidratación híbrida, interpolación climática UTC, selector adaptativo M(N) y Conformal Prediction AR(1).*
-1. **Alineación sub-horaria de covariables exógenas en UTC:** Cuando el dominio físico requiere variables externas (p. ej. clima exterior o calendario operativo), las series horarias históricas y prospectivas de la misma fuente se interpolan linealmente entre $t_{\lfloor h \rfloor}$ y $t_{\lfloor h \rfloor + 1}$ con peso $w = \text{minuto}/60$, evitando saltos escalonados y sesgo entrenamiento–inferencia.
-2. **Ingeniería de retardos por segmentos contiguos:** Los retardos $y_{t-1}, y_{t-2}$ y medias móviles de 3 horas se calculan agrupando la serie por continuidad temporal ($\Delta t_{\text{obs}} \le 2.5\,\Delta t$ —tolerancia configurable a un paso perdido— o $\le 6\text{ h}$ como cuarto de ciclo diurno en series fragmentadas). Por identificabilidad trigonométrica y de ciclo completo, los armónicos circadianos exigen $\ge 6$ horas distintas (evitando colinealidad en arcos cortos) y los semanales $\ge 7$ días distintos.
-3. **Selección adaptativa $\mathcal{M}(N)$, amortiguamiento inercial y Conformal Prediction:** El umbral $N \ge 64$ asegura capacidad muestral para `TimeSeriesSplit` sobre $\sim$12–15 predictores, mientras `RidgeCV` [20] regulariza muestras reducidas ($6 \le N < 64$):
-   $$\mathcal{M}(N) = \begin{cases} \text{XGBRegressor regularizado} + \text{TimeSeriesSplit}, & N \ge 64 \\ \text{StandardScaler} + \text{RidgeCV walk-forward}, & 6 \le N < 64 \\ \text{Línea Base Estacional Anclada a } t_0, & N < 6 \end{cases}$$
-   En dominios inerciales (`THERMAL_COMFORT`, `OCCUPANCY_IAQ`) se aplica filtro de primer orden con amortiguamiento configurable ($0.55 < 1$) para evitar ciclos límite y acotamiento físico. La incertidumbre al 95% se propaga con el cuantil empírico conformal $q_{0.95}$ [21] y factor AR(1) configurable ($\rho = 0.75$):
-   $$\text{IC}_{95\%}(t+h) = \hat{y}(t+h) \pm q_{0.95}\sqrt{\sum_{k=0}^{h-1} \rho^{2k}}$$
+![Flujo simplificado del módulo predictivo adaptativo y MLOps](docs/figuras/fig2_pipeline_ml_conformal.png)
+*Figura 2. Flujo simplificado del módulo predictivo adaptativo, control anti-oscilación y mantenimiento MLOps.*
+1. **Resolución uniforme y contexto opcional:** Agrupa las lecturas en cubos regulares (`15 min` para control inmediato o `1 h` para horizontes largos) y, cuando el dominio físico lo requiere (p. ej. clima exterior o calendario), interpola linealmente las variables externas de la misma fuente para evitar saltos horarios y sesgos entre entrenamiento e inferencia.
+2. **Continuidad temporal sin huecos:** Las tendencias recientes se calculan solo dentro de tramos continuos, evitando mezclar lecturas separadas por desconexiones de varios días; además, los patrones diarios o semanales se activan únicamente cuando existe suficiente cobertura de horas o días observados.
+3. **Selección automática del modelo según datos:** El sistema se adapta al volumen disponible sin fallar en arranque en frío: usa una línea base estacional con muy pocos registros (`< 6` cubos), regresión regularizada `RidgeCV` [20] durante la etapa piloto (`6–63` cubos) y `XGBoost` [19] con validación temporal cuando supera `64` cubos.
+4. **Incertidumbre confiable y MLOps sostenible:** Cada predicción incorpora un suavizado anti-oscilación, límites físicos reales y una banda de confianza al 95% mediante *Conformal Prediction* [21]. Para no saturar CPU, el sistema sincroniza Parquet y verifica el error en línea cada `60 min`, pero solo reentrena cada `24 h` (o antes ante crecimiento $>15\%$ o degradación por *Concept Drift* [23]).
 
 ---
 
@@ -144,7 +142,7 @@ Se formuló y verificó una metodología constructiva abierta en seis fases para
 
 ## Declaración de Uso de Inteligencia Artificial Generativa
 
-Durante el desarrollo del prototipo bajo la metodología *Spec-Driven Development* (SDD, `IEEE Std 1016-2009`) y la edición de este manuscrito, los autores emplearon herramientas de IA generativa como soporte de codificación y verificación documental siguiendo contratos explícitos de datos y pruebas automatizadas ([Informe de Trazabilidad SDD](docs/INFORME_DECLARACION_IA_Y_TRAZABILIDAD_SDD.md)). Las decisiones arquitectónicas, los ADRs, el diseño metodológico de seis fases, la formulación conformal, los experimentos y todas las conclusiones científicas pertenecen y han sido verificadas íntegramente por los autores humanos.
+Durante el desarrollo del prototipo bajo la metodología *Spec-Driven Development* (SDD, `IEEE Std 1016-2009`) y la edición de este manuscrito, el autor empleó herramientas de IA generativa como soporte de codificación y verificación documental siguiendo contratos explícitos de datos y pruebas automatizadas ([Informe de Trazabilidad SDD](docs/INFORME_DECLARACION_IA_Y_TRAZABILIDAD_SDD.md)). Las decisiones arquitectónicas, los ADRs, el diseño metodológico de seis fases, la lógica del módulo predictivo, los experimentos y todas las conclusiones científicas pertenecen y han sido verificadas íntegramente por el autor.
 
 ---
 

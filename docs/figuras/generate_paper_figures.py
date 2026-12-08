@@ -144,38 +144,38 @@ def build_fig1_architecture():
 
     draw_box(ax, 0.48, 5.66, 2.90, 0.90, "Visor WebGL 3D (.frag)", "InstancedMesh (-82% peso)\nCortes por piso · Gizmo BLIR", ec=STEEL, title_color=NAVY)
     draw_box(ax, 3.65, 5.66, 3.00, 0.90, "Tablero Dinámico & BI", "Generador multi-métrica · Ctrl+K\nCurvas Conformal · Exportación CSV", ec=STEEL, title_color=NAVY)
-    draw_box(ax, 6.92, 5.66, 2.86, 0.90, "Trazabilidad QR & Admin", "Planillas QR por aula (?asset=GUID)\nTime-Travel · Descubrimiento IoT", ec=STEEL, title_color=NAVY)
+    draw_box(ax, 6.92, 5.66, 2.86, 0.90, "Trazabilidad QR & Admin", "Planillas QR por aula (GlobalId)\nTime-Travel · Descubrimiento IoT", ec=STEEL, title_color=NAVY)
 
-    draw_box(ax, 0.48, 3.80, 2.90, 1.02, "OLTP Relacional", "SQLite WAL / PostgreSQL 16\nÍndices compuestos + UNIQUE\nCatálogo IFC + bim_assets + rules", ec=NAVY, title_color=NAVY)
-    draw_box(ax, 3.65, 3.80, 3.00, 1.02, "Lakehouse Parquet Medallón", "Bronce incremental (watermark)\nPlata uniforme (15m/1h upsert)\nOro Feature Store (-95.6% disco)", ec=NAVY, title_color=NAVY)
-    draw_box(ax, 6.92, 3.80, 2.86, 1.02, "Motor ML & Conformal IC 95%", "Open-Meteo UTC interpolado\nCold-Start / RidgeCV / XGBoost\nEvaluación Ground-Truth + .joblib", ec=NAVY, title_color=NAVY)
+    draw_box(ax, 0.48, 3.80, 2.90, 1.02, "OLTP Relacional", "SQLite WAL / PostgreSQL 16\nÍndices compuestos + integridad\nCatálogo IFC, activos y reglas", ec=NAVY, title_color=NAVY)
+    draw_box(ax, 3.65, 3.80, 3.00, 1.02, "Lakehouse Parquet Medallón", "Bronce incremental (watermark)\nPlata uniforme (15m / 1h upsert)\nOro Feature Store (-95.6% disco)", ec=NAVY, title_color=NAVY)
+    draw_box(ax, 6.92, 3.80, 2.86, 1.02, "Motor Predictivo & MLOps", "Covariables externas (opcional)\nBase / RidgeCV / XGBoost + IC 95%\nAuditoría 60 min · Reentreno 24 h", ec=NAVY, title_color=NAVY)
 
-    draw_box(ax, 0.48, 2.04, 4.45, 0.90, "Normalizador Canónico (unified_ingestion.py)", "Clasifica magnitudes continuas vs. estados booleanos\nInfiere unidad individual por variable · Evita duplicados", ec=ROYAL, title_color=ROYAL)
-    draw_box(ax, 5.20, 2.04, 4.58, 0.90, "Evaluador IF-THEN & Bus Tiempo Real", "Reglas reactivas + pendiente cinética OLS\nDifusión WebSocket /ws/telemetry · Downlink MQTT", ec=ROYAL, title_color=ROYAL)
+    draw_box(ax, 0.48, 2.04, 4.45, 0.90, "Normalizador Canónico Dual", "Streaming EMQX (MQTT QoS 1) + Lotes CSV/JSON\nSepara magnitudes y booleanos · Infiere unidades", ec=ROYAL, title_color=ROYAL)
+    draw_box(ax, 5.20, 2.04, 4.58, 0.90, "Evaluador IF-THEN & Bus Tiempo Real", "Reglas reactivas y preventivas de borde\nDifusión WebSocket · Comandos Downlink MQTT", ec=ROYAL, title_color=ROYAL)
 
-    draw_box(ax, 0.48, 0.33, 2.90, 0.88, "Nodos Aula (RPi 5 + Sim)", "DHT11 + YOLOv8n + CO2 + Lux\nServo ventana + Luminarias", ec=SLATE_500, title_color=SLATE_900)
-    draw_box(ax, 3.65, 0.33, 3.00, 0.88, "Inversor Solar & MEP", "GROWATT-FACULTAD (W)\nBomba PUMP-01 (ThingsBoard)", ec=SLATE_500, title_color=SLATE_900)
+    draw_box(ax, 0.48, 0.33, 2.90, 0.88, "Nodo Aula (Raspberry Pi 5)", "DHT11 + Cámara USB (YOLOv8n)\nLEDs, pulsadores, buzzer y servo", ec=SLATE_500, title_color=SLATE_900)
+    draw_box(ax, 3.65, 0.33, 3.00, 0.88, "Inversor Solar & Simulador", "Growatt / ShinePhone (HTTPS 60 s)\nBanco simulado cuando RPi5 apagada", ec=SLATE_500, title_color=SLATE_900)
     draw_box(ax, 6.92, 0.33, 2.86, 0.88, "Activos Físicos & QR Sitio", "Mobiliario etiquetado en aulas\nEscaneo móvil + GlobalId IFC", ec=SLATE_500, title_color=SLATE_900)
 
-    draw_arrow(ax, 1.93, 1.21, 1.93, 2.04, "MQTT / REST", color=ROYAL)
-    draw_arrow(ax, 5.15, 1.21, 4.05, 2.04, "HTTP Poll", color=ROYAL)
+    draw_arrow(ax, 1.93, 1.21, 1.93, 2.04, "EMQX MQTT", color=ROYAL)
+    draw_arrow(ax, 5.15, 1.21, 4.05, 2.04, "HTTPS / CSV", color=ROYAL)
     draw_arrow(ax, 7.60, 2.04, 7.60, 1.21, "Downlink CMD", color=NAVY, label_offset=(0.72, 0.0))
 
     draw_arrow(ax, 1.93, 2.94, 1.93, 3.80, "Upsert OLTP", color=ROYAL)
     draw_arrow(ax, 3.38, 4.31, 3.65, 4.31, "", color=NAVY)
     draw_arrow(ax, 6.65, 4.31, 6.92, 4.31, "", color=NAVY)
 
-    draw_arrow(ax, 5.15, 4.82, 5.15, 5.66, "REST JSON / Evaluaciones", color=NAVY)
+    draw_arrow(ax, 5.15, 4.82, 5.15, 5.66, "REST JSON / Pronósticos", color=NAVY)
 
     ax.plot([9.78, 10.42, 10.42], [2.49, 2.49, 6.10], color=STEEL, lw=1.4, zorder=3)
     draw_arrow(ax, 10.42, 6.10, 9.78, 6.10, "", color=STEEL)
-    ax.text(10.42, 4.35, "WebSocket\n/ws/telemetry\n(1 Hz)", ha="center", va="center", fontsize=7.2,
+    ax.text(10.42, 4.35, "WebSocket\nTiempo Real\n(1 Hz)", ha="center", va="center", fontsize=7.2,
             color=STEEL, fontweight="bold",
             bbox=dict(boxstyle="round,pad=0.22", facecolor="#FFFFFF", edgecolor=STEEL, linewidth=0.8), zorder=5)
 
     ax.plot([9.78, 11.02, 11.02], [0.77, 0.77, 6.40], color=NAVY, lw=1.4, linestyle="--", zorder=3)
     draw_arrow(ax, 11.02, 6.40, 9.78, 6.40, "", color=NAVY)
-    ax.text(11.02, 3.10, "QR Móvil\n?asset=\nGlobalId", ha="center", va="center", fontsize=7.2,
+    ax.text(11.02, 3.10, "QR Móvil\n(GlobalId\nIFC)", ha="center", va="center", fontsize=7.2,
             color=NAVY, fontweight="bold",
             bbox=dict(boxstyle="round,pad=0.22", facecolor="#FFFFFF", edgecolor=NAVY, linewidth=0.8), zorder=5)
 
@@ -183,60 +183,60 @@ def build_fig1_architecture():
 
 
 def build_fig2_ml_pipeline():
-    fig, ax = plt.subplots(figsize=(11.4, 5.6), facecolor="#FFFFFF")
+    fig, ax = plt.subplots(figsize=(11.4, 4.7), facecolor="#FFFFFF")
     ax.set_xlim(0, 11.4)
-    ax.set_ylim(0, 5.8)
+    ax.set_ylim(0, 4.9)
     ax.axis("off")
 
-    ax.text(5.7, 5.52, "Protocolo Predictivo Adaptativo, Anti-Oscilación y Calibración Conformal (Fases 5 y 6)",
-            ha="center", va="center", fontsize=11.2, fontweight="bold", color=NAVY)
+    ax.text(5.7, 4.65, "Flujo Simplificado del Módulo Predictivo Adaptativo y MLOps (Fases 5 y 6)",
+            ha="center", va="center", fontsize=11.0, fontweight="bold", color=NAVY)
 
-    draw_box(ax, 0.25, 3.12, 3.25, 1.98,
-             "1. Cubos Regulares & Segmentos",
-             "Hidratación híbrida: Plata Parquet + SQL\nΔt = 15min (≤6h) ó 1h (>6h)\nLags agrupados por continuidad temporal\n(gap ≤ 2.5·Δt; cero saltos multi-día)\nArmónicos horarios solo si ≥6h únicas",
-             fc=ICE, ec=NAVY, title_color=NAVY)
+    draw_box(ax, 0.25, 2.55, 3.25, 1.72,
+             "1. Serie Temporal Uniforme",
+             "Fusión Capa Plata Parquet + SQL\nIntervalos regulares (15 min / 1 h)\nCálculo solo en tramos continuos\n(evita saltos tras desconexiones)",
+             fc=ICE, ec=NAVY, title_color=NAVY, body_size=7.9)
 
-    draw_box(ax, 0.25, 0.72, 3.25, 1.95,
-             "2. Clima UTC & 4 Dominios Físicos",
-             "Open-Meteo past_days=14 + forecast=3\nInterpolación lineal minuto a minuto\nTHERMAL · ENERGY_SOLAR\nOCCUPANCY_IAQ · GENERIC_MEP\nHora solar local Cuenca (UTC-5)",
-             fc=SKY_PALE, ec=STEEL, title_color=ROYAL)
+    draw_box(ax, 0.25, 0.58, 3.25, 1.62,
+             "2. Contexto Externo (Opcional)",
+             "Variables externas interpoladas\n(ej. clima exterior o calendario)\nSeparación por dominio físico\n(térmico, solar, ocupación, MEP)",
+             fc=SKY_PALE, ec=STEEL, title_color=ROYAL, body_size=7.9)
 
-    draw_box(ax, 4.05, 3.72, 3.20, 1.38,
-             "3a. Régimen N < 6 Cubos",
-             "COLD_START_SEASONAL_NAIVE\nCurva circadiana anclada a Δ=0 en t₀\nCotas físicas obligatorias por dominio",
-             fc=SLATE_BG, ec=SLATE_500, title_color=SLATE_700)
+    draw_box(ax, 4.08, 3.12, 3.15, 1.15,
+             "3a. Arranque en Frío (< 6 cubos)",
+             "Línea base estacional anclada\nEvita fallos con pocos datos",
+             fc=SLATE_BG, ec=SLATE_500, title_color=SLATE_700, body_size=7.9)
 
-    draw_box(ax, 4.05, 2.22, 3.20, 1.32,
-             "3b. Régimen 6 ≤ N < 64 Cubos",
-             "Pipeline(StandardScaler, RidgeCV)\nPenalización L₂ automática α∈[0.5..40]\nValidación secuencial Walk-Forward",
-             fc=ICE, ec=STEEL, title_color=STEEL)
+    draw_box(ax, 4.08, 1.85, 3.15, 1.12,
+             "3b. Piloto Inicial (6–63 cubos)",
+             "Regresión RidgeCV regularizada\nValidación secuencial estable",
+             fc=ICE, ec=STEEL, title_color=STEEL, body_size=7.9)
 
-    draw_box(ax, 4.05, 0.72, 3.20, 1.32,
-             "3c. Régimen N ≥ 64 Cubos",
-             "XGBRegressor Regularizado (depth=3)\nValidación temporal TimeSeriesSplit\nImportancia normalizada por variables",
-             fc=SKY_PALE, ec=NAVY, title_color=NAVY)
+    draw_box(ax, 4.08, 0.58, 3.15, 1.12,
+             "3c. Histórico Amplio (≥ 64 cubos)",
+             "XGBoost + validación temporal\nImportancia de variables",
+             fc=SKY_PALE, ec=NAVY, title_color=NAVY, body_size=7.9)
 
-    draw_box(ax, 7.85, 3.05, 3.30, 2.05,
-             "4. Rollout & Conformal IC 95%",
-             "Filtro inercial 1er orden + amortiguación\nvelocidad (0.55) en proyección recursiva\nCuantil q₀.₉₅ de residuos OOF reales\nBanda AR(1): ± q₀.₉₅ · √Σ ρ²ᵏ (ρ=0.75)\nAcotado clamp_to_physical_bounds()",
-             fc="#FFFFFF", ec=NAVY, title_color=NAVY)
+    draw_box(ax, 7.85, 2.55, 3.30, 1.72,
+             "4. Pronóstico + Banda 95%",
+             "Suavizado anti-oscilación\nBanda de incertidumbre Conformal\n(95% sobre errores reales)\nLímites físicos por variable",
+             fc="#FFFFFF", ec=NAVY, title_color=NAVY, body_size=7.9)
 
-    draw_box(ax, 7.85, 0.72, 3.30, 1.98,
-             "5. Lazo Prescriptivo & MLOps",
-             "Cotejo contra rule_automations (MQTT)\nVerificación Ground-Truth (live_mae)\n4 Detectores: RESIDUAL_ANOMALY,\nOUTLIER_SPIKE, TREND_DRIFT, CBM\nCaché .joblib v1.6 (TTL 24h · Drift 60m)",
-             fc=SLATE_PALE, ec=ROYAL, title_color=ROYAL)
+    draw_box(ax, 7.85, 0.58, 3.30, 1.62,
+             "5. Alertas & MLOps Sostenible",
+             "Reglas preventivas por MQTT\nAuditoría de error cada 60 min\nReentreno automático cada 24 h\n(o antes si hay Concept Drift)",
+             fc=SLATE_PALE, ec=ROYAL, title_color=ROYAL, body_size=7.9)
 
-    draw_arrow(ax, 1.87, 2.67, 1.87, 3.12, "", color=ROYAL)
-    draw_arrow(ax, 3.50, 4.41, 4.05, 4.41, "", color=ROYAL)
-    draw_arrow(ax, 3.50, 3.95, 4.05, 2.88, "Selector M(N)", color=ROYAL, label_offset=(0.0, 0.15))
-    draw_arrow(ax, 3.50, 1.70, 4.05, 1.38, "", color=ROYAL)
+    draw_arrow(ax, 1.87, 2.20, 1.87, 2.55, "", color=ROYAL)
+    draw_arrow(ax, 3.50, 3.70, 4.08, 3.70, "", color=ROYAL)
+    draw_arrow(ax, 3.50, 3.25, 4.08, 2.41, "Según N", color=ROYAL, label_offset=(0.0, 0.14))
+    draw_arrow(ax, 3.50, 1.40, 4.08, 1.14, "", color=ROYAL)
 
-    draw_arrow(ax, 7.25, 4.41, 7.85, 4.41, "", color=NAVY)
-    draw_arrow(ax, 7.25, 2.88, 7.85, 3.95, "X*, q₉₅", color=NAVY, label_offset=(0.0, 0.14))
-    draw_arrow(ax, 7.25, 1.38, 7.85, 3.45, "", color=NAVY)
-    draw_arrow(ax, 9.50, 3.05, 9.50, 2.70, "IC 95%", color=NAVY)
+    draw_arrow(ax, 7.23, 3.70, 7.85, 3.70, "", color=NAVY)
+    draw_arrow(ax, 7.23, 2.41, 7.85, 3.30, "Modelo", color=NAVY, label_offset=(0.0, 0.12))
+    draw_arrow(ax, 7.23, 1.14, 7.85, 2.95, "", color=NAVY)
+    draw_arrow(ax, 9.50, 2.55, 9.50, 2.20, "IC 95%", color=NAVY)
 
-    ax.text(5.7, 0.24, "Nota: Cada artefacto versiona schema_version='1.6' (TTL 24h, crecimiento >15% o auditoría Concept Drift cada 60m).",
+    ax.text(5.7, 0.18, "Caché de modelos en disco para inferencia rápida (~115 ms) con reentrenamiento diario (24 h) y vigilancia cada 60 min.",
             ha="center", va="center", fontsize=8.0, color=SLATE_500, style="italic")
 
     save_both(fig, "fig2_pipeline_ml_conformal")
