@@ -125,7 +125,7 @@ Para prevenir inestabilidades recurrentes al modelar telemetr\'ia edilicia real 
 \label{fig:ml_pipeline}
 \end{figure*}
 \begin{enumerate}
-    \item \textbf{Interpolaci\'on clim\'atica sub-horaria en UTC (Open-Meteo):} Para acoplar covariables t\'ermicas y solares sin claves propietarias ni sesgo entrenamiento--inferencia, se consulta una ventana continua hist\'orica (14~d) y prospectiva (3~d) en Open-Meteo~\cite{openmeteo} (con respaldo circadiano local ante desconexi\'on), interpolando linealmente entre horas $t_{\lfloor h \rfloor}$ y $t_{\lfloor h \rfloor + 1}$ con peso $w = \text{min}/60$.
+    \item \textbf{Alineaci\'on sub-horaria de covariables ex\'ogenas (UTC):} Cuando el dominio f\'isico requiere variables externas (p.\ ej.\ clima exterior o calendario operativo), las series horarias hist\'oricas y prospectivas de la misma fuente se interpolan linealmente entre $t_{\lfloor h \rfloor}$ y $t_{\lfloor h \rfloor + 1}$ con peso $w = \text{min}/60$, evitando saltos escalonados y sesgo entrenamiento--inferencia.
     \item \textbf{Retardos restringidos a segmentos contiguos:} Los retardos $y_{t-1}, y_{t-2}$ y medias m\'oviles de 3~h se calculan \'unicamente dentro de segmentos continuos ($\Delta t_{\text{obs}} \le 2.5\,\Delta t$, o $\le 6$~h en capturas intermitentes), prohibiendo propagar diferencias a trav\'es de huecos multi-d\'ia. Los arm\'onicos diurnos exigen $\ge 6$ horas distintas y los semanales $\ge 7$ d\'ias distintos.
     \item \textbf{Selecci\'on adaptativa $\mathcal{M}(N)$ e incertidumbre Conformal AR(1):}
 \end{enumerate}
@@ -153,7 +153,7 @@ Siguiendo los lineamientos de Runeson y H\"ost~\cite{runeson2009} y Piattini et 
 \label{fig:plataforma}
 \end{figure*}
 
-El nodo f\'isico opera sobre \textbf{Raspberry Pi~5} (Python multihilo) con sensor \textbf{DHT11} (\texttt{temperature}, \texttt{humidity}), c\'amara USB ($640\times 480$) con \textbf{OpenCV + YOLOv8n} (\texttt{occupancy} y luces en aula vac\'ia) y GPIO (LEDs, pulsadores, \textit{buzzer} y servo) en \texttt{DHT11-AULA} v\'ia \textbf{EMQX~5.8} (MQTT QoS~1), junto a telemetr\'ia solar real \texttt{GROWATT-FACULTAD} (HTTPS cada 60~s). Simuladores Python prueban dominios extra (\texttt{co2}, \texttt{lux}, \texttt{PUMP-01}) cuando la placa est\'a apagada. La Tabla~\ref{tab:resultados} y las Figs.~\ref{fig:pronostico} y~\ref{fig:benchmarks} resumen los resultados tras sanear 46,385 lecturas activas en la base operacional.
+El nodo f\'isico opera sobre \textbf{Raspberry Pi~5} (Python multihilo) con sensor \textbf{DHT11} (\texttt{temperature}, \texttt{humidity}), c\'amara USB ($640\times 480$) con \textbf{OpenCV + YOLOv8n} (\texttt{occupancy} y luces en aula vac\'ia) y GPIO (LEDs, pulsadores, \textit{buzzer} y servo) en \texttt{DHT11-AULA} v\'ia \textbf{EMQX~5.8} (MQTT QoS~1), junto a telemetr\'ia solar real \texttt{GROWATT-FACULTAD} (HTTPS cada 60~s). Dado que ambas fuentes dependen del entorno exterior, la prueba de concepto integra adem\'as Open-Meteo~\cite{openmeteo} (14~d hist\'oricos + 3~d futuros, sin clave propietaria y con respaldo local); simuladores Python prueban dominios extra (\texttt{co2}, \texttt{lux}, \texttt{PUMP-01}) con la placa apagada. La Tabla~\ref{tab:resultados} y las Figs.~\ref{fig:pronostico} y~\ref{fig:benchmarks} resumen los resultados tras sanear 46,385 lecturas activas en la base operacional.
 
 \begin{figure*}[!t]
 \centering
