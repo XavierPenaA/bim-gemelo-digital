@@ -55,7 +55,7 @@ def save_both(fig, stem: str, dpi: int = 300):
     print(f"[OK] Generado {stem}.pdf y {stem}.png")
 
 
-def draw_box(ax, x, y, w, h, title, body, fc="#FFFFFF", ec=NAVY, title_color=NAVY, title_size=8.8, body_size=7.2, lw=1.25):
+def draw_box(ax, x, y, w, h, title, body, fc="#FFFFFF", ec=NAVY, title_color=NAVY, title_size=8.8, body_size=7.6, lw=1.25):
     box = FancyBboxPatch(
         (x, y), w, h,
         boxstyle="round,pad=0.015,rounding_size=0.06",
@@ -147,19 +147,19 @@ def build_fig1_architecture():
     draw_box(ax, 6.92, 5.66, 2.86, 0.90, "Trazabilidad QR & Admin", "Planillas QR por aula (GlobalId)\nTime-Travel · Descubrimiento IoT", ec=STEEL, title_color=NAVY)
 
     draw_box(ax, 0.48, 3.80, 2.90, 1.02, "OLTP Relacional", "SQLite WAL / PostgreSQL 16\nÍndices compuestos + integridad\nCatálogo IFC, activos y reglas", ec=NAVY, title_color=NAVY)
-    draw_box(ax, 3.65, 3.80, 3.00, 1.02, "Lakehouse Parquet Medallón", "Bronce incremental (watermark)\nPlata uniforme (15m / 1h upsert)\nOro Feature Store (-95.6% disco)", ec=NAVY, title_color=NAVY)
+    draw_box(ax, 3.65, 3.80, 3.00, 1.02, "Lakehouse Parquet Medallón", "Bronce Parquet (-95.6% vs SQLite)\nPlata uniforme (15m / 1h upsert)\nOro Feature Store (ML Ready)", ec=NAVY, title_color=NAVY)
     draw_box(ax, 6.92, 3.80, 2.86, 1.02, "Motor Predictivo & MLOps", "Covariables externas (opcional)\nBase / RidgeCV / XGBoost + IC 95%\nAuditoría 60 min · Reentreno 24 h", ec=NAVY, title_color=NAVY)
 
     draw_box(ax, 0.48, 2.04, 4.45, 0.90, "Normalizador Canónico Dual", "Streaming EMQX (MQTT QoS 1) + Lotes CSV/JSON\nSepara magnitudes y booleanos · Infiere unidades", ec=ROYAL, title_color=ROYAL)
     draw_box(ax, 5.20, 2.04, 4.58, 0.90, "Evaluador IF-THEN & Bus Tiempo Real", "Reglas reactivas y preventivas de borde\nDifusión WebSocket · Comandos Downlink MQTT", ec=ROYAL, title_color=ROYAL)
 
-    draw_box(ax, 0.48, 0.33, 2.90, 0.88, "Nodo Aula (Raspberry Pi 5)", "DHT11 + Cámara USB (YOLOv8n)\nLEDs, pulsadores, buzzer y servo", ec=SLATE_500, title_color=SLATE_900)
-    draw_box(ax, 3.65, 0.33, 3.00, 0.88, "Inversor Solar & Simulador", "Growatt / ShinePhone (HTTPS 60 s)\nBanco simulado cuando RPi5 apagada", ec=SLATE_500, title_color=SLATE_900)
-    draw_box(ax, 6.92, 0.33, 2.86, 0.88, "Activos Físicos & QR Sitio", "Mobiliario etiquetado en aulas\nEscaneo móvil + GlobalId IFC", ec=SLATE_500, title_color=SLATE_900)
+    draw_box(ax, 0.48, 0.33, 2.90, 0.88, "Nodos Edge IoT & Actuadores", "Sensores ambientales y visión local\nActuadores bidireccionales GPIO", ec=SLATE_500, title_color=SLATE_900)
+    draw_box(ax, 3.65, 0.33, 3.00, 0.88, "Servicios Externos & Lotes", "APIs energéticas / SCADA (HTTPS)\nCarga histórica offline (CSV/JSON)", ec=SLATE_500, title_color=SLATE_900)
+    draw_box(ax, 6.92, 0.33, 2.86, 0.88, "Activos Físicos & QR Sitio", "Mobiliario etiquetado en recintos\nEscaneo móvil + GlobalId IFC", ec=SLATE_500, title_color=SLATE_900)
 
-    draw_arrow(ax, 1.93, 1.21, 1.93, 2.04, "EMQX MQTT", color=ROYAL)
-    draw_arrow(ax, 5.15, 1.21, 4.05, 2.04, "HTTPS / CSV", color=ROYAL)
-    draw_arrow(ax, 7.60, 2.04, 7.60, 1.21, "Downlink CMD", color=NAVY, label_offset=(0.72, 0.0))
+    draw_arrow(ax, 1.45, 1.21, 1.45, 2.04, "EMQX MQTT", color=ROYAL)
+    draw_arrow(ax, 5.15, 1.21, 4.25, 2.04, "HTTPS / CSV", color=ROYAL)
+    draw_arrow(ax, 6.20, 2.04, 2.80, 1.21, "Downlink CMD", color=NAVY, label_offset=(0.18, 0.05))
 
     draw_arrow(ax, 1.93, 2.94, 1.93, 3.80, "Upsert OLTP", color=ROYAL)
     draw_arrow(ax, 3.38, 4.31, 3.65, 4.31, "", color=NAVY)
@@ -183,13 +183,10 @@ def build_fig1_architecture():
 
 
 def build_fig2_ml_pipeline():
-    fig, ax = plt.subplots(figsize=(11.4, 4.7), facecolor="#FFFFFF")
+    fig, ax = plt.subplots(figsize=(11.4, 4.45), facecolor="#FFFFFF")
     ax.set_xlim(0, 11.4)
-    ax.set_ylim(0, 4.9)
+    ax.set_ylim(0, 4.45)
     ax.axis("off")
-
-    ax.text(5.7, 4.65, "Flujo Simplificado del Módulo Predictivo Adaptativo y MLOps (Fases 5 y 6)",
-            ha="center", va="center", fontsize=11.0, fontweight="bold", color=NAVY)
 
     draw_box(ax, 0.25, 2.55, 3.25, 1.72,
              "1. Serie Temporal Uniforme",
@@ -212,13 +209,13 @@ def build_fig2_ml_pipeline():
              fc=ICE, ec=STEEL, title_color=STEEL, body_size=7.9)
 
     draw_box(ax, 4.08, 0.58, 3.15, 1.12,
-             "3c. Histórico Amplio (≥ 64 cubos)",
+             "3c. Mayor Disponibilidad (≥ 64 cubos)",
              "XGBoost + validación temporal\nImportancia de variables",
              fc=SKY_PALE, ec=NAVY, title_color=NAVY, body_size=7.9)
 
     draw_box(ax, 7.85, 2.55, 3.30, 1.72,
-             "4. Pronóstico + Banda 95%",
-             "Suavizado anti-oscilación\nBanda de incertidumbre Conformal\n(95% sobre errores reales)\nLímites físicos por variable",
+             "4. Pronóstico + Intervalo 95%",
+             "Suavizado anti-oscilación\nCobertura nominal Conformal (95%)\nsobre errores fuera de muestra\nLímites físicos por variable",
              fc="#FFFFFF", ec=NAVY, title_color=NAVY, body_size=7.9)
 
     draw_box(ax, 7.85, 0.58, 3.30, 1.62,
@@ -236,8 +233,13 @@ def build_fig2_ml_pipeline():
     draw_arrow(ax, 7.23, 1.14, 7.85, 2.95, "", color=NAVY)
     draw_arrow(ax, 9.50, 2.55, 9.50, 2.20, "IC 95%", color=NAVY)
 
-    ax.text(5.7, 0.18, "Caché de modelos en disco para inferencia rápida (~115 ms) con reentrenamiento diario (24 h) y vigilancia cada 60 min.",
-            ha="center", va="center", fontsize=8.0, color=SLATE_500, style="italic")
+    # Retroalimentación MLOps (lazo cerrado)
+    ax.plot([7.85, 7.55, 7.55, 5.65, 5.65], [0.88, 0.88, 0.25, 0.25, 0.58],
+            color=ROYAL, lw=1.25, linestyle="--", zorder=3)
+    draw_arrow(ax, 5.65, 0.35, 5.65, 0.58, "", color=ROYAL)
+    ax.text(6.60, 0.25, "Reentreno 24h / Drift (60m)", ha="center", va="center", fontsize=7.2,
+            color=ROYAL, fontweight="bold",
+            bbox=dict(boxstyle="round,pad=0.18", facecolor="#FFFFFF", edgecolor=ROYAL, linewidth=0.6), zorder=5)
 
     save_both(fig, "fig2_pipeline_ml_conformal")
 
@@ -262,15 +264,15 @@ def build_fig3_forecast_plot():
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.2, 4.1), facecolor="#FFFFFF",
                                    gridspec_kw={"width_ratios": [1.55, 1.0], "wspace": 0.28})
 
-    ax1.fill_between(steps_t, y_lo, y_hi, color=COBALT, alpha=0.11, label="Banda Conformal IC 95% (AR(1), ρ=0.75)")
+    ax1.fill_between(steps_t, y_lo, y_hi, color=COBALT, alpha=0.11, label="Intervalo Conformal (95% nominal)")
     ax1.plot(steps_t, y_lo, "--", color=SLATE_LIGHT, lw=0.9)
     ax1.plot(steps_t, y_hi, "--", color=SLATE_LIGHT, lw=0.9)
     ax1.plot(steps_t, y_prev_cycle, ":", color=SLATE_500, lw=1.6, marker="x", markersize=3.5,
-             label="Comportamiento previo sin segmentación (ciclo límite)")
+             label="Referencia previa sin segmentación (ciclo límite)")
     ax1.plot(steps_t, y_pred, "-", color=NAVY, lw=2.3, marker="o", markersize=3.8,
-             label="Trayectoria estabilizada v1.6 (RidgeCV contiguo + inercia)")
+             label="Pronóstico estabilizado (RidgeCV contiguo)")
 
-    ax1.set_title("(a) Pronóstico térmico +6h (DHT11-AULA :: temperature)", fontsize=9.8, fontweight="bold", color=SLATE_900, pad=8)
+    ax1.set_title("(a) Estabilidad numérica +6h (sin ground-truth futuro)", fontsize=9.6, fontweight="bold", color=SLATE_900, pad=8)
     ax1.set_xlabel("Horizonte futuro (horas desde t₀)", fontsize=8.5, color=SLATE_700)
     ax1.set_ylabel("Temperatura interior (°C)", fontsize=8.5, color=SLATE_700)
     ax1.set_xticks([1, 2, 3, 4, 5, 6])
@@ -291,7 +293,7 @@ def build_fig3_forecast_plot():
         ax2.text(b.get_width() + 0.6, b.get_y() + b.get_height() / 2, f"{v:.1f}%",
                  va="center", ha="left", fontsize=7.8, fontweight="bold", color=SLATE_700)
 
-    ax2.set_title("(b) Contribución normalizada de variables", fontsize=9.8, fontweight="bold", color=SLATE_900, pad=8)
+    ax2.set_title("(b) Top-6 pesos normalizados (suma 82.5%)", fontsize=9.6, fontweight="bold", color=SLATE_900, pad=8)
     ax2.set_xlabel("Peso relativo en el modelo (%)", fontsize=8.5, color=SLATE_700)
     ax2.set_xlim(0, max(vals) * 1.28 if vals else 30)
     ax2.grid(axis="x", linestyle="--", alpha=0.45, color=BORDER)
@@ -349,17 +351,17 @@ def build_fig4_benchmarks():
 def build_fig5_platform_screenshots():
     cap_dir = os.path.join(OUT_DIR, "capturas")
     panels = [
-        (os.path.join(cap_dir, "cap1_monitor_3d.png"), "(a) Visor WebGL Open-BIM (.frag) a 105 FPS"),
-        (os.path.join(cap_dir, "cap2_analitica_predictiva.png"), "(b) Tablero Predictivo Conformal IC 95%"),
-        (os.path.join(cap_dir, "cap3_lakehouse_mlops.png"), "(c) Data Lakehouse Medallón y MLOps (24h / 60m)"),
-        (os.path.join(cap_dir, "cap4_activos_blir_qr.png"), "(d) Repositorio BLIR, Préstamos y Códigos QR"),
+        (os.path.join(cap_dir, "cap1_monitor_3d.png"), (45, 900, 0, 1180), "(a) Visor WebGL Open-BIM (.frag)"),
+        (os.path.join(cap_dir, "cap2_analitica_predictiva.png"), (125, 760, 20, 1420), "(b) Pronóstico Conformal (95% nominal)"),
+        (os.path.join(cap_dir, "cap3_lakehouse_mlops.png"), (135, 425, 155, 1285), "(c) Consola Lakehouse y Scheduler MLOps (24h/60m)"),
+        (os.path.join(cap_dir, "cap4_activos_blir_qr.png"), (110, 700, 10, 1430), "(d) Inventario BLIR, Préstamos y QR"),
     ]
-    fig, axes = plt.subplots(2, 2, figsize=(11.4, 7.1), facecolor="#FFFFFF",
+    fig, axes = plt.subplots(2, 2, figsize=(11.4, 6.8), facecolor="#FFFFFF",
                              gridspec_kw={"wspace": 0.08, "hspace": 0.16})
-    for ax, (img_path, title) in zip(axes.flat, panels):
-        img = mpimg.imread(img_path)
-        ax.imshow(img)
-        ax.set_title(title, fontsize=8.4, fontweight="bold", color=NAVY, pad=6)
+    for ax, (img_path, (y0, y1, x0, x1), title) in zip(axes.flat, panels):
+        img = mpimg.imread(img_path)[y0:y1, x0:x1]
+        ax.imshow(img, aspect="auto")
+        ax.set_title(title, fontsize=8.8, fontweight="bold", color=NAVY, pad=6)
         ax.set_xticks([])
         ax.set_yticks([])
         for sp in ax.spines.values():
