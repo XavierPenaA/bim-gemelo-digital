@@ -38,7 +38,7 @@
 \maketitle
 
 \begin{abstract}
-La construcci\'on de aplicaciones web operativas de Gemelo Digital (GD) sobre edificaciones existentes enfrenta desaf\'ios de interoperabilidad, integraci\'on de datos y reproducibilidad arquitect\'onica en entornos sin licencias propietarias. Este art\'iculo presenta una \textbf{metodolog\'ia constructiva abierta en seis fases}, desarrollada bajo \textit{Design Science Research} (DSR) con un enfoque dirigido por especificaciones (\textit{Spec-Driven Development}), documentado conforme a \texttt{IEEE Std 1016-2009} y contratos OpenAPI sobre est\'andares Open-BIM (\texttt{ISO 16739-1}). Se formalizan cinco Decisiones Arquitect\'onicas de Dise\~no (ADR-1 a ADR-5): (1) compilaci\'on WebGL as\'incrona \texttt{.ifc} $\rightarrow$ \texttt{.frag}; (2) ingesta can\'onica dual (\textit{streaming} y lotes) con inferencia de unidades; (3) persistencia pol\'iglota \texttt{OLTP} + \textit{Data Lakehouse Medall\'on} en Apache Parquet; (4) modelado predictivo adaptativo con cobertura nominal conformal del 95\% y MLOps de doble velocidad (24~h / 60~min); y (5) contratos OpenAPI y trazabilidad f\'isica QR vinculada al \texttt{GlobalId} (\textit{Building-Level Inventory Repository}, BLIR). La plataforma basada en componentes de c\'odigo abierto, desplegable localmente, se valida en la Facultad de Arquitectura y Urbanismo de la Universidad de Cuenca, comprimiendo el modelo de 102.2~MB a 18.4~MB (-82.0\%), reduciendo en un 95.6\% la huella hist\'orica de 46,385 lecturas crudas en Parquet Bronce frente a SQLite (0.406~MB vs.\ 9.14~MB) y sirviendo inferencias cacheadas en $\sim$105--125~ms.
+La construcci\'on de aplicaciones web operativas de Gemelo Digital (GD) sobre edificaciones existentes enfrenta desaf\'ios de interoperabilidad, integraci\'on de datos y reproducibilidad arquitect\'onica en entornos sin licencias propietarias. Este art\'iculo presenta una \textbf{metodolog\'ia constructiva abierta en seis fases}, desarrollada bajo \textit{Design Science Research} (DSR) con un enfoque dirigido por especificaciones (\textit{Spec-Driven Development}), documentado en alineaci\'on con \texttt{IEEE Std 1016-2009} y contratos OpenAPI sobre est\'andares Open-BIM (\texttt{ISO 16739-1}). Se formalizan cinco Decisiones Arquitect\'onicas de Dise\~no (ADR-1 a ADR-5): (1) compilaci\'on WebGL as\'incrona \texttt{.ifc} $\rightarrow$ \texttt{.frag}; (2) ingesta can\'onica dual (\textit{streaming} y lotes) con inferencia de unidades; (3) persistencia pol\'iglota \texttt{OLTP} + \textit{Data Lakehouse Medall\'on} en Apache Parquet; (4) modelado predictivo adaptativo con cobertura nominal conformal del 95\% y MLOps de doble velocidad (24~h / 60~min); y (5) contratos OpenAPI y trazabilidad f\'isica QR vinculada al \texttt{GlobalId} (\textit{Building-Level Inventory Repository}, BLIR). La plataforma abierta, desplegable localmente, se valida en la Facultad de Arquitectura y Urbanismo de la Universidad de Cuenca y se verifica su portabilidad en cuatro modelos IFC p\'ublicos adicionales (arquitectura y MEP, IFC2X3/IFC4), comprimiendo entre 85.3\% y 96.4\% (102.21~MB a 3.67~MB en UCuenca) con 100\% de conservaci\'on de \texttt{GlobalId}, reduciendo en 96.1\% la huella hist\'orica de 63,513 lecturas en Parquet Bronce frente a SQLite (0.547~MB vs.\ 13.91~MB) y sirviendo inferencias cacheadas con mediana de 133--167~ms.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -50,7 +50,7 @@ Las instituciones de educaci\'on superior gestionan infraestructuras acad\'emica
 
 Revisiones recientes sobre el entorno construido~\cite{deng2021, albalkhy2024} advierten que gran parte de la literatura se concentra en taxonom\'ias conceptuales, persistiendo vac\'ios de ingenier\'ia sobre c\'omo construir y mantener aplicaciones web completas sin bloqueo tecnol\'ogico (\textit{vendor lock-in}). En la pr\'actica, los desarrolladores enfrentan cinco obst\'aculos acoplados: (1) sobrecarga de memoria en cliente al procesar modelos IFC extensos~\cite{tang2019}; (2) desacoplamiento entre la gesti\'on f\'isica de activos en aulas y sus entidades 3D; (3) mezcla de telemetr\'ia continua, banderas booleanas y unidades incompatibles~\cite{huang2023}; (4) inestabilidad num\'erica al entrenar modelos sobre series intermitentes~\cite{dewilde2023, hosamo2023}; y (5) ausencia de contratos formales entre interfaz web, almacenamiento y anal\'itica.
 
-El proceso de investigaci\'on sigue \textit{Design Science Research} (DSR)~\cite{hevner2004, peffers2007} ---identificaci\'on de obst\'aculos, dise\~no del artefacto, demostraci\'on en caso real y evaluaci\'on t\'ecnica--- aplicando especificaci\'on previa conforme a \texttt{IEEE Std 1016-2009}~\cite{ieee1016}. Sus aportes son: (i) una \textbf{metodolog\'ia constructiva en seis fases con cinco ADRs justificados}; y (ii) su \textbf{instanciaci\'on como prototipo web reproducible} en la Facultad de Arquitectura y Urbanismo de la Universidad de Cuenca.
+El proceso de investigaci\'on sigue \textit{Design Science Research} (DSR)~\cite{hevner2004, peffers2007} ---identificaci\'on de obst\'aculos, dise\~no del artefacto, demostraci\'on en caso real y evaluaci\'on t\'ecnica--- aplicando especificaci\'on previa alineada con las directrices de \texttt{IEEE Std 1016-2009} (estado \textit{Inactive-Reserved})~\cite{ieee1016}. Sus aportes son: (i) una \textbf{metodolog\'ia constructiva en seis fases con cinco ADRs justificados}; y (ii) su \textbf{instanciaci\'on como prototipo web reproducible} en la Facultad de Arquitectura y Urbanismo de la Universidad de Cuenca.
 
 \section{Estado del Arte y Brecha Constructiva}
 \begin{table*}[!t]
@@ -69,7 +69,7 @@ Hosamo et al. (2023)~\cite{hosamo2023} & FDD + Confort ML & Parcial (BIM) & -- &
 OpenTwins (2023--2025)~\cite{robles2023, infante2025} & Framework Distribuido & -- (Unity/glTF) & -- & InfluxDB & ML puntual & \checkmark (Ditto) & \checkmark \\
 Kang y Mo (2024)~\cite{kang2024} & BIM + Monitoreo/ML & Parcial (BIM/3D) & -- & BD cl\'asica & ML puntual & Parcial & Parcial \\
 Hu y Assaad (2024)~\cite{hu2024} & BIM + Rob\'otica/IoT & Parcial (Web/3D) & Posicionamiento IPS & BD cl\'asica & -- & -- & N/R \\
-Herl\'e y Blankenbach (2024)~\cite{herle2024} & API Hypermedia BIM-IoT & -- (Metadatos) & \checkmark (REST/GUID) & N/R & -- & \checkmark (REST) & \checkmark \\
+Herl\'e y Blankenbach (2024)~\cite{herle2024} & API Hypermedia BIM-IoT & -- (Metadatos) & \checkmark (REST/GUID) & N/R & -- & Parcial (API REST) & \checkmark \\
 Ma, Flanigan y Berg\'es (2024)~\cite{ma2024} & Roadmap PdM & Conceptual & -- & -- & Conceptual & Conceptual & N/A \\
 Cloud Comercial (APS/ADT) & PaaS Propietario & SVF2 / glTF & Parcial & Cloud propietario & MLOps externo & \checkmark & -- (Vendor lock-in) \\
 \textbf{Esta Propuesta (UCuenca)} & \textbf{Metodolog\'ia + App} & \textbf{\checkmark (Open-BIM WebGL)} & \textbf{\checkmark (BLIR-QR + Reversi\'on)} & \textbf{\checkmark (OLTP + Parquet)} & \textbf{\checkmark (Nominal 95\% + Drift)} & \textbf{\checkmark (MQTT/WS)} & \textbf{\checkmark (Local + APIs opc.)} \\
@@ -80,16 +80,16 @@ Cloud Comercial (APS/ADT) & PaaS Propietario & SVF2 / glTF & Parcial & Cloud pro
 
 Grieves y Vickers~\cite{grieves2017} y Tao et al.~\cite{tao2019} formalizaron la arquitectura ciber-f\'isica del GD, mientras Sepasgozar~\cite{sepasgozar2021} y Deng et al.~\cite{deng2021} delimitan su evoluci\'on desde la sombra digital al gemelo predictivo. La revisi\'on de AlBalkhy et al.~\cite{albalkhy2024} sobre 228 estudios confirma una estructura en cuatro capas, pero revela ambig\"uedad sobre \textbf{c\'omo construir y mantener} sistemas operativos y escasa implementaci\'on en Sudam\'erica; normas como ISO~19650-1~\cite{iso19650} e ISO~23247-1~\cite{iso23247} describen marcos organizacionales sin precisar patrones web ni persistencia.
 
-En implementaciones recientes (2020--2025) destacan Lu et al.~\cite{lu2020} con una arquitectura multi-nivel en West Cambridge (sin canal abierto WebGL por fragmentos), Hosamo et al.~\cite{hosamo2023} en confort/FDD, Kang y Mo~\cite{kang2024} y Hu y Assaad~\cite{hu2024} en monitoreo ambiental 3D/IoT, y Ma et al.~\cite{ma2024} con un \textit{roadmap} conceptual de mantenimiento predictivo. Para interoperabilidad BIM--IoT existen ontolog\'ias sem\'anticas como Brick/SAREF4BLDG y APIs RESTful~\cite{herle2024}; en software libre, \textit{OpenTwins}~\cite{robles2023, infante2025} orquesta Kafka, Ditto e InfluxDB con visualizaci\'on Unity/Grafana (extendido a borde distribuido ARM en 2025), pero prescinde de IFC~\cite{iso16739} y cuantificaci\'on de incertidumbre.
+En implementaciones recientes (2020--2025) destacan Lu et al.~\cite{lu2020} con una arquitectura multi-nivel en West Cambridge (sin canal abierto WebGL por fragmentos), Hosamo et al.~\cite{hosamo2023} en confort/FDD, Kang y Mo~\cite{kang2024} y Hu y Assaad~\cite{hu2024} en monitoreo ambiental 3D/IoT, y Ma et al.~\cite{ma2024} con un \textit{roadmap} conceptual de mantenimiento predictivo. Para interoperabilidad BIM--IoT existen ontolog\'ias sem\'anticas como Brick~\cite{balaji2018} y SAREF4BLDG~\cite{etsi_saref4bldg} junto a APIs RESTful~\cite{herle2024}; en software libre, \textit{OpenTwins}~\cite{robles2023, infante2025} orquesta Kafka, Ditto e InfluxDB con visualizaci\'on Unity/Grafana (extendido a borde distribuido ARM en 2025), pero prescinde de IFC~\cite{iso16739} y cuantificaci\'on de incertidumbre.
 
-Frente a plataformas comerciales (Autodesk Tandem/APS, Azure Digital Twins), combinar \texttt{That Open Engine} (\texttt{.frag})~\cite{thatopen2024}, Data Lakehouse Parquet~\cite{armbrust2021}, \texttt{XGBoost}~\cite{chen2016xgboost}/\texttt{RidgeCV}~\cite{hoerl1970ridge}, \textit{Conformal Prediction}~\cite{angelopoulos2023} e \texttt{IEEE Std 1016-2009}~\cite{ieee1016} permite ensamblar una plataforma basada en componentes abiertos desplegables localmente (Tabla~\ref{tab:sota}, donde `--' indica no soportado y `N/R' no reportado).
+Frente a plataformas comerciales (Autodesk Tandem/APS, Azure Digital Twins), combinar \texttt{That Open Engine} (\texttt{.frag})~\cite{thatopen2024}, Data Lakehouse Parquet~\cite{armbrust2021}, \texttt{XGBoost}~\cite{chen2016xgboost}/\texttt{RidgeCV}~\cite{hoerl1970ridge}, \textit{Conformal Prediction}~\cite{angelopoulos2023} y directrices \texttt{IEEE Std 1016-2009}~\cite{ieee1016} permite ensamblar una plataforma basada en componentes abiertos desplegables localmente (Tabla~\ref{tab:sota}, donde `--' indica no soportado y `N/R' no reportado).
 
 \section{Metodolog\'ia Constructiva y Decisiones de Dise\~no}
 La metodolog\'ia prescribe seis fases constructivas independientes de proveedor sobre una arquitectura de referencia agn\'ostica al hardware en cuatro capas (Fig.~\ref{fig:metodologia}); sus principios transferibles y artefactos se resumen en la Tabla~\ref{tab:metodologia}.
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.78\textwidth]{docs/figuras/fig1_metodologia_arquitectura.pdf}
+\includegraphics[width=0.76\textwidth]{docs/figuras/fig1_metodologia_arquitectura.pdf}
 \caption{Arquitectura de referencia en cuatro capas (agn\'ostica al hardware) y trazabilidad de las seis fases constructivas (F1--F6).}
 \label{fig:metodologia}
 \end{figure*}
@@ -106,9 +106,9 @@ La metodolog\'ia prescribe seis fases constructivas independientes de proveedor 
 \midrule
 F1. Open-BIM WebGL & Extracci\'on espacial (\texttt{IfcSpace}) y compilaci\'on as\'incrona preservando identidad. & \'Arbol JSON + binario optimizado (\texttt{.frag}). \\
 F2. Trazabilidad BLIR-QR & Vinculaci\'on persistente activo/sensor al \texttt{GlobalId} con bit\'acora reversible. & Cat\'alogo de activos + etiquetas QR y reversi\'on. \\
-F3. Ingesta Can\'onica & Streaming MQTT/REST + lotes CSV/JSON; separa escalares/booleanos e infiere unidad. & Flujo en vivo + metadatos idempotentes. \\
+F3. Ingesta Dual & Streaming MQTT/REST + lotes CSV/JSON; separa escalares/booleanos e infiere unidad. & Flujo en vivo + metadatos idempotentes. \\
 F4. Persistencia Dual & Separaci\'on OLTP transaccional e hist\'orico columnar incremental (\textit{15m}/\textit{1h}). & BD operacional + particiones Parquet Bronce/Plata. \\
-F5. M\'odulo Predictivo & Series uniformes sin huecos, selector seg\'un $N$ e intervalo nominal 95\%. & Pron\'osticos acotados y modelos serializados. \\
+F5. M\'odulo ML & Series uniformes sin huecos, selecci\'on seg\'un $N$ e intervalo nominal 95\%. & Pron\'osticos acotados y modelos serializados. \\
 F6. Lazo MLOps & Auditor\'ia peri\'odica de error y \textit{Concept Drift}~\cite{gama2014} desacoplada del reentreno diario. & Error en l\'inea, alertas MQTT y registro ML. \\
 \bottomrule
 \end{tabular}
@@ -118,10 +118,10 @@ F6. Lazo MLOps & Auditor\'ia peri\'odica de error y \textit{Concept Drift}~\cite
 Cada subsistema responde a una decisi\'on arquitect\'onica con su respectiva alternativa descartada y compromiso asumido (\textit{trade-off}):
 \begin{itemize}
     \item \textbf{ADR-1 (Compilaci\'on WebGL \texttt{.frag} as\'incrona):} En lugar de parsear STEP en el cliente o exportar \texttt{glTF} sin sem\'antica, se compila \texttt{.frag} en hilo separado conservando el \texttt{GlobalId} IFC; \textit{trade-off:} requiere un paso previo de conversi\'on por modelo.
-    \item \textbf{ADR-2 (Normalizador can\'onico dual e inferencia de unidades):} Frente a grafos sem\'anticos completos (Brick/SAREF4BLDG) que exigen especialistas RDF/SPARQL, un normalizador ligero JSON/OpenAPI separa magnitudes continuas, booleanos y cargas hist\'oricas idempotentes por clave y marca de tiempo; \textit{trade-off:} sin inferencia ontol\'ogica nativa.
+    \item \textbf{ADR-2 (Normalizador can\'onico dual e inferencia de unidades):} Frente a grafos sem\'anticos completos (Brick~\cite{balaji2018}/SAREF4BLDG~\cite{etsi_saref4bldg}) que exigen especialistas RDF/SPARQL, un normalizador ligero JSON/OpenAPI separa magnitudes continuas, booleanos y cargas hist\'oricas idempotentes por clave y marca de tiempo; \textit{trade-off:} sin inferencia ontol\'ogica nativa.
     \item \textbf{ADR-3 (Persistencia pol\'iglota OLTP + Lakehouse Medall\'on):} Separa estado transaccional (\texttt{WAL}/PostgreSQL~16) de anal\'itica columnar Apache Parquet~\cite{armbrust2021} (Bronce por \textit{watermark} y Plata por \textit{upsert}); \textit{trade-off:} introduce sincronizaci\'on peri\'odica entre almacenes.
-    \item \textbf{ADR-4 (ML adaptativo + MLOps 24~h / 60~min):} Evita el \textit{model thrashing} de reentrenar en cada petici\'on fijando reentreno diario (24~h) y auditor\'ia liviana cada 60~min ante crecimiento $>15\%$ o \textit{Concept Drift}~\cite{gama2014}; \textit{trade-off:} latencia m\'axima de adaptaci\'on de hasta 60~min ante cambios abruptos.
-    \item \textbf{ADR-5 (Contratos SDD y trazabilidad f\'isica BLIR-QR):} Acopla especificaci\'on tipada OpenAPI (\texttt{IEEE Std 1016-2009}~\cite{ieee1016}) con etiquetado QR en sitio (\textit{Building-Level Inventory Repository}, BLIR) vinculado al \texttt{GlobalId}; \textit{trade-off:} exige etiquetado f\'isico inicial de recintos y bienes.
+    \item \textbf{ADR-4 (ML adaptativo + MLOps 24~h / 60~min):} Evita el \textit{model thrashing} de reentrenar en cada petici\'on fijando reentreno diario (24~h) y auditor\'ia liviana cada 60~min ante crecimiento $>15\%$ o \textit{Concept Drift}~\cite{gama2014}; \textit{trade-off:} detecci\'on peri\'odica de cambios cada 60~min ante derivas abruptas.
+    \item \textbf{ADR-5 (Contratos SDD y trazabilidad f\'isica BLIR-QR):} Acopla especificaci\'on tipada OpenAPI alineada con \texttt{IEEE Std 1016-2009}~\cite{ieee1016} con etiquetado QR en sitio (\textit{Building-Level Inventory Repository}, BLIR) vinculado al \texttt{GlobalId}; \textit{trade-off:} exige etiquetado f\'isico inicial de recintos y bienes.
 \end{itemize}
 
 \subsection{Integraci\'on del M\'odulo Predictivo y MLOps (Fases 5 y 6)}
@@ -129,7 +129,7 @@ Para evitar fallos por desconexiones o arranque en fr\'io sin sobrecargar la ope
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.78\textwidth]{docs/figuras/fig2_pipeline_ml_conformal.pdf}
+\includegraphics[width=0.76\textwidth]{docs/figuras/fig2_pipeline_ml_conformal.pdf}
 \caption{Flujo simplificado del m\'odulo predictivo adaptativo, control anti-oscilaci\'on y mantenimiento MLOps.}
 \label{fig:ml_pipeline}
 \end{figure*}
@@ -145,24 +145,26 @@ Siguiendo a Runeson y H\"ost~\cite{runeson2009} y Piattini et al.~\cite{piattini
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.78\textwidth]{docs/figuras/fig5_capturas_plataforma_real.pdf}
-\caption{Capturas reales de los cuatro m\'odulos de la plataforma web: (a) visor WebGL \texttt{.frag}; (b) pron\'ostico conformal (95\% nominal); (c) consola Lakehouse y \textit{scheduler} MLOps (\texttt{24h/60m}); y (d) inventario BLIR con pr\'estamos y c\'odigos QR.}
+\includegraphics[width=0.76\textwidth]{docs/figuras/fig5_capturas_plataforma_real.pdf}
+\caption{Capturas reales de los cuatro m\'odulos de la plataforma web: (a) visor WebGL \texttt{.frag}; (b) pron\'ostico conformal (95\% nominal); (c) consola Lakehouse (huella separada de OLTP) y \textit{scheduler} MLOps (\texttt{24h/60m}); y (d) inventario BLIR con pr\'estamos y QR.}
 \label{fig:plataforma}
 \end{figure*}
 
-El borde f\'isico real opera sobre \textbf{Raspberry Pi~5} con sensor \textbf{DHT11} (\texttt{temperature}, \texttt{humidity}; precisi\'on nominal de f\'abrica $\pm 2\,^\circ\text{C}$ y $\pm 5\%\,\text{HR}$), c\'amara USB ($640\times 480$) con \textbf{OpenCV + YOLOv8n} (\texttt{occupancy}) y actuadores GPIO en \texttt{DHT11-AULA} por \textbf{EMQX~5.8} (MQTT QoS~1), junto al inversor solar real \texttt{GROWATT-FACULTAD} (HTTPS cada 60~s) y Open-Meteo~\cite{openmeteo} como fuente externa gratuita. Para preservar privacidad en aulas, \textbf{el procesamiento visual ocurre 100\% local en la placa sin almacenar video ni rostros}, transmitiendo solo el conteo entero de personas. Cuando la placa est\'a apagada, un simulador en Python prueba dominios extra (\texttt{co2}, \texttt{lux}, \texttt{PUMP-01}). Durante el piloto se acumularon 46,385 lecturas crudas de alta frecuencia (1--2~s), las cuales se consolidan en $N=12\text{--}16$ cubos contiguos de \texttt{15~min} (3--4~h efectivas). La Tabla~\ref{tab:resultados} y las Figs.~\ref{fig:pronostico}--\ref{fig:benchmarks} detallan la evaluaci\'on separando procedencia real, simulada y controlada (donde Bronce Parquet compara la serie hist\'orica frente a SQLite mientras la BD operacional sigue activa, y la latencia compara entreno+CV completo frente a inferencia cacheada).
+El borde f\'isico real opera sobre \textbf{Raspberry Pi~5} con sensor \textbf{DHT11} (\texttt{temperature}, \texttt{humidity}; precisi\'on nominal $\pm 2\,^\circ\text{C}$ y $\pm 5\%\,\text{HR}$), c\'amara USB ($640\times 480$) con \textbf{OpenCV + YOLOv8n} (\texttt{occupancy}) y actuadores GPIO en \texttt{DHT11-AULA} por \textbf{EMQX~5.8} (MQTT QoS~1), junto al inversor solar \texttt{GROWATT-FACULTAD} (HTTPS cada 60~s) y Open-Meteo~\cite{openmeteo} como conector externo. Para preservar privacidad en aulas, \textbf{el procesamiento visual ocurre 100\% local sin almacenar video ni rostros}. Un simulador en Python prueba dominios extra (\texttt{co2}, \texttt{lux}, \texttt{PUMP-01}), acumulando 63,513 lecturas mixtas (63,502 de \texttt{DHT11-AULA}, 7 solares y 4 de prueba) consolidadas en $N=15\text{--}19$ cubos contiguos de \texttt{15~min}.
+
+\textbf{Protocolo de evaluaci\'on y portabilidad Open-BIM:} Los ensayos se ejecutaron localmente en un equipo Intel Core i5-12450H (15.7~GB RAM, Windows~11) bajo solicitud \'unica concurrente, reportando mediana y percentil~95 sobre 10 repeticiones en cach\'e (y 3 corridas en fr\'io). Los errores MAE/RMSE de \texttt{RidgeCV} provienen de validaci\'on cronol\'ogica \textit{walk-forward} fuera de muestra (no error de entrenamiento) como m\'etrica piloto exploratoria. Para verificar portabilidad independiente del edificio, el conversor \texttt{.ifc} $\rightarrow$ \texttt{.frag} y el extractor espacial procesaron sin errores cinco modelos reales y p\'ublicos (\texttt{IFC2X3} e \texttt{IFC4}, arquitectura y MEP): UCuenca (102.21 $\rightarrow$ 3.67~MB, \textbf{-96.4\%}, 15.03~s, 2,784 elem.), \textit{Revit ARC} (13.01 $\rightarrow$ 1.92~MB, -85.3\%, 2.87~s, 115 elem.), \textit{Duplex} (2.27 $\rightarrow$ 0.24~MB, -89.6\%, 1.20~s, 21 \texttt{IfcSpace}, 101 elem.), \textit{Sample House} (2.17 $\rightarrow$ 0.19~MB, -91.2\%, 1.14~s, 4 \texttt{IfcSpace}, 10 elem.) y \textit{Duplex MEP} (1.53 $\rightarrow$ 0.17~MB, -88.7\%, 1.02~s, 1 \texttt{IfcSpace}, 100 elem.), conservando el \textbf{100\% de \texttt{GlobalId}} (3,110/3,110 elementos y 37/37 espacios). La Tabla~\ref{tab:resultados} y las Figs.~\ref{fig:pronostico}--\ref{fig:benchmarks} detallan los resultados verificados.
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.76\textwidth]{docs/figuras/fig3_pronostico_conformal_comparativa.pdf}
-\caption{(a) Demostraci\'on de estabilidad num\'erica +6~h con intervalo nominal al 95\% (sin \textit{ground-truth} futuro); (b) top-6 pesos normalizados en \texttt{DHT11-AULA} (82.5\% acumulado).}
+\includegraphics[width=0.75\textwidth]{docs/figuras/fig3_pronostico_conformal_comparativa.pdf}
+\caption{(a) Demostraci\'on de estabilidad num\'erica +6~h con intervalo nominal al 95\% (sin \textit{ground-truth} futuro); (b) top-6 pesos normalizados en \texttt{DHT11-AULA} ($|w_j|/\sum_k |w_k|$ sobre predictores estandarizados, 82.3\% acumulado).}
 \label{fig:pronostico}
 \end{figure*}
 
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=0.76\textwidth]{docs/figuras/fig4_compresion_bim_lakehouse.pdf}
-\caption{Eficiencia de ingenier\'ia del prototipo: (a) compresi\'on geom\'etrica; (b) huella hist\'orica Bronce Parquet vs.\ SQLite; y (c) latencia entreno+CV vs.\ inferencia cacheada.}
+\caption{Eficiencia verificada: (a) portabilidad \texttt{.ifc} $\rightarrow$ \texttt{.frag} en 5 modelos; (b) huella hist\'orica Parquet (Bronce+Plata+Oro) frente a SQLite OLTP activo (63,513 filas); y (c) latencia mediana/p95 entre entreno+CV y cach\'e.}
 \label{fig:benchmarks}
 \end{figure*}
 
@@ -171,37 +173,38 @@ El borde f\'isico real opera sobre \textbf{Raspberry Pi~5} con sensor \textbf{DH
 \label{tab:resultados}
 \centering
 \scriptsize
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{p{1.85cm}p{0.92cm}p{1.80cm}p{2.88cm}}
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{p{1.88cm}p{1.02cm}p{1.62cm}p{2.96cm}}
 \toprule
-\textbf{Fase / Serie} & \textbf{Origen} & \textbf{M\'etodo / Regla} & \textbf{Evidencia Verificada} \\
+\textbf{Fase / Serie} & \textbf{Origen} & \textbf{M\'etodo / Regla} & \textbf{Evidencia Cuantificada} \\
 \midrule
-F1. BIM WebGL & Real & \texttt{.ifc} $\rightarrow$ \texttt{.frag} & 102.2 $\rightarrow$ 18.4~MB (\textbf{-82.0\%}), \texttt{GlobalId} OK \\
-F2. BLIR-QR & Prueba & Traslado / Reversi\'on & Escaneo, bit\'acora y \textit{Time-Travel} OK \\
-F3. Ingesta Dual & Prueba & Batch + Unidades & 1,344 filas 1W, 0 duplicados en re-subida \\
-F4. Lakehouse & Real & Parquet (46,385 f.) & Bronce 0.406 vs.\ 9.14~MB SQLite (\textbf{-95.6\%}) \\
-F5. \texttt{DHT11} Temp. & Real & \texttt{RidgeCV} ($N=16$) & Estabilidad MAE 0.920\,$^\circ$C (sensor $\pm 2\,^\circ$C) \\
-F5. \texttt{DHT11} Hum. & Real & \texttt{RidgeCV} ($N=12$) & MAE 1.754\%HR (sensor $\pm 5\%\,\text{HR}$) \\
-F5. \texttt{DHT11} Ocup. & Real & \texttt{RidgeCV} ($N=12$) & MAE 0.861 pers.\ (ref.\ YOLOv8n) \\
-F5. Solar / \texttt{CO2} & Real/Sim & L\'inea base ($N<6$) & Acotado operacional verificado \\
-F5--F6. Escala & Prueba & \texttt{XGBoost} + cach\'e & 1,299~ms (entreno+CV) $\rightarrow$ \textbf{105--125~ms} inf. \\
+F1. Portab. BIM & Real/P\'ub. & 5 IFC (2X3/4) & -85.3\% a \textbf{-96.4\%} (UCuenca 3.67~MB), 100\% \texttt{GlobalId} (3,110) \\
+F2. BLIR-QR & Prueba & Traslado/Rev. & 4 activos \texttt{GlobalId}, 6 eventos bit\'acora, 2 reversiones \\
+F3. Ingesta Dual & Real/Pru. & Batch + MQTT & 1,344 f.\ 1W (0 dup.); 4 reglas (\texttt{setLight}, \texttt{setServo}) \\
+F4. Lakehouse & Mixto & Parquet (63,513) & Bronce 0.547 vs.\ 13.91~MB SQLite (\textbf{-96.1\%}); tot.\ 0.845~MB \\
+F5. \texttt{DHT11} Temp. & Real & \texttt{RidgeCV} ($N=19$) & MAE \textit{walk-forward} 0.847\,$^\circ$C (sensor $\pm 2\,^\circ\text{C}$) \\
+F5. \texttt{DHT11} Hum. & Real & \texttt{RidgeCV} ($N=15$) & MAE \textit{walk-forward} 1.291\%HR (sensor $\pm 5\%\,\text{HR}$) \\
+F5. \texttt{DHT11} Ocup. & Real & \texttt{RidgeCV} ($N=15$) & MAE \textit{walk-forward} 1.557 pers.\ (ref.\ YOLOv8n) \\
+F5. Solar & Real & Base ($N<6$) & \texttt{GROWATT}: acotado operacional verificado \\
+F5. \texttt{CO2}/Bomba & Sim. & Base ($N<6$) & \texttt{co2}/\texttt{PUMP-01}: aislamiento f\'isico y cotas \\
+F5--F6. ML Cach\'e & Prueba & Cach\'e + CV & \texttt{XGBoost} 399 $\rightarrow$ \textbf{167~ms} (p95: 229); \texttt{Ridge} \textbf{133~ms} (p95: 173) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Reproducibilidad y Artefacto Abierto}
-El c\'odigo fuente, \texttt{docker-compose.yml} (PostgreSQL~16, EMQX~5.8, FastAPI y Node.js), especificaci\'on SDD y la suite \texttt{test\_system\_verification.py} se publican en \url{https://github.com/XavierPenaA/bim-gemelo-digital}, verificando en cinco grupos deterministas concurrencia \texttt{WAL}, interpolaci\'on UTC, hidrataci\'on Plata+SQL, \textit{Concept Drift}, API REST y carga CSV de 1 semana (672 cubos) con escalado a \texttt{XGBoost}.
+El c\'odigo fuente, \texttt{docker-compose.yml} (PostgreSQL~16, EMQX~5.8, FastAPI y Node.js), especificaci\'on SDD, modelos IFC de muestra, artefactos \texttt{.frag} y la suite \texttt{test\_system\_verification.py} se encuentran disponibles p\'ublicamente sin barrera de acceso en \url{https://github.com/XavierPenaA/bim-gemelo-digital} (licenciamiento abierto institucional tipo MIT en formalizaci\'on). La suite ejecuta cinco grupos deterministas: (1) PRAGMAs \texttt{WAL}/FK, \'indices compuestos y dialecto PostgreSQL; (2) servicio meteorol\'ogico UTC e interpolaci\'on sub-horaria; (3) ingesta can\'onica, exportaci\'on incremental Bronce/Plata, hidrataci\'on h\'ibrida, \textit{Concept Drift} y anomal\'ias residuales; (4) endpoints REST FastAPI y enmascaramiento de credenciales; y (5) carga hist\'orica CSV de 1 semana (672 cubos, 1,344 filas idempotentes) con escalado a \texttt{XGBoost} y cobertura nominal del 95\%.
 
 \section{Discusi\'on y Amenazas a la Validez}
-La arquitectura desacoplada es aplicable en principio a edificaciones con modelos IFC compatibles integrables bajo los contratos definidos. Siguiendo a Runeson y H\"ost~\cite{runeson2009}, se reconocen cuatro categor\'ias de amenazas: (1) \textit{Constructo:} las m\'etricas de compresi\'on y estabilidad num\'erica no demuestran calibraci\'on metrol\'ogica (DHT11 $\pm 2\,^\circ$C) ni usabilidad (SUS/TAM pendiente); (2) \textit{Interna:} el piloto mezcla sesiones reales ($N=12\text{--}16$ cubos) y simuladores, quedando pendiente evaluar cobertura emp\'irica (PICP/MPIW)~\cite{xu2023} y comparaci\'on contra persistencia con campa\~na real continua de $\ge 1$ semana y sensores calibrados; (3) \textit{Externa:} validado en un \'unico edificio universitario; y (4) \textit{Operacional:} falta probar concurrencia multiusuario WebGL y activar en producci\'on TLS/SSL (8883) sin acceso an\'onimo en EMQX junto a JWT/SSO.
+La arquitectura desacoplada es transferible a edificaciones con modelos IFC compatibles bajo los contratos definidos. Siguiendo a Runeson y H\"ost~\cite{runeson2009}, se reconocen cuatro categor\'ias de amenazas: (1) \textit{Constructo:} las m\'etricas de compresi\'on y estabilidad no demuestran calibraci\'on metrol\'ogica (DHT11 $\pm 2\,^\circ\text{C}$) ni usabilidad (SUS/TAM pendiente); (2) \textit{Interna:} el piloto mezcla sesiones reales ($N=15\text{--}19$ cubos) y simuladores, quedando pendiente evaluar cobertura emp\'irica (PICP/MPIW)~\cite{xu2023} y comparaci\'on frente a persistencia con campa\~na real continua de $\ge 1$ semana y sensores calibrados; (3) \textit{Externa:} aunque la portabilidad Open-BIM se verific\'o en cinco modelos IFC propios y p\'ublicos, la operaci\'on IoT/ML en vivo se evalu\'o en un \'unico edificio y falta validar la actuaci\'on MQTT$\rightarrow$GPIO en lazo f\'isico cerrado; y (4) \textit{Operacional:} resta probar concurrencia multiusuario WebGL y activar en producci\'on TLS/SSL (8883) sin acceso an\'onimo en EMQX junto a JWT/SSO.
 
 \section{Conclusiones}
-Se formul\'o una metodolog\'ia constructiva abierta en seis fases y cinco ADRs para aplicaciones web Open-BIM predictivas, demostrada en la Universidad de Cuenca. El prototipo verifica la factibilidad arquitect\'onica (compresi\'on \texttt{.frag}, ingesta dual idempotente, almacenamiento Parquet y ciclo MLOps `24h/60m'), estableciendo una base reproducible para futuras evaluaciones longitudinales y de usabilidad.
+Se formul\'o una metodolog\'ia constructiva abierta en seis fases y cinco ADRs para aplicaciones web Open-BIM predictivas, demostrada en la Universidad de Cuenca y verificada en portabilidad sobre cinco modelos IFC2X3/IFC4. El prototipo confirma factibilidad arquitect\'onica (compresi\'on \texttt{.frag} hasta -96.4\%, ingesta dual idempotente, almacenamiento Parquet -96.1\%, lazo MLOps 24h/60m y respuestas cacheadas de 133--167~ms), sentando una base reproducible para futuras evaluaciones longitudinales y de usabilidad.
 
 \section*{Declaraci\'on de Uso de IA Generativa}
-Durante el desarrollo del software y la preparaci\'on editorial de este manuscrito, el autor utiliz\'o asistencia de modelos de lenguaje (asistentes LLM en entorno IDE) para generaci\'on de c\'odigo auxiliar bajo contratos OpenAPI, refactorizaci\'on documental y verificaci\'on de pruebas. El autor revis\'o el comportamiento completo del sistema, comprob\'o las referencias bibliogr\'aficas y asume plena responsabilidad por la exactitud e integridad cient\'ifica del trabajo.
+Durante la ingenier\'ia del prototipo y la edici\'on de este manuscrito, el autor emple\'o asistentes de modelos de lenguaje en entorno IDE basados en Google Gemini (Antigravity) para generaci\'on de c\'odigo auxiliar bajo contratos OpenAPI, estructuraci\'on de pruebas deterministas, refactorizaci\'on documental y correcci\'on de estilo. El autor valid\'o la ejecuci\'on completa del software, comprob\'o la exactitud de cada cita y m\'etrica reportada, y asume plena responsabilidad por la integridad cient\'ifica del trabajo.
 
-\begin{thebibliography}{32}
+\begin{thebibliography}{35}
 \bibitem{lu2020} Q.~Lu et al., ``Developing a Digital Twin at Building and City Levels: Case Study of West Cambridge Campus,'' \emph{J. Management in Engineering}, vol.~36, no.~3, may. 2020, doi: \texttt{10.1061/(ASCE)ME.1943-5479.0000763}.
 \bibitem{boje2020} C.~Boje, A.~Guerriero, S.~Kubicki, y Y.~Rezgui, ``Towards a semantic Construction Digital Twin: Directions for future research,'' \emph{Automation in Construction}, vol.~114, p. 103179, 2020.
 \bibitem{iso16739} \emph{ISO 16739-1:2024: Industry Foundation Classes (IFC) --- Part 1: Data schema}, ISO, Ginebra, 2024.
@@ -216,15 +219,17 @@ Durante el desarrollo del software y la preparaci\'on editorial de este manuscri
 \bibitem{hevner2004} A.~R. Hevner, S.~T. March, J.~Park, y S.~Ram, ``Design science in information systems research,'' \emph{MIS Quarterly}, vol.~28, no.~1, pp. 75--105, 2004.
 \bibitem{peffers2007} K.~Peffers, T.~Tuunanen, M.~A. Rothenberger, y S.~Chatterjee, ``A design science research methodology for information systems research,'' \emph{J. Management Information Systems}, vol.~24, no.~3, pp. 45--77, 2007.
 \bibitem{ieee1016} \emph{IEEE Std 1016-2009: IEEE Standard for Information Technology---Systems Design---Software Design Descriptions}, IEEE Computer Society, 2009.
-\bibitem{robles2023} J.~Robles, C.~Mart\'in, y M.~D\'iaz, ``OpenTwins: An open-source framework for the development of next-gen compositional digital twins,'' \emph{Computers in Industry}, vol.~152, p. 104007, 2023.
-\bibitem{infante2025} S.~Infante, J.~Robles, C.~Mart\'in, B.~Rubio, y M.~D\'iaz, ``Distributed digital twins on the open-source OpenTwins framework,'' \emph{Advanced Engineering Informatics}, vol.~64, p. 102970, 2025.
-\bibitem{kang2024} T.~W. Kang y Y.~Mo, ``A comprehensive digital twin framework for building environment monitoring with emphasis on real-time data connectivity and predictability,'' \emph{Developments in the Built Environment}, vol.~17, p. 100309, 2024.
-\bibitem{hu2024} X.~Hu y R.~H. Assaad, ``A BIM-enabled digital twin framework for real-time indoor environment monitoring and visualization by integrating autonomous robotics, LiDAR-based 3D mobile mapping, IoT sensing, and indoor positioning technologies,'' \emph{Journal of Building Engineering}, vol.~86, p. 108901, 2024.
-\bibitem{herle2024} S.~Herl\'e y J.~Blankenbach, ``Hypermedia-driven RESTful API for digital twins of the built environment,'' \emph{Automation in Construction}, vol.~165, p. 105551, 2024.
-\bibitem{ma2024} S.~Ma, K.~A. Flanigan, y M.~Berg\'es, ``State-of-the-art review and synthesis: A requirement-based roadmap for standardized predictive maintenance automation using digital twin technologies,'' \emph{Advanced Engineering Informatics}, vol.~62, p. 102800, 2024.
 \bibitem{tao2019} F.~Tao, H.~Zhang, A.~Liu, y A.~Y.~C. Nee, ``Digital Twin in Industry: State-of-the-Art,'' \emph{IEEE Transactions on Industrial Informatics}, vol.~15, no.~4, pp. 2405--2415, abr. 2019.
 \bibitem{iso19650} \emph{ISO 19650-1:2018: Organization and digitization of information about buildings (BIM)}, ISO, 2018.
 \bibitem{iso23247} \emph{ISO 23247-1:2021: Digital twin framework for manufacturing}, ISO, 2021.
+\bibitem{kang2024} T.~W. Kang y Y.~Mo, ``A comprehensive digital twin framework for building environment monitoring with emphasis on real-time data connectivity and predictability,'' \emph{Developments in the Built Environment}, vol.~17, p. 100309, 2024.
+\bibitem{hu2024} X.~Hu y R.~H. Assaad, ``A BIM-enabled digital twin framework for real-time indoor environment monitoring and visualization by integrating autonomous robotics, LiDAR-based 3D mobile mapping, IoT sensing, and indoor positioning technologies,'' \emph{Journal of Building Engineering}, vol.~86, p. 108901, 2024.
+\bibitem{ma2024} S.~Ma, K.~A. Flanigan, y M.~Berg\'es, ``State-of-the-art review and synthesis: A requirement-based roadmap for standardized predictive maintenance automation using digital twin technologies,'' \emph{Advanced Engineering Informatics}, vol.~62, p. 102800, 2024.
+\bibitem{balaji2018} B.~Balaji et al., ``Brick: Metadata schema for portable smart building applications,'' \emph{Applied Energy}, vol.~226, pp. 1273--1292, sep. 2018, doi: \texttt{10.1016/j.apenergy.2018.02.091}.
+\bibitem{etsi_saref4bldg} \emph{ETSI TS 103 410-3 V2.1.1: SmartM2M; Extension to SAREF; Part 3: Building Domain}, ETSI, oct. 2024.
+\bibitem{herle2024} S.~Herl\'e y J.~Blankenbach, ``Hypermedia-driven RESTful API for digital twins of the built environment,'' \emph{Automation in Construction}, vol.~165, p. 105551, 2024.
+\bibitem{robles2023} J.~Robles, C.~Mart\'in, y M.~D\'iaz, ``OpenTwins: An open-source framework for the development of next-gen compositional digital twins,'' \emph{Computers in Industry}, vol.~152, p. 104007, 2023.
+\bibitem{infante2025} S.~Infante, J.~Robles, C.~Mart\'in, B.~Rubio, y M.~D\'iaz, ``Distributed digital twins on the open-source OpenTwins framework,'' \emph{Advanced Engineering Informatics}, vol.~64, p. 102970, 2025.
 \bibitem{thatopen2024} That Open Company, ``That Open Engine: Fragment-based 3D Processing for Open-BIM,'' 2024. Disponible: \url{https://thatopen.com}.
 \bibitem{armbrust2021} M.~Armbrust et al., ``Lakehouse: A new generation of open platforms that unify data warehousing and advanced analytics,'' en \emph{Proc. CIDR}, 2021.
 \bibitem{chen2016xgboost} T.~Chen y C.~Guestrin, ``XGBoost: A scalable tree boosting system,'' en \emph{Proc. ACM SIGKDD}, 2016, pp. 785--794.

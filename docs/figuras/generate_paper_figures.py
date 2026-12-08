@@ -142,13 +142,13 @@ def build_fig1_architecture():
         ax.text(lx + 0.16, ly + lh - 0.16, ltitle, ha="left", va="center",
                 fontsize=8.2, fontweight="bold", color=bec, zorder=2)
 
-    draw_box(ax, 0.48, 5.66, 2.90, 0.90, "Visor WebGL 3D (.frag)", "InstancedMesh (-82% peso)\nCortes por piso · Gizmo BLIR", ec=STEEL, title_color=NAVY)
+    draw_box(ax, 0.48, 5.66, 2.90, 0.90, "Visor WebGL 3D (.frag)", "InstancedMesh (-96.4% peso)\nCortes por piso · Gizmo BLIR", ec=STEEL, title_color=NAVY)
     draw_box(ax, 3.65, 5.66, 3.00, 0.90, "Tablero Dinámico & BI", "Generador multi-métrica · Ctrl+K\nCurvas Conformal · Exportación CSV", ec=STEEL, title_color=NAVY)
     draw_box(ax, 6.92, 5.66, 2.86, 0.90, "Trazabilidad QR & Admin", "Planillas QR por aula (GlobalId)\nTime-Travel · Descubrimiento IoT", ec=STEEL, title_color=NAVY)
 
     draw_box(ax, 0.48, 3.80, 2.90, 1.02, "OLTP Relacional", "SQLite WAL / PostgreSQL 16\nÍndices compuestos + integridad\nCatálogo IFC, activos y reglas", ec=NAVY, title_color=NAVY)
-    draw_box(ax, 3.65, 3.80, 3.00, 1.02, "Lakehouse Parquet Medallón", "Bronce Parquet (-95.6% vs SQLite)\nPlata uniforme (15m / 1h upsert)\nOro Feature Store (ML Ready)", ec=NAVY, title_color=NAVY)
-    draw_box(ax, 6.92, 3.80, 2.86, 1.02, "Motor Predictivo & MLOps", "Covariables externas (opcional)\nBase / RidgeCV / XGBoost + IC 95%\nAuditoría 60 min · Reentreno 24 h", ec=NAVY, title_color=NAVY)
+    draw_box(ax, 3.65, 3.80, 3.00, 1.02, "Lakehouse Parquet Medallón", "Bronce Parquet (-96.1% vs SQLite)\nPlata uniforme (15m / 1h upsert)\nOro Feature Store (ML Ready)", ec=NAVY, title_color=NAVY)
+    draw_box(ax, 6.92, 3.80, 2.86, 1.02, "Motor Predictivo & MLOps", "Covariables externas (opcional)\nBase / RidgeCV / XGBoost + IP 95% nom.\nAuditoría 60 min · Reentreno 24 h", ec=NAVY, title_color=NAVY)
 
     draw_box(ax, 0.48, 2.04, 4.45, 0.90, "Normalizador Canónico Dual", "Streaming EMQX (MQTT QoS 1) + Lotes CSV/JSON\nSepara magnitudes y booleanos · Infiere unidades", ec=ROYAL, title_color=ROYAL)
     draw_box(ax, 5.20, 2.04, 4.58, 0.90, "Evaluador IF-THEN & Bus Tiempo Real", "Reglas reactivas y preventivas de borde\nDifusión WebSocket · Comandos Downlink MQTT", ec=ROYAL, title_color=ROYAL)
@@ -183,9 +183,9 @@ def build_fig1_architecture():
 
 
 def build_fig2_ml_pipeline():
-    fig, ax = plt.subplots(figsize=(11.4, 4.45), facecolor="#FFFFFF")
+    fig, ax = plt.subplots(figsize=(11.4, 4.65), facecolor="#FFFFFF")
     ax.set_xlim(0, 11.4)
-    ax.set_ylim(0, 4.45)
+    ax.set_ylim(-0.05, 4.65)
     ax.axis("off")
 
     draw_box(ax, 0.25, 2.55, 3.25, 1.72,
@@ -198,20 +198,29 @@ def build_fig2_ml_pipeline():
              "Variables externas interpoladas\n(ej. clima exterior o calendario)\nSeparación por dominio físico\n(térmico, solar, ocupación, MEP)",
              fc=SKY_PALE, ec=STEEL, title_color=ROYAL, body_size=7.9)
 
-    draw_box(ax, 4.08, 3.12, 3.15, 1.15,
+    # Contenedor del selector adaptativo (abarca 3a, 3b y 3c para recibir el lazo MLOps)
+    selector_frame = FancyBboxPatch((3.96, 0.48), 3.39, 4.02,
+                                    boxstyle="round,pad=0.02,rounding_size=0.08",
+                                    facecolor="#F8FAFC", edgecolor=BORDER,
+                                    linewidth=1.1, linestyle="--", zorder=1)
+    ax.add_patch(selector_frame)
+    ax.text(5.655, 4.38, "3. Selector Adaptativo y Reentreno", ha="center", va="center",
+            fontsize=7.6, fontweight="bold", color=SLATE_500, zorder=2)
+
+    draw_box(ax, 4.08, 3.06, 3.15, 1.12,
              "3a. Arranque en Frío (< 6 cubos)",
              "Línea base estacional anclada\nEvita fallos con pocos datos",
              fc=SLATE_BG, ec=SLATE_500, title_color=SLATE_700, body_size=7.9)
 
-    draw_box(ax, 4.08, 1.85, 3.15, 1.12,
+    draw_box(ax, 4.08, 1.82, 3.15, 1.10,
              "3b. Piloto Inicial (6–63 cubos)",
              "Regresión RidgeCV regularizada\nValidación secuencial estable",
              fc=ICE, ec=STEEL, title_color=STEEL, body_size=7.9)
 
-    draw_box(ax, 4.08, 0.58, 3.15, 1.12,
+    draw_box(ax, 4.08, 0.58, 3.15, 1.10,
              "3c. Mayor Disponibilidad (≥ 64 cubos)",
              "XGBoost + validación temporal\nImportancia de variables",
-             fc=SKY_PALE, ec=NAVY, title_color=NAVY, body_size=7.9)
+             fc=SKY_PALE, ec=NAVY, title_color=NAVY, title_size=8.2, body_size=7.9)
 
     draw_box(ax, 7.85, 2.55, 3.30, 1.72,
              "4. Pronóstico + Intervalo 95%",
@@ -224,20 +233,20 @@ def build_fig2_ml_pipeline():
              fc=SLATE_PALE, ec=ROYAL, title_color=ROYAL, body_size=7.9)
 
     draw_arrow(ax, 1.87, 2.20, 1.87, 2.55, "", color=ROYAL)
-    draw_arrow(ax, 3.50, 3.70, 4.08, 3.70, "", color=ROYAL)
-    draw_arrow(ax, 3.50, 3.25, 4.08, 2.41, "Según N", color=ROYAL, label_offset=(0.0, 0.14))
-    draw_arrow(ax, 3.50, 1.40, 4.08, 1.14, "", color=ROYAL)
+    draw_arrow(ax, 3.50, 3.62, 4.08, 3.62, "", color=ROYAL)
+    draw_arrow(ax, 3.50, 3.20, 4.08, 2.38, "Según N", color=ROYAL, label_offset=(-0.05, 0.16))
+    draw_arrow(ax, 3.50, 1.38, 4.08, 1.14, "", color=ROYAL)
 
-    draw_arrow(ax, 7.23, 3.70, 7.85, 3.70, "", color=NAVY)
-    draw_arrow(ax, 7.23, 2.41, 7.85, 3.30, "Modelo", color=NAVY, label_offset=(0.0, 0.12))
+    draw_arrow(ax, 7.23, 3.62, 7.85, 3.62, "", color=NAVY)
+    draw_arrow(ax, 7.23, 2.38, 7.85, 3.28, "Modelo", color=NAVY, label_offset=(0.0, 0.14))
     draw_arrow(ax, 7.23, 1.14, 7.85, 2.95, "", color=NAVY)
-    draw_arrow(ax, 9.50, 2.55, 9.50, 2.20, "IC 95%", color=NAVY)
+    draw_arrow(ax, 9.50, 2.55, 9.50, 2.20, "IP 95% nom.", color=NAVY)
 
-    # Retroalimentación MLOps (lazo cerrado)
-    ax.plot([7.85, 7.55, 7.55, 5.65, 5.65], [0.88, 0.88, 0.25, 0.25, 0.58],
+    # Retroalimentación MLOps hacia todo el bloque selector (RidgeCV + XGBoost)
+    ax.plot([9.50, 9.50, 5.65, 5.65], [0.58, 0.18, 0.18, 0.48],
             color=ROYAL, lw=1.25, linestyle="--", zorder=3)
-    draw_arrow(ax, 5.65, 0.35, 5.65, 0.58, "", color=ROYAL)
-    ax.text(6.60, 0.25, "Reentreno 24h / Drift (60m)", ha="center", va="center", fontsize=7.2,
+    draw_arrow(ax, 5.65, 0.24, 5.65, 0.48, "", color=ROYAL)
+    ax.text(7.58, 0.18, "Reentreno 24h / Drift (60m) -> Selector", ha="center", va="center", fontsize=7.2,
             color=ROYAL, fontweight="bold",
             bbox=dict(boxstyle="round,pad=0.18", facecolor="#FFFFFF", edgecolor=ROYAL, linewidth=0.6), zorder=5)
 
@@ -261,8 +270,8 @@ def build_fig3_forecast_plot():
         for i in range(len(pts))
     ])
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.2, 4.1), facecolor="#FFFFFF",
-                                   gridspec_kw={"width_ratios": [1.55, 1.0], "wspace": 0.28})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 4.1), facecolor="#FFFFFF",
+                                   gridspec_kw={"width_ratios": [1.48, 1.0], "wspace": 0.40})
 
     ax1.fill_between(steps_t, y_lo, y_hi, color=COBALT, alpha=0.11, label="Intervalo Conformal (95% nominal)")
     ax1.plot(steps_t, y_lo, "--", color=SLATE_LIGHT, lw=0.9)
@@ -293,7 +302,8 @@ def build_fig3_forecast_plot():
         ax2.text(b.get_width() + 0.6, b.get_y() + b.get_height() / 2, f"{v:.1f}%",
                  va="center", ha="left", fontsize=7.8, fontweight="bold", color=SLATE_700)
 
-    ax2.set_title("(b) Top-6 pesos normalizados (suma 82.5%)", fontsize=9.6, fontweight="bold", color=SLATE_900, pad=8)
+    sum_top6 = sum(vals)
+    ax2.set_title(f"(b) Top-6 pesos normalizados (suma {sum_top6:.1f}%)", fontsize=9.6, fontweight="bold", color=SLATE_900, pad=8)
     ax2.set_xlabel("Peso relativo en el modelo (%)", fontsize=8.5, color=SLATE_700)
     ax2.set_xlim(0, max(vals) * 1.28 if vals else 30)
     ax2.grid(axis="x", linestyle="--", alpha=0.45, color=BORDER)
@@ -304,46 +314,55 @@ def build_fig3_forecast_plot():
 
 
 def build_fig4_benchmarks():
-    fig, axes = plt.subplots(1, 3, figsize=(10.2, 3.5), facecolor="#FFFFFF", gridspec_kw={"wspace": 0.34})
+    fig, axes = plt.subplots(1, 3, figsize=(11.2, 3.65), facecolor="#FFFFFF",
+                             gridspec_kw={"width_ratios": [1.35, 0.95, 1.05], "wspace": 0.32})
 
-    # Panel A: Compresión BIM
+    # Panel A: Portabilidad Multi-IFC (.ifc -> .frag en 5 modelos reales y públicos)
     ax = axes[0]
-    b1 = ax.bar(["IFC STEP\nOriginal", "Fragments\n(.frag WebGL)"], [102.2, 18.4], color=[SLATE_LIGHT, NAVY], width=0.52)
-    ax.set_title("(a) Compresión BIM 3D", fontsize=9.3, fontweight="bold", color=SLATE_900, pad=8)
-    ax.set_ylabel("Tamaño (MB)", fontsize=8.3, color=SLATE_700)
-    ax.set_ylim(0, 122)
+    ifc_labels = ["UCuenca\nIFC2X3", "House\nIFC4", "Duplex\nIFC2X3", "MEP Elec.\nIFC2X3", "Revit ARC\nIFC4"]
+    red_vals = [96.4, 91.2, 89.6, 88.7, 85.3]
+    size_notes = ["102.2 → 3.67 MB", "2.17 → 0.19 MB", "2.27 → 0.24 MB", "1.53 → 0.17 MB", "13.01 → 1.92 MB"]
+    b1 = ax.bar(ifc_labels, red_vals, color=[NAVY, ROYAL, COBALT, STEEL, SLATE_500], width=0.60)
+    ax.set_title("(a) Portabilidad .ifc -> .frag (5 modelos)", fontsize=9.0, fontweight="bold", color=SLATE_900, pad=8)
+    ax.set_ylabel("Reducción geométrica (%)", fontsize=8.1, color=SLATE_700)
+    ax.set_ylim(0, 114)
+    ax.tick_params(axis="x", labelsize=7.2)
     ax.grid(axis="y", linestyle="--", alpha=0.45, color=BORDER)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    for rect, lbl in zip(b1, ["102.2 MB", "18.4 MB\n(-82.0%)"]):
-        ax.text(rect.get_x() + rect.get_width() / 2, rect.get_height() + 2.5, lbl,
-                ha="center", va="bottom", fontsize=7.6, fontweight="bold", color=SLATE_900)
+    for rect, pct, sn in zip(b1, red_vals, size_notes):
+        ax.text(rect.get_x() + rect.get_width() / 2, rect.get_height() + 2.2, f"-{pct:.1f}%",
+                ha="center", va="bottom", fontsize=7.4, fontweight="bold", color=SLATE_900)
+        ax.text(rect.get_x() + rect.get_width() / 2, rect.get_height() * 0.48, sn,
+                ha="center", va="center", rotation=90, fontsize=7.1, fontweight="bold", color="#FFFFFF")
 
-    # Panel B: Almacenamiento Lakehouse vs SQLite
+    # Panel B: Almacenamiento Lakehouse vs SQLite (63,513 lecturas reales/mixtas en DB)
     ax = axes[1]
-    b2 = ax.bar(["SQLite\nOLTP", "Lakehouse\nTotal", "Parquet\nBronce"], [9.14, 0.662, 0.406], color=[SLATE_LIGHT, STEEL, NAVY], width=0.52)
-    ax.set_title("(b) Huella de 46,385 filas", fontsize=9.3, fontweight="bold", color=SLATE_900, pad=8)
-    ax.set_ylabel("Espacio en disco (MB)", fontsize=8.3, color=SLATE_700)
-    ax.set_ylim(0, 11.2)
+    b2 = ax.bar(["SQLite\nOLTP", "Lakehouse\nTotal", "Parquet\nBronce"], [13.91, 0.845, 0.547], color=[SLATE_LIGHT, STEEL, NAVY], width=0.52)
+    ax.set_title("(b) Huella de 63,513 filas", fontsize=9.0, fontweight="bold", color=SLATE_900, pad=8)
+    ax.set_ylabel("Espacio en disco (MB)", fontsize=8.1, color=SLATE_700)
+    ax.set_ylim(0, 16.5)
+    ax.tick_params(axis="x", labelsize=7.6)
     ax.grid(axis="y", linestyle="--", alpha=0.45, color=BORDER)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    for rect, lbl in zip(b2, ["9.14 MB", "0.662 MB", "0.406 MB\n(-95.6%)"]):
-        ax.text(rect.get_x() + rect.get_width() / 2, rect.get_height() + 0.28, lbl,
-                ha="center", va="bottom", fontsize=7.5, fontweight="bold", color=SLATE_900)
+    for rect, lbl in zip(b2, ["13.91 MB", "0.845 MB", "0.547 MB\n(-96.1%)"]):
+        ax.text(rect.get_x() + rect.get_width() / 2, rect.get_height() + 0.35, lbl,
+                ha="center", va="bottom", fontsize=7.3, fontweight="bold", color=SLATE_900)
 
-    # Panel C: Latencia MLOps
+    # Panel C: Latencia MLOps (Mediana 10 corridas en Host Local)
     ax = axes[2]
-    b3 = ax.bar(["Entreno +\nCV Completo", "Inferencia\n.joblib Caché"], [1299, 115], color=[SLATE_LIGHT, COBALT], width=0.52)
-    ax.set_title("(c) Latencia Endpoint ML", fontsize=9.3, fontweight="bold", color=SLATE_900, pad=8)
-    ax.set_ylabel("Tiempo de respuesta (ms)", fontsize=8.3, color=SLATE_700)
-    ax.set_ylim(0, 1550)
+    b3 = ax.bar(["XGBoost\nFrío (CV)", "XGBoost\nCaché", "RidgeCV\nCaché"], [399.1, 167.2, 132.7], color=[SLATE_LIGHT, COBALT, NAVY], width=0.52)
+    ax.set_title("(c) Latencia ML (mediana / p95)", fontsize=9.0, fontweight="bold", color=SLATE_900, pad=8)
+    ax.set_ylabel("Tiempo de respuesta (ms)", fontsize=8.1, color=SLATE_700)
+    ax.set_ylim(0, 485)
+    ax.tick_params(axis="x", labelsize=7.6)
     ax.grid(axis="y", linestyle="--", alpha=0.45, color=BORDER)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    for rect, lbl in zip(b3, ["1,299 ms", "~115 ms\n(-91.1%)"]):
-        ax.text(rect.get_x() + rect.get_width() / 2, rect.get_height() + 35, lbl,
-                ha="center", va="bottom", fontsize=7.6, fontweight="bold", color=SLATE_900)
+    for rect, lbl in zip(b3, ["399 ms\n(1ra: 1.8s)", "167 ms\n(p95: 229)", "133 ms\n(p95: 173)"]):
+        ax.text(rect.get_x() + rect.get_width() / 2, rect.get_height() + 10, lbl,
+                ha="center", va="bottom", fontsize=7.2, fontweight="bold", color=SLATE_900)
 
     save_both(fig, "fig4_compresion_bim_lakehouse")
 
