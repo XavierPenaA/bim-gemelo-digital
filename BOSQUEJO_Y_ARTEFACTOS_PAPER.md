@@ -155,5 +155,27 @@
    *(También puedes descargar la plantilla directamente desde el botón **"Descargar Plantilla CSV"** en la vista `Data Lakehouse & MLOps`).*
 2. **Carga el archivo en la app:** Entra a `Analítica` $\rightarrow$ `Data Lakehouse & MLOps`, selecciona el sensor (ej. `DHT11-AULA` o crea uno nuevo como `AULA-1W`), sube el `.csv` con la casilla **"Sincronizar automáticamente Lakehouse Medallón"** activada y haz clic en **"Importar Dataset Histórico"**.
 3. **Verifica el escalado automático a XGBoost:** En el **Probador de Inferencia** de la misma pantalla, elige ese sensor, horizonte `6h` (cadencia `15min`) y `24h` (cadencia `1h`) y presiona **"Ejecutar Pronóstico de Prueba"**. Comprueba que el modelo usado sea `XGBoost SOTA + Clima Exógeno`, anota `training_sample_count` ($\approx 672$ si la semana está completa), `RMSE`, `R²`, `elapsed_ms` y la importancia de variables.
-4. **Actualiza la evidencia en el paper:** Reemplaza/amplía las filas de la `Tabla III` (`tab:resultados`) y genera/actualiza `Fig. 3` si deseas graficar el pronóstico real sobre esa semana real (con `generate_paper_figures.py`), compilando luego `pdflatex` para verificar las páginas.
+4. **Actualiza el paper:** Actualiza `Tabla IV` y `Figura 4` (en `paper_gemelo_digital_ucuenca_IEEE_LATAM.tex` y su espejo de 6 páginas) y regenera con `generate_paper_figures.py`, compilando luego `pdflatex` para verificar las páginas.
 5. **Revisa el tablero visual (`Analítica`):** Comprueba cómo el widget predictivo y el módulo de consultas BI muestran automáticamente la serie de 7 días sin mezclar unidades ni oscilar.
+
+---
+
+## 5. Estado Congelado (`v5 — 90/100`) y Checklist Pendiente para la Campaña de 7 Días
+
+**Decisión de congelamiento:** La arquitectura del software y la estructura de [paper_gemelo_digital_ucuenca_IEEE_LATAM.tex](paper_gemelo_digital_ucuenca_IEEE_LATAM.tex) (8 págs., 40 referencias, 5 modelos IFC, 100 repeticiones en caché, FlatBuffers `30.80 ms` y cota por rangos `88.9%–90.9%` explicada) quedan **congeladas** hasta completar la captura de campo. **No agregar nuevos módulos ni cambiar la arquitectura.**
+
+### Qué NO se vuelve a tocar
+* Título, las 6 fases constructivas, los 5 ADRs y la arquitectura en 4 capas.
+* Metodología DSR + IEEE Std 1016-2009 (*Inactive-Reserved*) y Tabla II.
+* Estado del arte (40 citas incluyendo Rolle [18], Cabral [19]–[20], Eneyew [21], Ma [25]) y Tabla I.
+* Benchmark de portabilidad BIM sobre los 5 modelos IFC2X3/IFC4 (`Tabla III`).
+
+### Checklist Pendiente Únicamente de la Campaña Semanal y Trámite Editorial
+- [ ] **Captura continua de 7 días reales (`672` cubos de `15 min`):** Mantener encendida la Raspberry Pi 5 sin mezclar simulador; documentar interrupciones de red/energía si ocurren.
+- [ ] **Partición cronológica predefinida (sin fuga de información):** Días 1–4 entrenamiento (`384` cubos), Día 5 calibración conformal (`96` cubos, $n_{\text{cal}} \ge 19$), Días 6–7 evaluación fuera de muestra (`192` cubos).
+- [ ] **Métricas predictivas reales (`15 min`, `1 h` y `6 h`):** Reportar `MAE`, `RMSE`, `PICP` (cobertura empírica real) y `MPIW` (ancho promedio) frente a línea base de persistencia, porcentaje real de cubos válidos y activaciones reales de auditoría/drift `MLOps (24h/60m)`.
+- [ ] **Validación física en lazo cerrado (`MQTT → GPIO`):** Ejecutar ~20–30 órdenes reales (`setLight` / `setServo`) durante la campaña registrando comando, hora de envío, cambio físico observado y confirmación de estado/latencia.
+- [ ] **Actualización final del manuscrito:**
+  - Actualizar **Tabla IV** y **Figura 4** (y si aplica, la mención de `XGBoost` sobre datos reales).
+  - Precisar en el *Abstract* y *Conclusiones* que el `100%` de conservación de `GlobalId` corresponde específicamente a los **`3,110` elementos inventariables evaluados**.
+  - Resolver con **Priscila** el archivo `LICENSE` (MIT/institucional), coautoría/revisión del manuscrito, versión etiquetada del repositorio y foto de autor(es) para envío final a *IEEE Latin America Transactions*.
