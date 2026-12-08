@@ -299,11 +299,11 @@ def build_fig3_forecast_plot():
 
     bars = ax2.barh(labels, vals, color=colors, height=0.58, edgecolor="none")
     for b, v in zip(bars, vals):
-        ax2.text(b.get_width() + 0.6, b.get_y() + b.get_height() / 2, f"{v:.1f}%",
-                 va="center", ha="left", fontsize=7.8, fontweight="bold", color=SLATE_700)
+        ax2.text(b.get_width() + 0.6, b.get_y() + b.get_height() / 2, f"{v:.2f}%",
+                 va="center", ha="left", fontsize=7.6, fontweight="bold", color=SLATE_700)
 
     sum_top6 = sum(vals)
-    ax2.set_title(f"(b) Top-6 pesos normalizados (suma {sum_top6:.1f}%)", fontsize=9.6, fontweight="bold", color=SLATE_900, pad=8)
+    ax2.set_title(f"(b) Top-6 pesos normalizados (suma {sum_top6:.2f}%)", fontsize=9.6, fontweight="bold", color=SLATE_900, pad=8)
     ax2.set_xlabel("Peso relativo en el modelo (%)", fontsize=8.5, color=SLATE_700)
     ax2.set_xlim(0, max(vals) * 1.28 if vals else 30)
     ax2.grid(axis="x", linestyle="--", alpha=0.45, color=BORDER)
@@ -350,17 +350,17 @@ def build_fig4_benchmarks():
         ax.text(rect.get_x() + rect.get_width() / 2, rect.get_height() + 0.35, lbl,
                 ha="center", va="bottom", fontsize=7.3, fontweight="bold", color=SLATE_900)
 
-    # Panel C: Latencia MLOps (Mediana 10 corridas en Host Local)
+    # Panel C: Latencia MLOps (Mediana 100 corridas caché / 15 frío en Host Local)
     ax = axes[2]
-    b3 = ax.bar(["XGBoost\nFrío (CV)", "XGBoost\nCaché", "RidgeCV\nCaché"], [399.1, 167.2, 132.7], color=[SLATE_LIGHT, COBALT, NAVY], width=0.52)
-    ax.set_title("(c) Latencia ML (mediana / p95)", fontsize=9.0, fontweight="bold", color=SLATE_900, pad=8)
+    b3 = ax.bar(["XGBoost\nFrío (CV)", "RidgeCV\nCaché", "XGBoost\nCaché"], [416.0, 179.3, 133.9], color=[SLATE_LIGHT, NAVY, COBALT], width=0.52)
+    ax.set_title("(c) Latencia ML (n=100 caché)", fontsize=9.0, fontweight="bold", color=SLATE_900, pad=8)
     ax.set_ylabel("Tiempo de respuesta (ms)", fontsize=8.1, color=SLATE_700)
-    ax.set_ylim(0, 485)
+    ax.set_ylim(0, 520)
     ax.tick_params(axis="x", labelsize=7.6)
     ax.grid(axis="y", linestyle="--", alpha=0.45, color=BORDER)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    for rect, lbl in zip(b3, ["399 ms\n(1ra: 1.8s)", "167 ms\n(p95: 229)", "133 ms\n(p95: 173)"]):
+    for rect, lbl in zip(b3, ["416 ms\n(p95: 744)", "179 ms\n(p95: 232)", "134 ms\n(p95: 187)"]):
         ax.text(rect.get_x() + rect.get_width() / 2, rect.get_height() + 10, lbl,
                 ha="center", va="bottom", fontsize=7.2, fontweight="bold", color=SLATE_900)
 
