@@ -182,7 +182,7 @@ Cuarto, se cuantifica la incertidumbre mediante predicci\'on conformal (\textit{
 Con muestras amplias ($n_{\text{cal}} \ge 19$), este cuantil permite evaluar la probabilidad emp\'irica de cobertura (PICP) y el ancho medio del intervalo (MPIW). No obstante, en series temporales reales la cobertura efectiva puede variar ante cambios bruscos de r\'egimen~\cite{xu2023}.
 
 \section{Caso de Estudio y Evaluaci\'on Experimental}
-El estudio de caso se dise\~n\'o siguiendo las pautas emp\'iricas de Runeson y H\"ost~\cite{runeson2009} y Piattini et al.~\cite{piattini2014}. La plataforma se despleg\'o en la Facultad de Arquitectura y Urbanismo, Universidad de Cuenca (\texttt{UTC-5}).
+El estudio de caso se dise\~n\'o siguiendo las pautas emp\'iricas de Runeson y H\"ost~\cite{runeson2009} y Genero et al.~\cite{piattini2014}. La plataforma se despleg\'o en la Facultad de Arquitectura y Urbanismo, Universidad de Cuenca (\texttt{UTC-5}).
 
 \subsection{Construcci\'on de la Aplicaci\'on Web y Comunicaci\'on de Borde}
 Para facilitar la replicaci\'on del sistema, la Tabla~\ref{tab:protocolos} resume los est\'andares, protocolos y tecnolog\'ias empleadas en cada capa. El servidor se construy\'o en Python~3.12 con FastAPI, SQLAlchemy, PyArrow, Scikit-Learn y XGBoost. La interfaz web se desarroll\'o en React~19 con \texttt{That Open Engine}~\cite{thatopen2024} (Fig.~\ref{fig:plataforma}). Ambos componentes se comunican mediante contratos REST documentados en OpenAPI para consultas y configuraci\'on. Para las actualizaciones instant\'aneas de telemetr\'ia y alarmas, el servidor difunde eventos por WebSocket.
@@ -319,7 +319,7 @@ Como consecuencia, esta investigaci\'on establece una metodolog\'ia constructiva
 Durante el desarrollo del prototipo y la revisi\'on editorial, los autores emplearon asistentes basados en Google Gemini (Antigravity). Su uso se limit\'o a c\'odigo auxiliar bajo contratos definidos, pruebas automatizadas y depuraci\'on gramatical. Los autores validaron el software, los datos reales y las citas, asumiendo plena responsabilidad cient\'ifica.
 
 \begin{thebibliography}{40}
-\bibitem{lu2020} Q.~Lu, A.~K.~Parlikad, P.~Woodall, G.~D.~Ranasinghe, X.~He, Z.~Liang, E.~Ewes, B.~Schooling, and J.~Pitt, ``Developing a Digital Twin at Building and City Levels: Case Study of West Cambridge Campus,'' \emph{J. Management in Engineering}, vol.~36, no.~3, May 2020, doi: \texttt{10.1061/(ASCE)ME.1943-5479.0000763}.
+\bibitem{lu2020} Q.~Lu, A.~K.~Parlikad, P.~Woodall, G.~D.~Ranasinghe, X.~Xie, Z.~Liang, E.~Konstantinou, J.~Heaton, and J.~Schooling, ``Developing a digital twin at building and city levels: Case study of West Cambridge Campus,'' \emph{J. Manage. Eng.}, vol.~36, no.~3, Art.~no.~05020004, May 2020, doi: \texttt{10.1061/(ASCE)ME.1943-5479.0000763}.
 \bibitem{boje2020} C.~Boje, A.~Guerriero, S.~Kubicki, and Y.~Rezgui, ``Towards a semantic Construction Digital Twin: Directions for future research,'' \emph{Automation in Construction}, vol.~114, p. 103179, Jun. 2020.
 \bibitem{iso16739} \emph{Industry Foundation Classes (IFC) for Data Sharing in the Construction and Facility Management Industries --- Part 1: Data Schema}, ISO~16739-1:2024, ISO, Geneva, Switzerland, 2024.
 \bibitem{grieves2017} M.~Grieves and J.~Vickers, ``Digital twin: Mitigating unpredictable, undesirable emergent behavior in complex systems,'' in \emph{Transdisciplinary Perspectives on Complex Systems}, Springer, 2017, pp. 85--113.
@@ -332,13 +332,13 @@ Durante el desarrollo del prototipo y la revisi\'on editorial, los autores emple
 \bibitem{hosamo2023} H.~H. Hosamo, H.~K. Nielsen, D.~Kraniotis, P.~R. Svennevig, and K.~Svidt, ``Digital Twin framework for automated fault source detection and prediction for comfort performance evaluation of existing non-residential Norwegian buildings,'' \emph{Energy and Buildings}, vol.~281, p. 112732, Feb. 2023.
 \bibitem{hevner2004} A.~R. Hevner, S.~T. March, J.~Park, and S.~Ram, ``Design science in information systems research,'' \emph{MIS Quarterly}, vol.~28, no.~1, pp. 75--105, Mar. 2004.
 \bibitem{peffers2007} K.~Peffers, T.~Tuunanen, M.~A. Rothenberger, and S.~Chatterjee, ``A design science research methodology for information systems research,'' \emph{J. Management Information Systems}, vol.~24, no.~3, pp. 45--77, 2007.
-\bibitem{iso19650} \emph{Organization and Digitization of Information about Buildings and Civil Engineering Works, Including Building Information Modelling (BIM) --- Part 1: Concepts and Principles}, ISO~19650-1:2018, ISO, Geneva, Switzerland, 2018.
+\bibitem{iso19650} \emph{Organization and Digitization of Information about Buildings and Civil Engineering Works, Including Building Information Modelling (BIM) --- Information Management Using Building Information Modelling --- Part 1: Concepts and Principles}, ISO~19650-1:2018, ISO, Geneva, Switzerland, 2018.
 \bibitem{ieee1016} \emph{IEEE Standard for Information Technology---Systems Design---Software Design Descriptions}, IEEE Std~1016-2009, IEEE Computer Society, Jul. 2009.
 \bibitem{tao2019} F.~Tao, H.~Zhang, A.~Liu, and A.~Y.~C. Nee, ``Digital Twin in Industry: State-of-the-Art,'' \emph{IEEE Transactions on Industrial Informatics}, vol.~15, no.~4, pp. 2405--2415, Apr. 2019.
 \bibitem{iso23247} \emph{Automation Systems and Integration --- Digital Twin Framework for Manufacturing --- Part 1: Overview and General Principles}, ISO~23247-1:2021, ISO, Geneva, Switzerland, 2021.
 \bibitem{rolle2020} R.~P. Rolle, V.~de~O. Martucci, and E.~P. Godoy, ``Architecture for Digital Twin Implementation Focusing on Industry 4.0,'' \emph{IEEE Latin America Transactions}, vol.~18, no.~5, pp. 889--898, May 2020, doi: \texttt{10.1109/TLA.2020.9082917}.
 \bibitem{cabral2023} J.~V.~A. Cabral, E.~A.~R. Gasca, and A.~J. Alvares, ``Digital Twin Implementation for Machining Center Based on ISO 23247 Standard,'' \emph{IEEE Latin America Transactions}, vol.~21, no.~5, pp. 628--635, May 2023, doi: \texttt{10.1109/TLA.2023.10130834}.
-\bibitem{cabral2024} J.~V.~A. Cabral, A.~J. Alvares, and G.~C. de Carvalho, ``Digital Twin Implementation for Additive Manufacturing Robotic Cell Based on ISO 23247 Standard,'' \emph{IEEE Latin America Transactions}, vol.~22, no.~8, pp. 651--658, Aug. 2024, doi: \texttt{10.1109/TLA.2024.10620386}.
+\bibitem{cabral2024} J.~V.~A. Cabral, A.~J. Alvares, and G.~C. de Carvalho, ``Digital Twin Implementation for an Additive Manufacturing Robotic Cell based on the ISO 23247 Standard,'' \emph{IEEE Latin America Transactions}, vol.~22, no.~8, pp. 651--658, Aug. 2024, doi: \texttt{10.1109/TLA.2024.10620386}.
 \bibitem{eneyew2022} D.~D. Eneyew, M.~A.~M. Capretz, and G.~T. Bitsuamlak, ``Toward Smart-Building Digital Twins: BIM and IoT Data Integration,'' \emph{IEEE Access}, vol.~10, pp. 130487--130506, 2022, doi: \texttt{10.1109/ACCESS.2022.3229370}.
 \bibitem{kang2024} T.~W. Kang and Y.~Mo, ``A comprehensive digital twin framework for building environment monitoring with emphasis on real-time data connectivity and predictability,'' \emph{Developments in the Built Environment}, vol.~17, p. 100309, Mar. 2024.
 \bibitem{hu2024} X.~Hu and R.~H. Assaad, ``A BIM-enabled digital twin framework for real-time indoor environment monitoring and visualization by integrating autonomous robotics, LiDAR-based 3D mobile mapping, IoT sensing, and indoor positioning technologies,'' \emph{Journal of Building Engineering}, vol.~86, p. 108901, Jun. 2024.
@@ -356,9 +356,9 @@ Durante el desarrollo del prototipo y la revisi\'on editorial, los autores emple
 \bibitem{angelopoulos2023} A.~N. Angelopoulos and S.~Bates, ``Conformal prediction: A gentle introduction,'' \emph{Foundations and Trends in Machine Learning}, vol.~16, no.~4, pp. 494--591, Mar. 2023.
 \bibitem{xu2023} C.~Xu and Y.~Xie, ``Sequential predictive conformal inference for time series,'' in \emph{Proc. 40th Int. Conf. Machine Learning (ICML)}, PMLR, vol.~202, 2023, pp. 38707--38727.
 \bibitem{runeson2009} P.~Runeson and M.~H\"ost, ``Guidelines for conducting and reporting case study research in software engineering,'' \emph{Empirical Software Engineering}, vol.~14, no.~2, pp. 131--164, Apr. 2009.
-\bibitem{piattini2014} M.~Piattini, F.~Garc\'ia, M.~Genero, and F.~Ruiz, \emph{Research Methods in Software Engineering (M\'etodos de Investigaci\'on en Ingenier\'ia del Software)}, Editorial Ra-Ma, Madrid, Spain, 2014.
+\bibitem{piattini2014} M.~Genero~Bocco, J.~A.~Cruz-Lemus, and M.~G.~Piattini~Velthuis, \emph{M\'etodos de investigaci\'on en ingenier\'ia del software}. Madrid, Spain: Ra-Ma, 2014.
 \bibitem{thatopen2024} That Open Company, ``That Open Engine: Fragment-based 3D Processing for Open-BIM,'' 2024. [Online]. Available: \url{https://thatopen.com}.
-\bibitem{openmeteo} P.~Zippenfenig, ``Open-Meteo.com Weather API,'' Zenodo, 2023. [Online]. Available: \url{https://open-meteo.com}.
+\bibitem{openmeteo} P.~Zippenfenig, ``Open-Meteo.com Weather API,'' Zenodo, 2023, doi: \texttt{10.5281/zenodo.7970649}. [Online]. Available: \url{https://open-meteo.com}.
 \end{thebibliography}
 
 \begin{IEEEbiographynophoto}{Xavier Pe\~na}
