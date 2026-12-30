@@ -147,7 +147,7 @@ def build_fig1_architecture():
     draw_box(ax, 6.92, 5.66, 2.86, 0.90, "Trazabilidad QR & Admin", "Planillas QR por aula (GlobalId)\nTime-Travel · Descubrimiento IoT", ec=STEEL, title_color=NAVY)
 
     draw_box(ax, 0.48, 3.80, 2.90, 1.02, "OLTP Relacional", "SQLite WAL / PostgreSQL 16\nÍndices compuestos + integridad\nCatálogo IFC, activos y reglas", ec=NAVY, title_color=NAVY)
-    draw_box(ax, 3.65, 3.80, 3.00, 1.02, "Lakehouse Parquet Medallón", "Bronce Parquet (-96.1% vs SQLite)\nPlata uniforme (15m / 1h upsert)\nOro Feature Store (ML Ready)", ec=NAVY, title_color=NAVY)
+    draw_box(ax, 3.65, 3.80, 3.00, 1.02, "Lakehouse Parquet Medallón", "Bronce Parquet (-97.3% vs SQLite)\nPlata uniforme (15m / 1h upsert)\nOro Feature Store (ML Ready)", ec=NAVY, title_color=NAVY)
     draw_box(ax, 6.92, 3.80, 2.86, 1.02, "Motor Predictivo & MLOps", "Covariables externas (opcional)\nBase / RidgeCV / XGBoost + IP 95% nom.\nAuditoría 60 min · Reentreno 24 h", ec=NAVY, title_color=NAVY)
 
     draw_box(ax, 0.48, 2.04, 4.45, 0.90, "Normalizador Canónico Dual", "Streaming EMQX (MQTT QoS 1) + Lotes CSV/JSON\nSepara magnitudes y booleanos · Infiere unidades", ec=ROYAL, title_color=ROYAL)
@@ -208,17 +208,17 @@ def build_fig2_ml_pipeline():
             fontsize=7.6, fontweight="bold", color=SLATE_500, zorder=2)
 
     draw_box(ax, 4.08, 3.06, 3.15, 1.12,
-             "3a. Arranque en Frío (< 6 cubos)",
+             "3a. Arranque en Frío (< 6 intervalos)",
              "Línea base estacional anclada\nEvita fallos con pocos datos",
              fc=SLATE_BG, ec=SLATE_500, title_color=SLATE_700, body_size=7.9)
 
     draw_box(ax, 4.08, 1.82, 3.15, 1.10,
-             "3b. Piloto Inicial (6–63 cubos)",
+             "3b. Piloto Inicial (6–63 intervalos)",
              "Regresión RidgeCV regularizada\nValidación secuencial estable",
              fc=ICE, ec=STEEL, title_color=STEEL, body_size=7.9)
 
     draw_box(ax, 4.08, 0.58, 3.15, 1.10,
-             "3c. Mayor Disponibilidad (≥ 64 cubos)",
+             "3c. Mayor Disponibilidad (≥ 64 intervalos)",
              "XGBoost + validación temporal\nImportancia de variables",
              fc=SKY_PALE, ec=NAVY, title_color=NAVY, title_size=8.2, body_size=7.9)
 
@@ -336,33 +336,33 @@ def build_fig4_benchmarks():
         ax.text(rect.get_x() + rect.get_width() / 2, rect.get_height() * 0.48, sn,
                 ha="center", va="center", rotation=90, fontsize=7.1, fontweight="bold", color="#FFFFFF")
 
-    # Panel B: Almacenamiento Lakehouse vs SQLite (63,513 lecturas reales/mixtas en DB)
+    # Panel B: Almacenamiento real de campaña de 7 días (38,407 filas escalares)
     ax = axes[1]
-    b2 = ax.bar(["SQLite\nOLTP", "Lakehouse\nTotal", "Parquet\nBronce"], [13.91, 0.845, 0.547], color=[SLATE_LIGHT, STEEL, NAVY], width=0.52)
-    ax.set_title("(b) Huella de 63,513 filas", fontsize=9.0, fontweight="bold", color=SLATE_900, pad=8)
+    b2 = ax.bar(["SQLite\nOLTP (índice)", "Parquet\nBronce", "Parquet\nPlata 15m"], [4.562, 0.124, 0.015], color=[SLATE_LIGHT, NAVY, STEEL], width=0.52)
+    ax.set_title("(b) Huella 7 días (38,407 filas)", fontsize=9.0, fontweight="bold", color=SLATE_900, pad=8)
     ax.set_ylabel("Espacio en disco (MB)", fontsize=8.1, color=SLATE_700)
-    ax.set_ylim(0, 16.5)
-    ax.tick_params(axis="x", labelsize=7.6)
+    ax.set_ylim(0, 5.65)
+    ax.tick_params(axis="x", labelsize=7.2)
     ax.grid(axis="y", linestyle="--", alpha=0.45, color=BORDER)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    for rect, lbl in zip(b2, ["13.91 MB", "0.845 MB", "0.547 MB\n(-96.1%)"]):
-        ax.text(rect.get_x() + rect.get_width() / 2, rect.get_height() + 0.35, lbl,
-                ha="center", va="bottom", fontsize=7.3, fontweight="bold", color=SLATE_900)
+    for rect, lbl in zip(b2, ["4.56 MB", "0.124 MB\n(-97.3%)", "0.015 MB"]):
+        ax.text(rect.get_x() + rect.get_width() / 2, rect.get_height() + 0.14, lbl,
+                ha="center", va="bottom", fontsize=7.2, fontweight="bold", color=SLATE_900)
 
-    # Panel C: Latencia MLOps (Mediana 100 corridas caché / 15 frío en Host Local)
+    # Panel C: Latencia MLOps real sobre campaña de 7 días (n=100 caché / n=15 frío)
     ax = axes[2]
-    b3 = ax.bar(["XGBoost\nFrío (CV)", "RidgeCV\nCaché", "XGBoost\nCaché"], [416.0, 179.3, 133.9], color=[SLATE_LIGHT, NAVY, COBALT], width=0.52)
+    b3 = ax.bar(["XGBoost\nFrío (CV)", "RidgeCV\nCaché", "XGBoost\nCaché"], [330.8, 179.3, 147.4], color=[SLATE_LIGHT, NAVY, COBALT], width=0.52)
     ax.set_title("(c) Latencia ML (n=100 caché)", fontsize=9.0, fontweight="bold", color=SLATE_900, pad=8)
     ax.set_ylabel("Tiempo de respuesta (ms)", fontsize=8.1, color=SLATE_700)
-    ax.set_ylim(0, 520)
+    ax.set_ylim(0, 420)
     ax.tick_params(axis="x", labelsize=7.6)
     ax.grid(axis="y", linestyle="--", alpha=0.45, color=BORDER)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    for rect, lbl in zip(b3, ["416 ms\n(p95: 744)", "179 ms\n(p95: 232)", "134 ms\n(p95: 187)"]):
-        ax.text(rect.get_x() + rect.get_width() / 2, rect.get_height() + 10, lbl,
-                ha="center", va="bottom", fontsize=7.2, fontweight="bold", color=SLATE_900)
+    for rect, lbl in zip(b3, ["331 ms\n(p95: 1076)", "179 ms\n(p95: 232)", "147 ms\n(p95: 185)"]):
+        ax.text(rect.get_x() + rect.get_width() / 2, rect.get_height() + 9, lbl,
+                ha="center", va="bottom", fontsize=7.1, fontweight="bold", color=SLATE_900)
 
     save_both(fig, "fig4_compresion_bim_lakehouse")
 
@@ -371,8 +371,8 @@ def build_fig5_platform_screenshots():
     cap_dir = os.path.join(OUT_DIR, "capturas")
     panels = [
         (os.path.join(cap_dir, "cap1_monitor_3d.png"), (45, 900, 0, 1180), "(a) Visor WebGL Open-BIM (.frag)"),
-        (os.path.join(cap_dir, "cap2_analitica_predictiva.png"), (125, 760, 20, 1420), "(b) Pronóstico Conformal (95% nominal)"),
-        (os.path.join(cap_dir, "cap3_lakehouse_mlops.png"), (135, 425, 155, 1285), "(c) Consola Lakehouse y Scheduler MLOps (24h/60m)"),
+        (os.path.join(cap_dir, "cap2_analitica_predictiva.png"), (155, 875, 165, 1275), "(b) Pronóstico Conformal (XGBoost, 95% nominal)"),
+        (os.path.join(cap_dir, "cap3_lakehouse_mlops.png"), (125, 835, 165, 1275), "(c) Consola Lakehouse y Scheduler MLOps (24h/60m)"),
         (os.path.join(cap_dir, "cap4_activos_blir_qr.png"), (110, 700, 10, 1430), "(d) Inventario BLIR, Préstamos y QR"),
     ]
     fig, axes = plt.subplots(2, 2, figsize=(11.4, 6.8), facecolor="#FFFFFF",

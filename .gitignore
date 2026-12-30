@@ -1,7 +1,19 @@
 # Large archives & raw Systematic Literature Review dumps
 *.zip
+*.7z
 Revisión sistemática*/
 Revisi*n sistem*tica*/
+
+# Local field-campaign folder (contains private keys, .env, .pt & large JSONL)
+gemelosinenv/
+
+# Local reference PDFs & handwritten review photos
+Tecnologias_protocolos_ThingsBoard.pdf
+WhatsApp Image*.jpeg
+
+# Local backups
+*.bak
+prototipo/backend/*.bak/
 
 # Large raw IFC architectural models (>100 MB exceeds GitHub limit)
 # Compiled .frag binaries (~0.17 - 3.7 MB) and small sample IFCs remain versioned

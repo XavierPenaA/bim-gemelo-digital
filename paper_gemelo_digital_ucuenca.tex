@@ -7,13 +7,16 @@
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{placeins}
+\usepackage{dblfloatfix}
 \usepackage{url}
 \usepackage{hyperref}
 \usepackage{cite}
 
-\renewcommand{\topfraction}{0.88}
-\renewcommand{\dbltopfraction}{0.88}
-\renewcommand{\textfraction}{0.10}
+\setcounter{dbltopnumber}{1}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.55}
+\renewcommand{\dbltopfraction}{0.58}
+\renewcommand{\textfraction}{0.12}
 \renewcommand{\floatpagefraction}{0.75}
 \renewcommand{\dblfloatpagefraction}{0.75}
 
@@ -129,7 +132,7 @@ Cada subsistema responde a una decisi\'on arquitect\'onica con su respectiva alt
 \subsection{Integraci\'on del M\'odulo Predictivo y MLOps (Fases 5 y 6)}
 Para evitar fallos por desconexiones o arranque en fr\'io sin sobrecargar la operaci\'on web, el m\'odulo predictivo aplica cuatro reglas pr\'acticas (Fig.~\ref{fig:ml_pipeline}):
 
-\begin{figure*}[!t]
+\begin{figure*}[!b]
 \centering
 \includegraphics[width=0.73\textwidth]{docs/figuras/fig2_pipeline_ml_conformal.pdf}
 \caption{Flujo simplificado del m\'odulo predictivo adaptativo, control anti-oscilaci\'on y mantenimiento MLOps.}
@@ -163,7 +166,7 @@ El borde f\'isico real opera sobre \textbf{Raspberry Pi~5} con sensor \textbf{DH
 \label{fig:pronostico}
 \end{figure*}
 
-\begin{figure*}[!t]
+\begin{figure*}[!b]
 \centering
 \includegraphics[width=0.73\textwidth]{docs/figuras/fig4_compresion_bim_lakehouse.pdf}
 \caption{Eficiencia verificada: (a) portabilidad \texttt{.ifc} $\rightarrow$ \texttt{.frag} en 5 modelos; (b) huella hist\'orica Parquet (Bronce+Plata+Oro) frente a SQLite OLTP activo (63,513 filas); y (c) latencia mediana/p95 entre entreno+CV ($n=15$) y cach\'e ($n=100$).}
